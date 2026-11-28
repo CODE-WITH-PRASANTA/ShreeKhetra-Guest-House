@@ -1,9 +1,8 @@
 import  { useState, useRef, useEffect } from 'react';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { Menu, ChevronDown, Bell, Search, User, LogOut, Shield } from 'lucide-react';
+import { clearAuthSession } from '../../utils/auth';
 import './Topbar.css';
-
-const AUTH_KEY = 'isAdminAuthenticated';
 
 const Topbar = ({ toggleSidebar }) => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -27,8 +26,7 @@ const Topbar = ({ toggleSidebar }) => {
   // Logout Handler
   const handleLogout = (e) => {
     e.stopPropagation();
-    sessionStorage.removeItem(AUTH_KEY);
-    localStorage.removeItem(AUTH_KEY);
+    clearAuthSession();
     setDropdownOpen(false);
     navigate('/login', { replace: true });
   };

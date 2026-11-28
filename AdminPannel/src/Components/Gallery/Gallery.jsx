@@ -1,32 +1,6 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useCallback } from "react";
+import { API_BASE } from "../../config/api";
 import "./Gallery.css";
-
-const initialPhotos = [
-  {
-    id: 1,
-    title: "Mountain Escape",
-    category: "Nature",
-    location: "Eastern Himalayas",
-    image:
-      "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=500&auto=format&fit=crop",
-  },
-  {
-    id: 2,
-    title: "Tropical Paradise",
-    category: "Beach",
-    location: "Puri Beach, Odisha",
-    image:
-      "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=500&auto=format&fit=crop",
-  },
-  {
-    id: 3,
-    title: "Forest Adventure",
-    category: "Wildlife",
-    location: "Similipal National Park",
-    image:
-      "https://images.unsplash.com/photo-1448375240586-882707db888b?w=500&auto=format&fit=crop",
-  },
-];
 
 const categories = [
   "Nature",
@@ -113,13 +87,15 @@ const GalleryIcon = ({ name, size = 20 }) => {
   );
 };
 
-const Gallery = ({ onSave, initialData }) => {
-  const [photos, setPhotos] = useState(initialData || initialPhotos);
+const Gallery = ({ onSave }) => {
+  const [photos, setPhotos] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("");
   const [location, setLocation] = useState("");
   const [image, setImage] = useState("");
+  const [imageFile, setImageFile] = useState(null);
   const [imageName, setImageName] = useState("");
 
   const [editingId, setEditingId] = useState(null);
@@ -133,11 +109,24 @@ const Gallery = ({ onSave, initialData }) => {
   const fileInputRef = useRef(null);
   const formRef = useRef(null);
 
-  useEffect(() => {
-    if (initialData) {
-      setPhotos(initialData);
+  const fetchPhotos = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await fetch(`${API_BASE}/api/gallery`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Failed to load gallery.");
+      setPhotos(Array.isArray(data.photos) ? data.photos : []);
+    } catch (err) {
+      setMessage(err.message || "Could not load gallery photos.");
+      setMessageType("error");
+    } finally {
+      setLoading(false);
     }
-  }, [initialData]);
+  }, []);
+
+  useEffect(() => {
+    fetchPhotos();
+  }, [fetchPhotos]);
 
   const showMessage = (text, type = "success") => {
     setMessage(text);
@@ -163,19 +152,10 @@ const Gallery = ({ onSave, initialData }) => {
       return;
     }
 
-    const reader = new FileReader();
-
-    reader.onload = () => {
-      setImage(reader.result);
-      setImageName(file.name);
-      setMessage("");
-    };
-
-    reader.onerror = () => {
-      showMessage("Unable to read this image. Please try again.", "error");
-    };
-
-    reader.readAsDataURL(file);
+    setImageFile(file);
+    setImage(URL.createObjectURL(file));
+    setImageName(file.name);
+    setMessage("");
   };
 
   const handleReset = () => {
@@ -183,6 +163,7 @@ const Gallery = ({ onSave, initialData }) => {
     setCategory("");
     setLocation("");
     setImage("");
+    setImageFile(null);
     setImageName("");
     setEditingId(null);
     setMessage("");
@@ -193,11 +174,12 @@ const Gallery = ({ onSave, initialData }) => {
   };
 
   const handleEdit = (photo) => {
-    setEditingId(photo.id);
+    setEditingId(photo._id);
     setTitle(photo.title);
     setCategory(photo.category);
     setLocation(photo.location);
-    setImage(photo.image);
+    setImage(photo.image ? `${API_BASE}${photo.image}` : "");
+    setImageFile(null);
     setImageName("Previously uploaded image");
     setMessage("");
 
@@ -214,7 +196,7 @@ const Gallery = ({ onSave, initialData }) => {
   const handleSave = async (e) => {
     e.preventDefault();
 
-    if (!image) {
+    if (!image && !imageFile) {
       showMessage("Please select a gallery photograph.", "error");
       return;
     }
@@ -227,39 +209,49 @@ const Gallery = ({ onSave, initialData }) => {
       return;
     }
 
-    const photoData = {
-      id: editingId || Date.now(),
-      title: cleanTitle,
-      category,
-      location: cleanLocation,
-      image,
-    };
+    const formData = new FormData();
+    formData.append("title", cleanTitle);
+    formData.append("category", category);
+    formData.append("location", cleanLocation);
+    if (imageFile) {
+      formData.append("image", imageFile);
+    }
 
     try {
       setSaving(true);
 
+      const url = editingId
+        ? `${API_BASE}/api/gallery/${editingId}`
+        : `${API_BASE}/api/gallery`;
+
+      const res = await fetch(url, {
+        method: editingId ? "PUT" : "POST",
+        body: formData,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Unable to save photograph.");
+
       if (editingId) {
         setPhotos((previous) =>
           previous.map((photo) =>
-            photo.id === editingId ? photoData : photo
+            photo._id === editingId ? data.photo : photo
           )
         );
-
         showMessage("Photograph updated successfully!");
       } else {
-        setPhotos((previous) => [photoData, ...previous]);
-
+        setPhotos((previous) => [data.photo, ...previous]);
         showMessage("Photograph added to gallery successfully!");
       }
 
       if (onSave) {
-        await onSave(photoData);
+        await onSave(data.photo);
       }
 
       setTitle("");
       setCategory("");
       setLocation("");
       setImage("");
+      setImageFile(null);
       setImageName("");
       setEditingId(null);
 
@@ -276,19 +268,30 @@ const Gallery = ({ onSave, initialData }) => {
     }
   };
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (!deleteId) return;
 
-    setPhotos((previous) =>
-      previous.filter((photo) => photo.id !== deleteId)
-    );
+    try {
+      const res = await fetch(`${API_BASE}/api/gallery/${deleteId}`, {
+        method: "DELETE",
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Failed to delete photograph.");
 
-    if (editingId === deleteId) {
-      handleReset();
+      setPhotos((previous) =>
+        previous.filter((photo) => photo._id !== deleteId)
+      );
+
+      if (editingId === deleteId) {
+        handleReset();
+      }
+
+      setDeleteId(null);
+      showMessage("Photograph deleted successfully!");
+    } catch (error) {
+      setDeleteId(null);
+      showMessage(error.message || "Unable to delete photograph.", "error");
     }
-
-    setDeleteId(null);
-    showMessage("Photograph deleted successfully!");
   };
 
   const filteredPhotos = photos.filter((photo) => {
@@ -485,6 +488,7 @@ const Gallery = ({ onSave, initialData }) => {
                       aria-label="Remove image"
                       onClick={() => {
                         setImage("");
+                        setImageFile(null);
                         setImageName("");
                         if (fileInputRef.current) {
                           fileInputRef.current.value = "";
@@ -620,9 +624,17 @@ const Gallery = ({ onSave, initialData }) => {
 
             <tbody>
 
-              {filteredPhotos.length > 0 ? (
+              {loading ? (
+                <tr>
+                  <td colSpan="6" className="gallery__no-results">
+                    <GalleryIcon name="image" size={32} />
+                    <strong>Loading photographs...</strong>
+                    <span>Fetching gallery photos from the database.</span>
+                  </td>
+                </tr>
+              ) : filteredPhotos.length > 0 ? (
                 filteredPhotos.map((photo, index) => (
-                  <tr key={photo.id}>
+                  <tr key={photo._id}>
 
                     <td className="gallery__serial">
                       {String(index + 1).padStart(2, "0")}
@@ -631,7 +643,7 @@ const Gallery = ({ onSave, initialData }) => {
                     <td>
                       <div className="gallery__thumbnail">
                         <img
-                          src={photo.image}
+                          src={photo.image ? `${API_BASE}${photo.image}` : ""}
                           alt={photo.title}
                           loading="lazy"
                         />
@@ -673,7 +685,7 @@ const Gallery = ({ onSave, initialData }) => {
                           className="gallery__delete"
                           title="Delete photograph"
                           aria-label={`Delete ${photo.title}`}
-                          onClick={() => setDeleteId(photo.id)}
+                          onClick={() => setDeleteId(photo._id)}
                         >
                           <GalleryIcon name="trash" size={19} />
                         </button>

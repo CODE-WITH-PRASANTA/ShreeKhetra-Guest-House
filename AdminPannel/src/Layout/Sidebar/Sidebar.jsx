@@ -20,6 +20,7 @@ import {
   LogOut,
   BedDouble,
   ClipboardList,
+  Tags,
 } from "lucide-react";
 
 import logo from "../../assets/SriKshetra Residency 03.png";
@@ -75,6 +76,16 @@ const NAV_ITEMS = [
         label: "Manage Blog",
         icon: FolderKanban,
         path: "/admin/blog/management",
+      },
+      {
+        label: "Categories",
+        icon: Tags,
+        path: "/admin/blog/categories",
+      },
+      {
+        label: "Blog Reviews",
+        icon: MessageSquareText,
+        path: "/admin/blog/reviews",
       },
     ],
   },
@@ -308,24 +319,6 @@ const Sidebar = ({
           </div>
         </nav>
 
-        {/* SIDEBAR FOOTER */}
-        {!isCollapsed && (
-          <div className="HealthySidebar-footer">
-            <span className="HealthySidebar-footer-version">{version}</span>
-            <span className="HealthySidebar-footer-caption">
-              Guest House Administration
-            </span>
-
-            <button
-              type="button"
-              className="HealthySidebar-logout-btn"
-              onClick={handleLinkClick(onLogout)}
-            >
-              <LogOut size={18} />
-              <span>Logout</span>
-            </button>
-          </div>
-        )}
       </aside>
     </>
   );

@@ -23,6 +23,8 @@ import AddRooms from "./Components/AddRooms/AddRooms";
 import ManageRoom from "./Components/ManageRoom/ManageRoom";
 import AddBlog from "./Components/AddBlog/AddBlog";
 import ManageBlog from "./Components/ManageBlog/ManageBlog";
+import BlogCategories from "./Components/BlogCategories/BlogCategories";
+import BlogReviews from "./Components/BlogReviews/BlogReviews";
 import DailyBooking from "./Components/DailyBooking/DailyBooking";
 import ReviewManagement from "./Components/ReviewManagement/ReviewManagement";
 import Walletmanagement from "./Components/Walletmanagement/Walletmanagement";
@@ -58,6 +60,8 @@ const App = () => {
             <Route path="rooms/manage" element={<ManageRoom />} />
             <Route path="blog/posting" element={<AddBlog />} />
             <Route path="blog/management" element={<ManageBlog/>} />
+            <Route path="blog/categories" element={<BlogCategories />} />
+            <Route path="blog/reviews" element={<BlogReviews />} />
             <Route path="daily-booking" element={<DailyBooking/>} />
             <Route path="reviews" element={<ReviewManagement/>} />
             <Route path="wallet" element={<Walletmanagement/>} />

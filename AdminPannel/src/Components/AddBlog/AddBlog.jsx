@@ -1,23 +1,38 @@
 
 import React, { useState, useRef, useEffect, useMemo } from "react";
+import { useSearchParams, useNavigate } from "react-router-dom";
 import {
   PenSquare, FileText, Type, Link2, FolderOpen, Tags,
-  CalendarDays, ImagePlus, UploadCloud, X, Bold, Italic,
-  List, Heading2, Eye, EyeOff, Save, Send, RotateCcw,
+  CalendarDays, ImagePlus, UploadCloud, X,
+  Eye, EyeOff, Save, Send, RotateCcw,
   CheckCircle2, AlertCircle
 } from "lucide-react";
+import { Editor } from "@tinymce/tinymce-react";
+import "tinymce/tinymce";
+import "tinymce/models/dom/model";
+import "tinymce/themes/silver";
+import "tinymce/icons/default";
+import "tinymce/skins/ui/oxide/skin.css";
+import "tinymce/plugins/advlist";
+import "tinymce/plugins/autolink";
+import "tinymce/plugins/lists";
+import "tinymce/plugins/link";
+import "tinymce/plugins/image";
+import "tinymce/plugins/charmap";
+import "tinymce/plugins/preview";
+import "tinymce/plugins/anchor";
+import "tinymce/plugins/searchreplace";
+import "tinymce/plugins/visualblocks";
+import "tinymce/plugins/code";
+import "tinymce/plugins/fullscreen";
+import "tinymce/plugins/insertdatetime";
+import "tinymce/plugins/media";
+import "tinymce/plugins/table";
+import "tinymce/plugins/help";
+import "tinymce/plugins/wordcount";
 
-import bannerImg from "../../assets/SriKshetra Residency 03.png";
+import { API_BASE } from "../../config/api";
 import "./AddBlog.css";
-
-const CATEGORIES = [
-  "Travel Guide",
-  "Puri Jagannath Temple",
-  "Beach & Nature",
-  "Food & Culture",
-  "Guest House News",
-  "Festivals",
-];
 
 const INITIAL = {
   title: "",
@@ -73,25 +88,104 @@ const Toast = ({ toast, onClose }) => {
 };
 
 const AddBlog = () => {
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const editId = searchParams.get("id");
+
   const [form, setForm] = useState(INITIAL);
+  const [categories, setCategories] = useState([]);
   const [slugTouched, setSlugTouched] = useState(false);
   const [tags, setTags] = useState([]);
   const [tagInput, setTagInput] = useState("");
   const [image, setImage] = useState(null);
+  const [removedExistingImage, setRemovedExistingImage] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const [errors, setErrors] = useState({});
   const [showPreview, setShowPreview] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [loadingBlog, setLoadingBlog] = useState(false);
   const [toast, setToast] = useState(null);
 
   const fileRef = useRef(null);
-  const contentRef = useRef(null);
 
-  const wordCount = useMemo(
-    () => form.content.trim()
-      ? form.content.trim().split(/\s+/).length : 0,
+  const plainContent = useMemo(
+    () => form.content.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").trim(),
     [form.content]
   );
+
+  const wordCount = useMemo(
+    () => (plainContent ? plainContent.split(/\s+/).length : 0),
+    [plainContent]
+  );
+
+  // Fetch dynamic categories from database
+  useEffect(() => {
+    let cancelled = false;
+    const loadCategories = async () => {
+      try {
+        const res = await fetch(`${API_BASE}/api/categories?active=true`);
+        const data = await res.json();
+        if (!cancelled && res.ok && Array.isArray(data.categories)) {
+          setCategories(data.categories);
+        }
+      } catch {
+        if (!cancelled) setCategories([]);
+      }
+    };
+    loadCategories();
+    return () => { cancelled = true; };
+  }, []);
+
+  // Load existing blog when editing (?id=...)
+  useEffect(() => {
+    if (!editId) {
+      setForm(INITIAL);
+      setTags([]);
+      setSlugTouched(false);
+      setImage(null);
+      setRemovedExistingImage(false);
+      setErrors({});
+      return;
+    }
+
+    let cancelled = false;
+    const loadBlog = async () => {
+      setLoadingBlog(true);
+      try {
+        const res = await fetch(`${API_BASE}/api/blogs/${editId}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || "Failed to load blog");
+        if (cancelled) return;
+
+        const b = data.blog;
+        setForm({
+          title: b.title || "",
+          slug: b.slug || "",
+          category: b.category || "",
+          publishDate: b.publishDate || "",
+          excerpt: b.excerpt || "",
+          content: b.content || "",
+        });
+        setSlugTouched(true);
+        setTags(Array.isArray(b.tags) ? b.tags : []);
+        setRemovedExistingImage(false);
+        setImage(
+          b.coverImage
+            ? { file: null, url: `${API_BASE}${b.coverImage}`, existing: true }
+            : null
+        );
+      } catch (err) {
+        if (!cancelled) {
+          setToast({ type: "error", message: err.message || "Could not load blog." });
+        }
+      } finally {
+        if (!cancelled) setLoadingBlog(false);
+      }
+    };
+
+    loadBlog();
+    return () => { cancelled = true; };
+  }, [editId]);
 
   // Entrance animation restarts whenever this page mounts.
   useEffect(() => {
@@ -105,7 +199,7 @@ const AddBlog = () => {
 
   useEffect(() => {
     return () => {
-      if (image?.url) URL.revokeObjectURL(image.url);
+      if (image?.url && !image.existing) URL.revokeObjectURL(image.url);
     };
   }, [image]);
 
@@ -143,7 +237,8 @@ const AddBlog = () => {
       return;
     }
 
-    setImage({ file, url: URL.createObjectURL(file) });
+    setImage({ file, url: URL.createObjectURL(file), existing: false });
+    setRemovedExistingImage(false);
     setErrors((p) => ({ ...p, image: "" }));
   };
 
@@ -154,6 +249,7 @@ const AddBlog = () => {
   };
 
   const removeImage = () => {
+    if (image?.existing) setRemovedExistingImage(true);
     setImage(null);
     if (fileRef.current) fileRef.current.value = "";
   };
@@ -189,46 +285,6 @@ const AddBlog = () => {
     setTags((prev) => prev.filter((x) => x !== t));
   };
 
-  const format = (before, after = before, placeholder = "text") => {
-    const el = contentRef.current;
-    if (!el) return;
-
-    const { selectionStart: s, selectionEnd: e, value } = el;
-    const selected = value.slice(s, e) || placeholder;
-    const updated =
-      value.slice(0, s) + before + selected + after + value.slice(e);
-
-    setForm((p) => ({ ...p, content: updated }));
-
-    requestAnimationFrame(() => {
-      el.focus();
-      el.setSelectionRange(
-        s + before.length,
-        s + before.length + selected.length
-      );
-    });
-  };
-
-  const formatList = () => {
-    const el = contentRef.current;
-    if (!el) return;
-
-    const { selectionStart: s, selectionEnd: e, value } = el;
-    const selected = value.slice(s, e) || "List item";
-
-    const list = selected
-      .split("\n")
-      .map((l) => l.startsWith("- ") ? l : `- ${l}`)
-      .join("\n");
-
-    setForm((p) => ({
-      ...p,
-      content: value.slice(0, s) + list + value.slice(e),
-    }));
-
-    requestAnimationFrame(() => el.focus());
-  };
-
   const validate = (status) => {
     const err = {};
 
@@ -237,7 +293,7 @@ const AddBlog = () => {
     if (status === "published") {
       if (!form.category) err.category = "Please select a category.";
       if (!form.excerpt.trim()) err.excerpt = "Add a short summary.";
-      if (form.content.trim().length < 50) {
+      if (plainContent.length < 50) {
         err.content = "Write at least 50 characters of content.";
       }
       if (!image) err.image = "Please upload a cover image.";
@@ -264,26 +320,41 @@ const AddBlog = () => {
     data.append("tags", JSON.stringify(tags));
     data.append("status", status);
 
-    if (image) data.append("image", image.file);
+    if (image?.file) {
+      data.append("image", image.file);
+    } else if (editId && removedExistingImage) {
+      data.append("removeImage", "true");
+    }
 
     try {
-      // Connect your backend API here.
-      await new Promise((r) => setTimeout(r, 900));
-
-      console.log("Blog payload:", Object.fromEntries(data.entries()));
+      const url = editId
+        ? `${API_BASE}/api/blogs/${editId}`
+        : `${API_BASE}/api/blogs`;
+      const res = await fetch(url, {
+        method: editId ? "PUT" : "POST",
+        body: data,
+      });
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.message || "Failed to save blog.");
 
       setToast({
         type: "success",
-        message: status === "published"
-          ? "Blog published successfully!"
-          : "Draft saved.",
+        message: editId
+          ? "Blog updated successfully!"
+          : status === "published"
+            ? "Blog published successfully!"
+            : "Draft saved.",
       });
 
-      if (status === "published") resetForm(false);
-    } catch {
+      if (editId) {
+        setTimeout(() => navigate("/admin/blog/management"), 750);
+      } else if (status === "published") {
+        resetForm(false);
+      }
+    } catch (err) {
       setToast({
         type: "error",
-        message: "Something went wrong. Please try again.",
+        message: err.message || "Something went wrong. Please try again.",
       });
     } finally {
       setSaving(false);
@@ -311,25 +382,6 @@ const AddBlog = () => {
       <div className="ab-background-glow ab-glow-two"></div>
 
       <section className="ab-card">
-
-        <div className="ab-banner">
-          <div className="ab-banner-shine"></div>
-
-          <div className="ab-banner-icon">
-            <img src={bannerImg} alt="Srikhetra Guest House" />
-          </div>
-
-          <div className="ab-banner-text">
-            <span className="ab-banner-subtitle">SHREEKHETRA GUEST HOUSE</span>
-            <h2>Write New Blog</h2>
-            <p>
-              Share travel tips, temple guides and news from Srikhetra Guest House
-            </p>
-          </div>
-
-          <span className="ab-banner-pill">BLOG SETUP</span>
-        </div>
-
         <form
           className="ab-form"
           onSubmit={(e) => e.preventDefault()}
@@ -372,9 +424,13 @@ const AddBlog = () => {
                   value={form.category}
                   onChange={handleChange}
                 >
-                  <option value="">Select a category</option>
-                  {CATEGORIES.map((c) => (
-                    <option key={c} value={c}>{c}</option>
+                  <option value="">
+                    {categories.length
+                      ? "Select a category"
+                      : "No categories found — add one first"}
+                  </option>
+                  {categories.map((c) => (
+                    <option key={c._id} value={c.name}>{c.name}</option>
                   ))}
                 </select>
               </div>
@@ -514,24 +570,8 @@ const AddBlog = () => {
             >
               <div className={`ab-editor ${errors.content ? "is-invalid" : ""}`}>
                 <div className="ab-toolbar">
-                  <button type="button" title="Heading" onClick={() => format("## ", "", "Heading")}>
-                    <Heading2 size={18} />
-                  </button>
-                  <button type="button" title="Bold" onClick={() => format("**")}>
-                    <Bold size={18} />
-                  </button>
-                  <button type="button" title="Italic" onClick={() => format("_")}>
-                    <Italic size={18} />
-                  </button>
-                  <button type="button" title="Bulleted list" onClick={formatList}>
-                    <List size={18} />
-                  </button>
-                  <button type="button" title="Link" onClick={() => format("[", "](https://)", "link text")}>
-                    <Link2 size={18} />
-                  </button>
-
-                  <span className="ab-toolbar-spacer" />
                   <span className="ab-words">{wordCount} words</span>
+                  <span className="ab-toolbar-spacer" />
 
                   <button
                     type="button"
@@ -548,19 +588,59 @@ const AddBlog = () => {
                     {image && <img src={image.url} alt="" className="ab-live-cover" />}
                     <h3>{form.title || "Untitled blog"}</h3>
                     {form.category && <span className="ab-live-cat">{form.category}</span>}
-                    <div className="ab-live-body">
-                      {form.content || "Nothing to preview yet."}
-                    </div>
+                    <div
+                      className="ab-live-body"
+                      dangerouslySetInnerHTML={{
+                        __html: form.content || "<p>Nothing to preview yet.</p>",
+                      }}
+                    />
                   </div>
                 ) : (
-                  <textarea
-                    ref={contentRef}
-                    name="content"
-                    rows={7}
-                    value={form.content}
-                    onChange={handleChange}
-                    placeholder="Start writing your blog story here..."
-                  />
+                  <div className="ab-tinymce-wrap">
+                    <Editor
+                      licenseKey="gpl"
+                      value={form.content}
+                      onEditorChange={(content) => {
+                        setForm((p) => ({ ...p, content }));
+                        if (errors.content) {
+                          setErrors((p) => ({ ...p, content: "" }));
+                        }
+                      }}
+                      init={{
+                        height: 380,
+                        menubar: true,
+                        skin: false,
+                        content_css: false,
+                        plugins: [
+                          "advlist",
+                          "autolink",
+                          "lists",
+                          "link",
+                          "image",
+                          "charmap",
+                          "preview",
+                          "anchor",
+                          "searchreplace",
+                          "visualblocks",
+                          "code",
+                          "fullscreen",
+                          "insertdatetime",
+                          "media",
+                          "table",
+                          "help",
+                          "wordcount",
+                        ],
+                        toolbar:
+                          "undo redo | blocks | bold italic underline strikethrough | " +
+                          "alignleft aligncenter alignright alignjustify | " +
+                          "bullist numlist outdent indent | link image media table | " +
+                          "blockquote code fullscreen | removeformat help",
+                        placeholder: "Start writing your blog story here...",
+                        content_style:
+                          "body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 14px; line-height: 1.7; color: #1e293b; padding: 12px 16px; }",
+                      }}
+                    />
+                  </div>
                 )}
               </div>
             </Field>
@@ -591,10 +671,10 @@ const AddBlog = () => {
                 type="button"
                 className="ab-btn ab-btn--primary"
                 onClick={() => submit("published")}
-                disabled={saving}
+                disabled={saving || loadingBlog}
               >
                 {saving ? <span className="ab-spinner" /> : <Send size={16} />}
-                {saving ? "Saving..." : "Publish Blog"}
+                {saving ? "Saving..." : editId ? "Update Blog" : "Publish Blog"}
               </button>
             </div>
           </div>

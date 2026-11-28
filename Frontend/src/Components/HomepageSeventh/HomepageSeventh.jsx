@@ -1,72 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
+import { API_BASE } from "../../config/api";
 import "./HomepageSeventh.css";
-
-const testimonials = [
-  {
-    id: 1,
-    name: "Brooklyn Simmons",
-    role: "CEO, AB Tech",
-    image: "https://i.pravatar.cc/150?img=12",
-    review:
-      "I was here for a conference, but it felt more like a vacation. The meeting facilities were top notch, and I still had time to relax by the pool. Best business trip ever!",
-  },
-  {
-    id: 2,
-    name: "Sarah Taylor",
-    role: "CEO, AB Tech",
-    image: "https://i.pravatar.cc/150?img=47",
-    review:
-      "The rooms were beautiful, the staff was incredibly welcoming, and every detail was thoughtfully arranged. I had a wonderful and relaxing stay.",
-  },
-  {
-    id: 3,
-    name: "Amanda Nicole",
-    role: "CEO, AB Tech",
-    image: "https://i.pravatar.cc/150?img=11",
-    review:
-      "A truly memorable experience! The hospitality was excellent, the food was delicious, and the peaceful atmosphere made our vacation unforgettable.",
-  },
-  {
-    id: 4,
-    name: "Brooklyn Simmons",
-    role: "CEO, AB Tech",
-    image: "https://i.pravatar.cc/150?img=12",
-    review:
-      "I was here for a conference, but it felt more like a vacation. The meeting facilities were top notch, and I still had time to relax by the pool. Best business trip ever!",
-  },
-  {
-    id: 5,
-    name: "Michael Anderson",
-    role: "Business Consultant",
-    image: "https://i.pravatar.cc/150?img=13",
-    review:
-      "From check-in to checkout, everything was perfect. The rooms were spotless, the service was outstanding, and the staff made us feel at home.",
-  },
-  {
-    id: 6,
-    name: "Emily Johnson",
-    role: "Travel Blogger",
-    image: "https://i.pravatar.cc/150?img=44",
-    review:
-      "Such a lovely property with amazing hospitality. The comfortable rooms and beautiful surroundings made this one of my favourite hotel stays.",
-  },
-  {
-    id: 7,
-    name: "David Wilson",
-    role: "Entrepreneur",
-    image: "https://i.pravatar.cc/150?img=14",
-    review:
-      "Excellent service, comfortable accommodation, and a peaceful environment. I would definitely recommend this hotel to friends and colleagues.",
-  },
-  {
-    id: 8,
-    name: "Sophia Martin",
-    role: "Designer",
-    image: "https://i.pravatar.cc/150?img=49",
-    review:
-      "Everything exceeded my expectations. The atmosphere was relaxing, the staff were friendly, and the entire experience felt truly special.",
-  },
-];
 
 const QuoteIcon = () => (
   <svg
@@ -81,55 +15,102 @@ const QuoteIcon = () => (
   </svg>
 );
 
-const TestimonialCard = ({ item }) => (
-  <article className="testimonial-card">
-    {/* big faded quote mark behind the text */}
-    <span className="testimonial-watermark" aria-hidden="true">
-      ”
-    </span>
+const TestimonialCard = ({ item }) => {
+  const stars = "★".repeat(Math.max(1, Math.min(5, Math.round(item.rating || 5))));
+  const photoUrl = item.photo ? `${API_BASE}${item.photo}` : "";
 
-    <div className="testimonial-card-top">
-      <div className="testimonial-quote-badge">
-        <QuoteIcon />
+  return (
+    <article className="testimonial-card">
+      {/* big faded quote mark behind the text */}
+      <span className="testimonial-watermark" aria-hidden="true">
+        ”
+      </span>
+
+      <div className="testimonial-card-top">
+        <div className="testimonial-quote-badge">
+          <QuoteIcon />
+        </div>
+
+        <div
+          className="testimonial-stars"
+          aria-label={`${item.rating || 5} out of 5 stars`}
+        >
+          {stars}
+        </div>
       </div>
 
-      <div className="testimonial-stars" aria-label="5 out of 5 stars">
-        ★★★★★
+      <p className="testimonial-review">{item.comment}</p>
+
+      <div className="testimonial-divider"></div>
+
+      <div className="testimonial-user">
+        <div className="testimonial-avatar">
+          {photoUrl ? (
+            <img src={photoUrl} alt={item.name} loading="lazy" />
+          ) : (
+            <span
+              style={{
+                width: "100%",
+                height: "100%",
+                display: "grid",
+                placeItems: "center",
+                fontWeight: 700,
+                background: "#e2e8f0",
+                color: "#1e293b",
+                borderRadius: "50%",
+              }}
+            >
+              {(item.name || "G").charAt(0).toUpperCase()}
+            </span>
+          )}
+        </div>
+
+        <div className="testimonial-user-info">
+          <h3>{item.name}</h3>
+          <p>{item.room || item.role || "Verified Guest"}</p>
+        </div>
       </div>
-    </div>
-
-    <p className="testimonial-review">{item.review}</p>
-
-    <div className="testimonial-divider"></div>
-
-    <div className="testimonial-user">
-      <div className="testimonial-avatar">
-        <img src={item.image} alt={item.name} loading="lazy" />
-      </div>
-
-      <div className="testimonial-user-info">
-        <h3>{item.name}</h3>
-        <p>{item.role}</p>
-      </div>
-
-      <span className="testimonial-verified">✓ Verified Guest</span>
-    </div>
-  </article>
-);
+    </article>
+  );
+};
 
 const HomepageSeventh = () => {
   const viewportRef = useRef(null);
   const timerRef = useRef(null);
-  const indexRef = useRef(0);
 
+  const [reviews, setReviews] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [activeIndex, setActiveIndex] = useState(0);
   const [cardWidth, setCardWidth] = useState(0);
   const [visibleCards, setVisibleCards] = useState(4);
   const [isPaused, setIsPaused] = useState(false);
   const [transitionEnabled, setTransitionEnabled] = useState(true);
 
-  const totalCards = testimonials.length;
+  useEffect(() => {
+    let cancelled = false;
+    const fetchReviews = async () => {
+      try {
+        const res = await fetch(`${API_BASE}/api/reviews?status=approved`);
+        const data = await res.json();
+        if (!cancelled && res.ok && Array.isArray(data.reviews)) {
+          setReviews(data.reviews);
+        }
+      } catch {
+        if (!cancelled) setReviews([]);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    fetchReviews();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const totalCards = reviews.length;
   const gap = 24;
+  const shouldLoop = totalCards > visibleCards;
 
   // Responsive card width calculation
   useEffect(() => {
@@ -140,7 +121,6 @@ const HomepageSeventh = () => {
       const screenWidth = window.innerWidth;
 
       let visible = 4;
-
       if (screenWidth <= 600) {
         visible = 1;
       } else if (screenWidth <= 1000) {
@@ -154,38 +134,30 @@ const HomepageSeventh = () => {
     updateDimensions();
 
     const resizeObserver = new ResizeObserver(updateDimensions);
-
     if (viewportRef.current) {
       resizeObserver.observe(viewportRef.current);
     }
 
     window.addEventListener("resize", updateDimensions);
-
     return () => {
       resizeObserver.disconnect();
       window.removeEventListener("resize", updateDimensions);
     };
-  }, []);
+  }, [totalCards]);
 
-  // Keep index in sync
+  // Automatic one-card-at-a-time movement when looping
   useEffect(() => {
-    indexRef.current = activeIndex;
-  }, [activeIndex]);
-
-  // Automatic one-card-at-a-time movement
-  useEffect(() => {
-    if (isPaused || !cardWidth) return;
+    if (isPaused || !cardWidth || !shouldLoop) return;
 
     timerRef.current = setTimeout(() => {
       setActiveIndex((previous) => previous + 1);
     }, 2000);
 
     return () => clearTimeout(timerRef.current);
-  }, [activeIndex, isPaused, cardWidth]);
+  }, [activeIndex, isPaused, cardWidth, shouldLoop]);
 
-  // Seamless infinite loop
   const handleTransitionEnd = () => {
-    if (activeIndex >= totalCards) {
+    if (shouldLoop && activeIndex >= totalCards) {
       setTransitionEnabled(false);
       setActiveIndex(0);
 
@@ -197,13 +169,11 @@ const HomepageSeventh = () => {
     }
   };
 
-  // Duplicate enough cards for the infinite loop
-  const displayCards = [
-    ...testimonials,
-    ...testimonials.slice(0, visibleCards),
-  ];
+  const displayCards = shouldLoop
+    ? [...reviews, ...reviews.slice(0, visibleCards)]
+    : reviews;
 
-  const translateX = activeIndex * (cardWidth + gap);
+  const translateX = shouldLoop ? activeIndex * (cardWidth + gap) : 0;
 
   return (
     <section className="homepage-testimonials">
@@ -227,40 +197,49 @@ const HomepageSeventh = () => {
           </h2>
         </div>
 
-        {/* TESTIMONIAL SLIDER */}
-        <div
-          className="testimonial-viewport"
-          ref={viewportRef}
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-          onTouchStart={() => setIsPaused(true)}
-          onTouchEnd={() => setIsPaused(false)}
-        >
+        {loading ? (
+          <p style={{ textAlign: "center", color: "#777", padding: "32px 0" }}>
+            Loading guest reviews...
+          </p>
+        ) : totalCards === 0 ? (
+          <p style={{ textAlign: "center", color: "#777", padding: "32px 0" }}>
+            No guest reviews published yet.
+          </p>
+        ) : (
           <div
-            className="testimonial-track"
-            onTransitionEnd={handleTransitionEnd}
-            style={{
-              gap: `${gap}px`,
-              transform: `translateX(-${translateX}px)`,
-              transition: transitionEnabled
-                ? "transform 850ms cubic-bezier(0.65, 0, 0.35, 1)"
-                : "none",
-            }}
+            className="testimonial-viewport"
+            ref={viewportRef}
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
+            onTouchStart={() => setIsPaused(true)}
+            onTouchEnd={() => setIsPaused(false)}
           >
-            {displayCards.map((item, index) => (
-              <div
-                className="testimonial-slide"
-                key={`${item.id}-${index}`}
-                style={{
-                  width: `${cardWidth}px`,
-                  flex: `0 0 ${cardWidth}px`,
-                }}
-              >
-                <TestimonialCard item={item} />
-              </div>
-            ))}
+            <div
+              className="testimonial-track"
+              onTransitionEnd={handleTransitionEnd}
+              style={{
+                gap: `${gap}px`,
+                transform: `translateX(-${translateX}px)`,
+                transition: transitionEnabled
+                  ? "transform 850ms cubic-bezier(0.65, 0, 0.35, 1)"
+                  : "none",
+              }}
+            >
+              {displayCards.map((item, index) => (
+                <div
+                  className="testimonial-slide"
+                  key={`${item._id}-${index}`}
+                  style={{
+                    width: `${cardWidth}px`,
+                    flex: `0 0 ${cardWidth}px`,
+                  }}
+                >
+                  <TestimonialCard item={item} />
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </section>
   );

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { API_BASE } from "../../config/api";
 import "./HomepageMain.css";
 
 const SLIDE_MS = 4000; // keep in sync with --slide-ms in the CSS
@@ -428,7 +429,11 @@ const HomepageMain = () => {
 
   const [openMenu, setOpenMenu] = useState(null); // checkIn | checkOut | rooms | adults | children | null
   const [error, setError] = useState("");
-  const [booking, setBooking] = useState(null); // success details
+  const [booking, setBooking] = useState(null); // stay details + modal state
+  const [bookingStep, setBookingStep] = useState("form"); // "form" | "success"
+  const [guestForm, setGuestForm] = useState({ name: "", phone: "", email: "" });
+  const [guestError, setGuestError] = useState("");
+  const [submittingGuest, setSubmittingGuest] = useState(false);
 
   const doneRef = useRef(null);
   const today = getToday();
@@ -500,15 +505,21 @@ const HomepageMain = () => {
   };
 
   const closeSuccess = () => {
+    const wasSuccess = bookingStep === "success";
     setBooking(null);
-    setCheckIn("");
-    setCheckOut("");
-    setRooms("1");
-    setAdults("2");
-    setChildren("0");
+    setBookingStep("form");
+    setGuestError("");
+    if (wasSuccess) {
+      setGuestForm({ name: "", phone: "", email: "" });
+      setCheckIn("");
+      setCheckOut("");
+      setRooms("1");
+      setAdults("2");
+      setChildren("0");
+    }
   };
 
-  /* ---------- Submit ---------- */
+  /* ---------- Submit Check Availability -> Open Guest Form Modal ---------- */
   const handleBooking = (e) => {
     e.preventDefault();
 
@@ -529,9 +540,7 @@ const HomepageMain = () => {
     }
 
     const details = {
-      id: `BK-${(Date.now().toString(36) + Math.random().toString(36).slice(2, 4))
-        .toUpperCase()
-        .slice(-7)}`,
+      id: "",
       checkIn,
       checkOut,
       nights: diffNights(checkIn, checkOut),
@@ -540,12 +549,64 @@ const HomepageMain = () => {
       children,
     };
 
-    // TODO: send `details` to your backend / booking API here
-    console.log("Booking Details:", details);
-
     setError("");
+    setGuestError("");
     setOpenMenu(null);
+    setBookingStep("form");
     setBooking(details);
+  };
+
+  const handleGuestSubmit = async (e) => {
+    e.preventDefault();
+    if (!booking) return;
+
+    const cleanName = guestForm.name.trim();
+    const cleanPhone = guestForm.phone.replace(/\s+/g, "");
+    const cleanEmail = guestForm.email.trim();
+
+    if (cleanName.length < 2) {
+      setGuestError("Please enter your full name.");
+      return;
+    }
+    if (!/^\d{10,15}$/.test(cleanPhone)) {
+      setGuestError("Please enter a valid 10-digit mobile number.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setGuestError("Please enter a valid email address.");
+      return;
+    }
+
+    setSubmittingGuest(true);
+    setGuestError("");
+
+    try {
+      const res = await fetch(`${API_BASE}/api/bookings`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: cleanName,
+          phone: cleanPhone,
+          email: cleanEmail,
+          checkIn: booking.checkIn,
+          checkOut: booking.checkOut,
+          roomsCount: Number(booking.rooms),
+          adults: Number(booking.adults),
+          children: Number(booking.children),
+          guests: Number(booking.adults) + Number(booking.children),
+          source: "Check Availability",
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Failed to submit booking.");
+
+      setBooking((prev) => ({ ...prev, id: data.booking.code }));
+      setBookingStep("success");
+    } catch (err) {
+      setGuestError(err.message || "Could not submit booking. Please try again.");
+    } finally {
+      setSubmittingGuest(false);
+    }
   };
 
   /* ---------- Success popup text ---------- */
@@ -797,68 +858,175 @@ const HomepageMain = () => {
                 </svg>
               </div>
 
-              <h2 id="hp-success-title">Booking Successful!</h2>
+              <h2 id="hp-success-title">
+                {bookingStep === "success"
+                  ? "Booking Successful!"
+                  : "Complete Your Booking"}
+              </h2>
               <p>
-                Thank you for booking with us. Our team will contact you shortly
-                to confirm your stay.
+                {bookingStep === "success"
+                  ? "Thank you for booking with us. Our team will contact you shortly to confirm your stay."
+                  : "Enter your name, mobile number, and email to confirm your stay."}
               </p>
 
-              <div className="hp-success-ref">
-                <span>Booking ID</span>
-                <strong>{booking.id}</strong>
-              </div>
+              {bookingStep === "success" && booking.id && (
+                <div className="hp-success-ref">
+                  <span>Booking ID</span>
+                  <strong>{booking.id}</strong>
+                </div>
+              )}
             </div>
 
             <div className="hp-success-body">
-              <div className="hp-success-dates">
-                <div className="hp-date-card">
-                  <span className="hp-date-label">Check In</span>
-                  <strong className="hp-date-day">{inParts.day}</strong>
-                  <span className="hp-date-month">{inParts.month}</span>
-                  <span className="hp-date-week">{inParts.weekday}</span>
-                </div>
+              {bookingStep === "form" ? (
+                <>
+                  <div className="hp-stay-strip">
+                    <div className="hp-stay-chip">
+                      <span>Check In</span>
+                      <strong>
+                        {inParts.day} {inParts.month}
+                      </strong>
+                    </div>
+                    <div className="hp-stay-chip">
+                      <span>Check Out</span>
+                      <strong>
+                        {outParts.day} {outParts.month}
+                      </strong>
+                    </div>
+                    <div className="hp-stay-chip">
+                      <span>Stay</span>
+                      <strong>
+                        {booking.nights}{" "}
+                        {booking.nights === 1 ? "Night" : "Nights"} ·{" "}
+                        {roomsText}
+                      </strong>
+                    </div>
+                    <div className="hp-stay-chip">
+                      <span>Guests</span>
+                      <strong>{guestsText}</strong>
+                    </div>
+                  </div>
 
-                <div className="hp-nights">
-                  <Icon name="moon" size={15} />
-                  <span>
-                    {booking.nights} {booking.nights === 1 ? "Night" : "Nights"}
-                  </span>
-                </div>
+                  <form className="hp-guest-form" onSubmit={handleGuestSubmit}>
+                    <div className="hp-guest-grid">
+                      <div className="hp-guest-field">
+                        <label htmlFor="hp-guest-name">Full Name *</label>
+                        <input
+                          id="hp-guest-name"
+                          type="text"
+                          placeholder="Enter your full name"
+                          value={guestForm.name}
+                          onChange={(e) =>
+                            setGuestForm((p) => ({ ...p, name: e.target.value }))
+                          }
+                          required
+                        />
+                      </div>
 
-                <div className="hp-date-card">
-                  <span className="hp-date-label">Check Out</span>
-                  <strong className="hp-date-day">{outParts.day}</strong>
-                  <span className="hp-date-month">{outParts.month}</span>
-                  <span className="hp-date-week">{outParts.weekday}</span>
-                </div>
-              </div>
+                      <div className="hp-guest-field">
+                        <label htmlFor="hp-guest-phone">Mobile Number *</label>
+                        <input
+                          id="hp-guest-phone"
+                          type="tel"
+                          placeholder="Enter 10-digit mobile number"
+                          value={guestForm.phone}
+                          onChange={(e) =>
+                            setGuestForm((p) => ({
+                              ...p,
+                              phone: e.target.value,
+                            }))
+                          }
+                          required
+                        />
+                      </div>
+                    </div>
 
-              <ul className="hp-success-list">
-                <li>
-                  <span className="hp-list-icon">
-                    <Icon name="bed" size={16} />
-                  </span>
-                  <span className="hp-list-label">Rooms</span>
-                  <strong>{roomsText}</strong>
-                </li>
-                <li>
-                  <span className="hp-list-icon">
-                    <Icon name="users" size={16} />
-                  </span>
-                  <span className="hp-list-label">Guests</span>
-                  <strong>{guestsText}</strong>
-                </li>
-              </ul>
+                    <div className="hp-guest-field">
+                      <label htmlFor="hp-guest-email">Email Address *</label>
+                      <input
+                        id="hp-guest-email"
+                        type="email"
+                        placeholder="Enter your email address"
+                        value={guestForm.email}
+                        onChange={(e) =>
+                          setGuestForm((p) => ({ ...p, email: e.target.value }))
+                        }
+                        required
+                      />
+                    </div>
 
-              <button
-                type="button"
-                ref={doneRef}
-                className="hp-success-done"
-                onClick={closeSuccess}
-              >
-                <span>Done</span>
-                <Icon name="check" size={17} />
-              </button>
+                    {guestError && (
+                      <p className="hp-guest-error" role="alert">
+                        {guestError}
+                      </p>
+                    )}
+
+                    <button
+                      type="submit"
+                      className="hp-success-done"
+                      disabled={submittingGuest}
+                    >
+                      <span>
+                        {submittingGuest ? "Submitting..." : "Submit"}
+                      </span>
+                      <Icon name="check" size={17} />
+                    </button>
+                  </form>
+                </>
+              ) : (
+                <>
+                  <div className="hp-success-dates">
+                    <div className="hp-date-card">
+                      <span className="hp-date-label">Check In</span>
+                      <strong className="hp-date-day">{inParts.day}</strong>
+                      <span className="hp-date-month">{inParts.month}</span>
+                      <span className="hp-date-week">{inParts.weekday}</span>
+                    </div>
+
+                    <div className="hp-nights">
+                      <Icon name="moon" size={15} />
+                      <span>
+                        {booking.nights}{" "}
+                        {booking.nights === 1 ? "Night" : "Nights"}
+                      </span>
+                    </div>
+
+                    <div className="hp-date-card">
+                      <span className="hp-date-label">Check Out</span>
+                      <strong className="hp-date-day">{outParts.day}</strong>
+                      <span className="hp-date-month">{outParts.month}</span>
+                      <span className="hp-date-week">{outParts.weekday}</span>
+                    </div>
+                  </div>
+
+                  <ul className="hp-success-list">
+                    <li>
+                      <span className="hp-list-icon">
+                        <Icon name="bed" size={16} />
+                      </span>
+                      <span className="hp-list-label">Rooms</span>
+                      <strong>{roomsText}</strong>
+                    </li>
+                    <li>
+                      <span className="hp-list-icon">
+                        <Icon name="users" size={16} />
+                      </span>
+                      <span className="hp-list-label">Guests</span>
+                      <strong>{guestsText}</strong>
+                    </li>
+                  </ul>
+
+                  <button
+                    type="button"
+                    ref={doneRef}
+                    className="hp-success-done"
+                    onClick={closeSuccess}
+                  >
+                    <span>Done</span>
+                    <Icon name="check" size={17} />
+                  </button>
+                </>
+              )}
             </div>
           </div>
         </div>

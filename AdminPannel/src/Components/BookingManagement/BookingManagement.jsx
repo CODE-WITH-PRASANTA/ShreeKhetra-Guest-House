@@ -30,14 +30,9 @@ import {
   Hotel,
   Wallet,
 } from "lucide-react";
+import { API_BASE } from "../../config/api";
 import "./BookingManagement.css";
 
-/* ---------------------------------------------------------------
-   Demo data – replace with your API response.
-   status : pending | confirmed | checked-in | checked-out | cancelled
-   paid   : amount received so far (payment status is worked out
-            from paid vs. total amount)
----------------------------------------------------------------- */
 const toISO = (d) => {
   const z = (n) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`;
@@ -59,26 +54,6 @@ const TOTAL_ROOMS = Object.values(ROOMS).reduce((s, r) => s + r.count, 0);
 
 const nightsBetween = (a, b) =>
   Math.round((new Date(b + "T00:00:00") - new Date(a + "T00:00:00")) / 86400000);
-
-const mk = (id, name, phone, room, inD, outD, guests, status, paid) => {
-  const checkIn = addDays(inD);
-  const checkOut = addDays(outD);
-  const nights = nightsBetween(checkIn, checkOut);
-  return { id, code: `BK-${1000 + id}`, name, phone, room, checkIn, checkOut, guests, status, paid, amount: nights * ROOMS[room].rate };
-};
-
-const SEED = [
-  mk(1, "Rohit Mishra", "9437012345", "Deluxe AC Double Room", 1, 3, 2, "pending", 0),
-  mk(2, "Anita Das", "9861098765", "Family Suite", -1, 1, 4, "checked-in", 6400),
-  mk(3, "Suresh Patnaik", "9078123456", "Standard Non-AC Room", -6, -4, 1, "checked-out", 2400),
-  mk(4, "Priya Nayak", "7381234567", "Sea View Room", 0, 2, 2, "confirmed", 2000),
-  mk(5, "Amit Kumar", "9853456789", "Deluxe AC Double Room", 5, 7, 2, "confirmed", 2000),
-  mk(6, "Sneha Rath", "9692345678", "Sea View Room", -2, 0, 2, "checked-in", 5600),
-  mk(7, "Biswajit Sahoo", "9937654321", "Standard Non-AC Room", -9, -8, 1, "cancelled", 0),
-  mk(8, "Meera Joshi", "9124567890", "Family Suite", 9, 12, 3, "pending", 0),
-  mk(9, "Dipak Behera", "8280123456", "Deluxe AC Double Room", -12, -10, 2, "checked-out", 4800),
-  mk(10, "Kiran Mohanty", "9040987654", "Standard Non-AC Room", 2, 3, 2, "confirmed", 1200),
-];
 
 const STATUS = {
   pending: "Pending",
@@ -410,7 +385,8 @@ const emptyForm = () => ({
 });
 
 const BookingManagement = () => {
-  const [bookings, setBookings] = useState(SEED);
+  const [bookings, setBookings] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("all");
   const [room, setRoom] = useState("all");
@@ -423,6 +399,25 @@ const BookingManagement = () => {
   const [toast, setToast] = useState(null);
 
   const replay = () => setAnimKey((k) => k + 1);
+
+  const fetchBookings = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await fetch(`${API_BASE}/api/bookings`);
+      const data = await res.json();
+      if (res.ok && Array.isArray(data.bookings)) {
+        setBookings(data.bookings);
+      }
+    } catch {
+      setToast({ type: "error", message: "Could not load bookings." });
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchBookings();
+  }, [fetchBookings]);
 
   const stats = useMemo(() => {
     const live = bookings.filter((b) => b.status !== "cancelled");
@@ -489,39 +484,71 @@ const BookingManagement = () => {
   const filtersActive = query || status !== "all" || room !== "all" || quick !== "all";
 
   /* ---- actions ---- */
-  const patch = (id, changes) =>
-    setBookings((prev) => prev.map((b) => (b.id === id ? { ...b, ...changes } : b)));
+  const replaceBooking = (updated) =>
+    setBookings((prev) => prev.map((b) => (b._id === updated._id ? updated : b)));
 
-  const changeStatus = (b, to) => {
-    // TODO: await axios.put(`/api/bookings/${b.id}/status`, { status: to })
-    patch(b.id, { status: to });
-    const msg = {
-      confirmed: `Booking ${b.code} confirmed.`,
-      "checked-in": `${b.name} checked in.`,
-      "checked-out": `${b.name} checked out.`,
-      pending: `Booking ${b.code} reopened as pending.`,
-    };
-    setToast({ type: "success", message: msg[to] });
+  const changeStatus = async (b, to) => {
+    try {
+      const res = await fetch(`${API_BASE}/api/bookings/${b._id}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: to }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Failed to update status.");
+
+      replaceBooking(data.booking);
+      const msg = {
+        confirmed: `Booking ${b.code} confirmed.`,
+        "checked-in": `${b.name} checked in.`,
+        "checked-out": `${b.name} checked out.`,
+        pending: `Booking ${b.code} reopened as pending.`,
+      };
+      setToast({ type: "success", message: msg[to] || "Status updated." });
+    } catch (err) {
+      setToast({ type: "error", message: err.message || "Could not update status." });
+    }
   };
 
-  const markPaid = (b) => {
-    // TODO: await axios.put(`/api/bookings/${b.id}/payment`, { paid: b.amount })
-    patch(b.id, { paid: b.amount });
-    setToast({ type: "success", message: `${inr(b.amount - b.paid)} received for ${b.code}.` });
+  const markPaid = async (b) => {
+    try {
+      const res = await fetch(`${API_BASE}/api/bookings/${b._id}/payment`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ paid: b.amount }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Failed to update payment.");
+
+      replaceBooking(data.booking);
+      setToast({ type: "success", message: `${inr(b.amount - b.paid)} received for ${b.code}.` });
+    } catch (err) {
+      setToast({ type: "error", message: err.message || "Could not update payment." });
+    }
   };
 
-  const confirmCancel = () => {
-    // TODO: await axios.put(`/api/bookings/${cancelling.id}/cancel`)
-    patch(cancelling.id, { status: "cancelled" });
-    setToast({ type: "success", message: `Booking ${cancelling.code} cancelled.` });
-    setCancelling(null);
+  const confirmCancel = async () => {
+    if (!cancelling) return;
+    try {
+      const res = await fetch(`${API_BASE}/api/bookings/${cancelling._id}/cancel`, {
+        method: "PATCH",
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Failed to cancel booking.");
+
+      replaceBooking(data.booking);
+      setToast({ type: "success", message: `Booking ${cancelling.code} cancelled.` });
+      setCancelling(null);
+    } catch (err) {
+      setToast({ type: "error", message: err.message || "Could not cancel booking." });
+    }
   };
 
   /* ---- new booking ---- */
   const formNights = form ? nightsBetween(form.checkIn, form.checkOut) : 0;
   const formTotal = form && formNights > 0 ? formNights * ROOMS[form.room].rate : 0;
 
-  const submitForm = (e) => {
+  const submitForm = async (e) => {
     e.preventDefault();
     const fail = (error) => setForm({ ...form, error });
     const phone = form.phone.replace(/\s+/g, "");
@@ -535,27 +562,33 @@ const BookingManagement = () => {
     if (!guests || guests < 1 || guests > 6) return fail("Guests must be between 1 and 6.");
     if (advance < 0 || advance > formTotal) return fail(`Advance must be between ₹0 and ${inr(formTotal)}.`);
 
-    // TODO: await axios.post("/api/bookings", { ...form })
-    const next = Math.max(0, ...bookings.map((b) => b.id)) + 1;
-    setBookings((prev) => [
-      {
-        id: next,
-        code: `BK-${1000 + next}`,
-        name: form.name.trim(),
-        phone,
-        room: form.room,
-        checkIn: form.checkIn,
-        checkOut: form.checkOut,
-        guests,
-        status: "confirmed",
-        paid: advance,
-        amount: formTotal,
-      },
-      ...prev,
-    ]);
-    setToast({ type: "success", message: `Booking BK-${1000 + next} created for ${form.name.trim()}.` });
-    setForm(null);
-    clearFilters();
+    try {
+      const res = await fetch(`${API_BASE}/api/bookings`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: form.name.trim(),
+          phone,
+          room: form.room,
+          checkIn: form.checkIn,
+          checkOut: form.checkOut,
+          guests,
+          status: "confirmed",
+          paid: advance,
+          amount: formTotal,
+          source: "Admin Panel",
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Failed to create booking.");
+
+      setBookings((prev) => [data.booking, ...prev]);
+      setToast({ type: "success", message: `Booking ${data.booking.code} created for ${form.name.trim()}.` });
+      setForm(null);
+      clearFilters();
+    } catch (err) {
+      fail(err.message || "Could not create booking.");
+    }
   };
 
   const setField = (key) => (e) => setForm({ ...form, [key]: e.target.value, error: "" });
@@ -701,10 +734,18 @@ const BookingManagement = () => {
             )}
           </div>
 
-          {visible.length ? (
+          {loading ? (
+            <div className="bm-empty">
+              <div className="bm-empty-icon">
+                <CalendarCheck size={30} />
+              </div>
+              <h3>Loading bookings...</h3>
+              <p>Fetching bookings from the database.</p>
+            </div>
+          ) : visible.length ? (
             <div key={animKey} className="bm-list">
               {visible.map((b, i) => (
-                <BookingCard key={b.id} b={b} index={i} onStatus={changeStatus} onPaid={markPaid} onCancel={setCancelling} />
+                <BookingCard key={b._id} b={b} index={i} onStatus={changeStatus} onPaid={markPaid} onCancel={setCancelling} />
               ))}
             </div>
           ) : (

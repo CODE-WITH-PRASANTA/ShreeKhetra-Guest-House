@@ -14,23 +14,33 @@
 
 .news-sidebar-container {
   width: 100%;
-  max-width: 1200px;
+  max-width: 1240px;
   margin: 0 auto;
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(300px, 0.97fr);
-  gap: 21px;
-  align-items: start;
+  display: block;
 }
 
 /* =========================================
-   LEFT BLOG POSTS COLUMN
+   BLOG POSTS 3-COLUMN GRID
 ========================================= */
 
 .news-sidebar-posts {
   min-width: 0;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 26px;
+  align-items: stretch;
+}
+
+@media (max-width: 1024px) {
+  .news-sidebar-posts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .news-sidebar-posts {
+    grid-template-columns: 1fr;
+  }
 }
 
 .news-sidebar-card {
@@ -58,7 +68,7 @@
 
 .news-sidebar-image-wrap {
   width: 100%;
-  height: 350px;
+  height: 230px;
   position: relative;
   overflow: hidden;
   border-radius: 25px;

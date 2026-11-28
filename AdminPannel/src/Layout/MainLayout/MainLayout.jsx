@@ -1,15 +1,17 @@
 
 import  { useState } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useNavigate } from "react-router-dom";
 
 import Sidebar from "../Sidebar/Sidebar";
 import Topbar from "../Topbar/Topbar";
+import { clearAuthSession } from "../../utils/auth";
 
 import "./MainLayout.css";
 
 const MainLayout = () => {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const navigate = useNavigate();
 
   // SIDEBAR TOGGLE
 
@@ -27,6 +29,11 @@ const MainLayout = () => {
     setIsMobileOpen(false);
   };
 
+  const handleLogout = () => {
+    clearAuthSession();
+    navigate("/login", { replace: true });
+  };
+
   return (
     <div
       className={`MainLayout ${
@@ -40,6 +47,7 @@ const MainLayout = () => {
         isMobileOpen={isMobileOpen}
         onToggleCollapse={toggleSidebar}
         onMobileClose={closeMobileSidebar}
+        onLogout={handleLogout}
       />
 
       {/* MAIN CONTAINER */}

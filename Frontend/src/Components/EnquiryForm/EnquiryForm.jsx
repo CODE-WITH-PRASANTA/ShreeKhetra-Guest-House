@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { API_BASE } from "../../config/api";
 import "./EnquiryForm.css";
 
 /* ==========================================
@@ -302,7 +303,7 @@ const EnquiryForm = () => {
     setPicker(field === "checkIn" ? "checkOut" : null);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.roomType) return setError("Please select a room type.");
     if (!formData.checkIn) return setError("Please select a check-in date.");
@@ -315,10 +316,31 @@ const EnquiryForm = () => {
       website: "ShreeKhetra Guest House",
       submittedAt: new Date().toISOString(),
     };
-    setSubmittedData(payload);
-    setFormData(initialForm);
-    setError("");
-    console.log("Enquiry Submitted:", payload);
+
+    try {
+      const res = await fetch(`${API_BASE}/api/daily-bookings`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          phone: formData.phone,
+          room: formData.roomType,
+          checkIn: formData.checkIn,
+          checkOut: formData.checkOut,
+          message: formData.message || "",
+          source: "Enquire Now Modal",
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Failed to submit booking.");
+
+      setSubmittedData(payload);
+      setFormData(initialForm);
+      setError("");
+    } catch (err) {
+      setError(err.message || "Could not submit booking. Please try again.");
+    }
   };
 
   const today = getToday();

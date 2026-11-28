@@ -24,46 +24,10 @@ import {
   Save,
   Quote,
   CheckCheck,
+  Plus,
 } from "lucide-react";
-import heroImg from "../../assets/hero.png";
-import loginImg from "../../assets/login.png";
-import residencyImg from "../../assets/SriKshetra Residency 03.png";
+import { API_BASE } from "../../config/api";
 import "./ReviewManagement.css";
-
-/* ---------------------------------------------------------------
-   Demo data – replace with your API response.
-   Review photos come from src/assets.
----------------------------------------------------------------- */
-const toISO = (d) => {
-  const z = (n) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`;
-};
-const daysAgo = (n) => {
-  const d = new Date();
-  d.setDate(d.getDate() - n);
-  return toISO(d);
-};
-
-const SEED = [
-  { id: 1, name: "Rohit Mishra", room: "Deluxe AC Double Room", date: daysAgo(1), rating: 5, status: "pending", featured: false, reply: "", photo: heroImg,
-    comment: "Lovely stay! The room was spotless, the AC worked perfectly and the staff helped us book a cab to the Jagannath Temple early in the morning. The rooftop is a great place to sit in the evening. We will definitely come back with the family next year." },
-  { id: 2, name: "Anita Das", room: "Family Suite", date: daysAgo(3), rating: 5, status: "approved", featured: true, reply: "Thank you Anita! We are so happy your family enjoyed the suite. See you again soon.", photo: "",
-    comment: "Very spacious suite for four people. The kids loved it and the breakfast was fresh and tasty." },
-  { id: 3, name: "Suresh Patnaik", room: "Standard Non-AC Room", date: daysAgo(4), rating: 4, status: "approved", featured: false, reply: "", photo: "",
-    comment: "Good value for money and a very friendly owner. The room is simple but clean. Water pressure in the bathroom could be better." },
-  { id: 4, name: "Priya Nayak", room: "Sea View Room", date: daysAgo(6), rating: 5, status: "approved", featured: true, reply: "", photo: loginImg,
-    comment: "Woke up to the sound of the sea. Beach is a short walk away and the seafood recommendations from the staff were spot on." },
-  { id: 5, name: "Amit Kumar", room: "Deluxe AC Double Room", date: daysAgo(8), rating: 3, status: "pending", featured: false, reply: "", photo: "",
-    comment: "Room was nice but check-in was delayed by almost an hour. Staff was polite about it though." },
-  { id: 6, name: "Sneha Rath", room: "Sea View Room", date: daysAgo(10), rating: 4, status: "approved", featured: false, reply: "Thanks for the feedback, Sneha. We are working on faster check-ins.", photo: residencyImg,
-    comment: "Peaceful location and clean rooms. Would love a few more plug points near the bed." },
-  { id: 7, name: "Biswajit Sahoo", room: "Standard Non-AC Room", date: daysAgo(12), rating: 2, status: "hidden", featured: false, reply: "", photo: "",
-    comment: "Noise from the road in the early morning made it hard to sleep. Otherwise the stay was okay." },
-  { id: 8, name: "Meera Joshi", room: "Family Suite", date: daysAgo(15), rating: 5, status: "pending", featured: false, reply: "", photo: "",
-    comment: "Celebrated our anniversary here. The staff surprised us with a small cake. Thank you for the warm welcome!" },
-  { id: 9, name: "Dipak Behera", room: "Deluxe AC Double Room", date: daysAgo(20), rating: 1, status: "hidden", featured: false, reply: "", photo: "",
-    comment: "Hot water was not available on the first day. It was fixed the next morning." },
-];
 
 const STATUS = { pending: "Pending", approved: "Approved", hidden: "Hidden" };
 const SORTS = [
@@ -336,7 +300,7 @@ const ReviewCard = ({ r, index, onStatus, onFeature, onReply, onDelete }) => {
             </button>
           )}
         </div>
-        {r.photo && <img className="rv-photo" src={r.photo} alt="Guest photo" loading="lazy" />}
+        {r.photo && <img className="rv-photo" src={`${API_BASE}${r.photo}`} alt="Guest photo" loading="lazy" />}
       </div>
 
       {r.reply && (
@@ -349,26 +313,29 @@ const ReviewCard = ({ r, index, onStatus, onFeature, onReply, onDelete }) => {
       )}
 
       <footer className="rv-actions">
-        {r.status !== "approved" && (
-          <button type="button" className="rv-act rv-act--main" onClick={() => onStatus(r.id, "approved")}>
-            <CheckCircle2 size={15} /> Approve
-          </button>
-        )}
-        {r.status !== "hidden" && (
-          <button type="button" className="rv-act" onClick={() => onStatus(r.id, "hidden")}>
-            <EyeOff size={15} /> Hide
-          </button>
-        )}
-        {r.status === "hidden" && (
-          <button type="button" className="rv-act" onClick={() => onStatus(r.id, "pending")}>
-            <Eye size={15} /> Restore
-          </button>
-        )}
+        <label
+          className={`rv-switch ${r.status === "approved" ? "is-on" : ""}`}
+          title={r.status === "approved" ? "Unpublish review" : "Publish review"}
+        >
+          <input
+            type="checkbox"
+            checked={r.status === "approved"}
+            onChange={() =>
+              onStatus(r._id, r.status === "approved" ? "hidden" : "approved")
+            }
+          />
+          <span className="rv-switch-track" aria-hidden="true">
+            <span className="rv-switch-thumb" />
+          </span>
+          <span className="rv-switch-label">
+            {r.status === "approved" ? "Published" : "Unpublished"}
+          </span>
+        </label>
         {r.status === "approved" && (
           <button
             type="button"
             className={`rv-act rv-act--feature ${r.featured ? "is-on" : ""}`}
-            onClick={() => onFeature(r.id)}
+            onClick={() => onFeature(r._id)}
           >
             <Award size={15} /> {r.featured ? "Unfeature" : "Feature"}
           </button>
@@ -387,7 +354,8 @@ const ReviewCard = ({ r, index, onStatus, onFeature, onReply, onDelete }) => {
 /* ---------- Main component ---------- */
 
 const ReviewManagement = () => {
-  const [reviews, setReviews] = useState(SEED);
+  const [reviews, setReviews] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
   const [rating, setRating] = useState("all");
   const [status, setStatus] = useState("all");
@@ -396,9 +364,37 @@ const ReviewManagement = () => {
   const [animKey, setAnimKey] = useState(0);
   const [replying, setReplying] = useState(null); // { id, name, text, had }
   const [deleting, setDeleting] = useState(null);
+  const [adding, setAdding] = useState(false);
+  const [newReview, setNewReview] = useState({
+    name: "",
+    room: "",
+    location: "",
+    rating: "5",
+    status: "approved",
+    comment: "",
+    photoFile: null,
+  });
   const [toast, setToast] = useState(null);
 
   const replay = () => setAnimKey((k) => k + 1);
+
+  const fetchReviews = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await fetch(`${API_BASE}/api/reviews`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Failed to load reviews.");
+      setReviews(Array.isArray(data.reviews) ? data.reviews : []);
+    } catch (err) {
+      setToast({ type: "error", message: err.message || "Could not load reviews." });
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchReviews();
+  }, [fetchReviews]);
 
   const stats = useMemo(() => {
     const total = reviews.length;
@@ -457,60 +453,165 @@ const ReviewManagement = () => {
   const filtersActive = query || rating !== "all" || status !== "all";
 
   /* ---- actions ---- */
-  const patch = (id, changes) =>
-    setReviews((prev) => prev.map((r) => (r.id === id ? { ...r, ...changes } : r)));
+  const replaceReview = (updated) =>
+    setReviews((prev) => prev.map((r) => (r._id === updated._id ? updated : r)));
 
-  const changeStatus = (id, to) => {
-    // TODO: await axios.put(`/api/reviews/${id}/status`, { status: to })
-    patch(id, { status: to, ...(to !== "approved" ? { featured: false } : {}) });
-    const msg = {
-      approved: "Review approved and published.",
-      hidden: "Review hidden from the website.",
-      pending: "Review moved to pending.",
-    };
-    setToast({ type: "success", message: msg[to] });
+  const changeStatus = async (id, to) => {
+    try {
+      const res = await fetch(`${API_BASE}/api/reviews/${id}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: to }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Failed to update status.");
+
+      replaceReview(data.review);
+      const msg = {
+        approved: "Review approved and published.",
+        hidden: "Review hidden from the website.",
+        pending: "Review moved to pending.",
+      };
+      setToast({ type: "success", message: msg[to] });
+    } catch (err) {
+      setToast({ type: "error", message: err.message || "Could not update status." });
+    }
   };
 
-  const toggleFeature = (id) => {
-    const r = reviews.find((x) => x.id === id);
-    patch(id, { featured: !r.featured });
-    setToast({ type: "success", message: r.featured ? "Removed from featured." : "Review featured on the website." });
+  const toggleFeature = async (id) => {
+    try {
+      const res = await fetch(`${API_BASE}/api/reviews/${id}/feature`, {
+        method: "PATCH",
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Failed to update feature.");
+
+      replaceReview(data.review);
+      setToast({ type: "success", message: data.message });
+    } catch (err) {
+      setToast({ type: "error", message: err.message || "Could not update feature." });
+    }
   };
 
-  const approveAll = () => {
+  const approveAll = async () => {
     if (!stats.pending) {
       setToast({ type: "error", message: "No pending reviews to approve." });
       return;
     }
-    // TODO: await axios.put("/api/reviews/approve-all")
-    setReviews((prev) => prev.map((r) => (r.status === "pending" ? { ...r, status: "approved" } : r)));
-    setToast({ type: "success", message: `${stats.pending} reviews approved.` });
+    try {
+      const res = await fetch(`${API_BASE}/api/reviews/approve-all`, {
+        method: "PATCH",
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Failed to approve reviews.");
+
+      setReviews((prev) =>
+        prev.map((r) => (r.status === "pending" ? { ...r, status: "approved" } : r))
+      );
+      setToast({ type: "success", message: data.message });
+    } catch (err) {
+      setToast({ type: "error", message: err.message || "Could not approve reviews." });
+    }
   };
 
-  const saveReply = (e) => {
+  const saveReply = async (e) => {
     e.preventDefault();
     const text = replying.text.trim();
     if (!text) {
       setToast({ type: "error", message: "Please write a reply first." });
       return;
     }
-    // TODO: await axios.put(`/api/reviews/${replying.id}/reply`, { reply: text })
-    patch(replying.id, { reply: text });
-    setToast({ type: "success", message: "Reply saved." });
-    setReplying(null);
+    try {
+      const res = await fetch(`${API_BASE}/api/reviews/${replying.id}/reply`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reply: text }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Failed to save reply.");
+
+      replaceReview(data.review);
+      setToast({ type: "success", message: "Reply saved." });
+      setReplying(null);
+    } catch (err) {
+      setToast({ type: "error", message: err.message || "Could not save reply." });
+    }
   };
 
-  const removeReply = () => {
-    patch(replying.id, { reply: "" });
-    setToast({ type: "success", message: "Reply removed." });
-    setReplying(null);
+  const removeReply = async () => {
+    try {
+      const res = await fetch(`${API_BASE}/api/reviews/${replying.id}/reply`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reply: "" }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Failed to remove reply.");
+
+      replaceReview(data.review);
+      setToast({ type: "success", message: "Reply removed." });
+      setReplying(null);
+    } catch (err) {
+      setToast({ type: "error", message: err.message || "Could not remove reply." });
+    }
   };
 
-  const confirmDelete = () => {
-    // TODO: await axios.delete(`/api/reviews/${deleting.id}`)
-    setReviews((prev) => prev.filter((r) => r.id !== deleting.id));
-    setToast({ type: "success", message: "Review deleted." });
-    setDeleting(null);
+  const confirmDelete = async () => {
+    if (!deleting) return;
+    try {
+      const res = await fetch(`${API_BASE}/api/reviews/${deleting._id}`, {
+        method: "DELETE",
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Failed to delete review.");
+
+      setReviews((prev) => prev.filter((r) => r._id !== deleting._id));
+      setToast({ type: "success", message: "Review deleted." });
+      setDeleting(null);
+    } catch (err) {
+      setToast({ type: "error", message: err.message || "Could not delete review." });
+    }
+  };
+
+  const saveNewReview = async (e) => {
+    e.preventDefault();
+    if (!newReview.name.trim() || !newReview.comment.trim()) {
+      setToast({ type: "error", message: "Guest name and comment are required." });
+      return;
+    }
+
+    const fd = new FormData();
+    fd.append("name", newReview.name.trim());
+    fd.append("room", newReview.room.trim() || "Guest Stay");
+    fd.append("location", newReview.location.trim());
+    fd.append("rating", newReview.rating);
+    fd.append("status", newReview.status);
+    fd.append("comment", newReview.comment.trim());
+    if (newReview.photoFile) fd.append("image", newReview.photoFile);
+
+    try {
+      const res = await fetch(`${API_BASE}/api/reviews`, {
+        method: "POST",
+        body: fd,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Failed to save review.");
+
+      setReviews((prev) => [data.review, ...prev]);
+      setToast({ type: "success", message: "Review added successfully." });
+      setAdding(false);
+      setNewReview({
+        name: "",
+        room: "",
+        location: "",
+        rating: "5",
+        status: "approved",
+        comment: "",
+        photoFile: null,
+      });
+    } catch (err) {
+      setToast({ type: "error", message: err.message || "Could not save review." });
+    }
   };
 
   const starsLabel = (n) => `${n} ${n === 1 ? "star" : "stars"}`;
@@ -526,9 +627,11 @@ const ReviewManagement = () => {
           <h2>Review Management</h2>
           <p>Approve, reply to and feature guest reviews of Srikhetra Guest House</p>
         </div>
-        <button type="button" className="rv-btn rv-btn--white" onClick={approveAll}>
-          <CheckCheck size={18} /> Approve all pending
-        </button>
+        <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+          <button type="button" className="rv-btn rv-btn--white" onClick={() => setAdding(true)}>
+            <Plus size={18} /> Add Review
+          </button>
+        </div>
       </div>
 
       {/* Stats */}
@@ -588,52 +691,6 @@ const ReviewManagement = () => {
       </div>
 
       <div className="rv-layout">
-        {/* Rating summary */}
-        <aside className="rv-summary">
-          <div className="rv-summary-top">
-            <strong className="rv-avg">{stats.avg}</strong>
-            <div>
-              <Stars rating={stats.avgStars} size={18} />
-              <span>Based on {stats.total} reviews</span>
-            </div>
-          </div>
-
-          <div className="rv-bars">
-            {[5, 4, 3, 2, 1].map((n, i) => {
-              const pct = stats.total ? (stats.counts[i] / stats.total) * 100 : 0;
-              return (
-                <button
-                  key={n}
-                  type="button"
-                  className={`rv-bar ${rating === String(n) ? "is-active" : ""}`}
-                  onClick={() => pick(setRating)(rating === String(n) ? "all" : String(n))}
-                  title={`Show ${starsLabel(n)} reviews`}
-                >
-                  <span className="rv-bar-label">
-                    {n} <Star size={13} fill="currentColor" />
-                  </span>
-                  <span className="rv-bar-track">
-                    <span className="rv-bar-fill" style={{ "--w": `${pct}%`, "--d": `${0.5 + i * 0.1}s` }} />
-                  </span>
-                  <span className="rv-bar-count">{stats.counts[i]}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="rv-replied">
-            <div>
-              <span>Replied</span>
-              <strong>
-                {stats.replied} of {stats.total}
-              </strong>
-            </div>
-            <div className="rv-replied-track">
-              <span style={{ "--w": `${stats.total ? (stats.replied / stats.total) * 100 : 0}%` }} />
-            </div>
-          </div>
-        </aside>
-
         {/* Reviews */}
         <section className="rv-results">
           <div className="rv-resultline">
@@ -648,16 +705,24 @@ const ReviewManagement = () => {
             )}
           </div>
 
-          {visible.length ? (
+          {loading ? (
+            <div className="rv-empty">
+              <div className="rv-empty-icon">
+                <MessagesSquare size={30} />
+              </div>
+              <h3>Loading reviews...</h3>
+              <p>Fetching guest reviews from the database.</p>
+            </div>
+          ) : visible.length ? (
             <div key={animKey} className="rv-list">
               {visible.map((r, i) => (
                 <ReviewCard
-                  key={r.id}
+                  key={r._id}
                   r={r}
                   index={i}
                   onStatus={changeStatus}
                   onFeature={toggleFeature}
-                  onReply={(x) => setReplying({ id: x.id, name: x.name, text: x.reply, had: !!x.reply })}
+                  onReply={(x) => setReplying({ id: x._id, name: x.name, text: x.reply || "", had: !!x.reply })}
                   onDelete={setDeleting}
                 />
               ))}
@@ -698,6 +763,104 @@ const ReviewManagement = () => {
           )}
         </section>
       </div>
+
+      {/* Add Review modal */}
+      {adding && (
+        <Modal onClose={() => setAdding(false)}>
+          <form onSubmit={saveNewReview}>
+            <div className="rv-modal-head">
+              <h3>
+                <Plus size={18} /> Add Guest Review
+              </h3>
+              <button type="button" onClick={() => setAdding(false)} aria-label="Close">
+                <X size={18} />
+              </button>
+            </div>
+            <div className="rv-modal-body" style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+              <label>
+                Guest Name *
+                <input
+                  type="text"
+                  value={newReview.name}
+                  onChange={(e) => setNewReview({ ...newReview, name: e.target.value })}
+                  placeholder="e.g. Ananya Panda"
+                  required
+                />
+              </label>
+              <label>
+                Room / Role
+                <input
+                  type="text"
+                  value={newReview.room}
+                  onChange={(e) => setNewReview({ ...newReview, room: e.target.value })}
+                  placeholder="e.g. Deluxe AC Double Room"
+                />
+              </label>
+              <label>
+                Location
+                <input
+                  type="text"
+                  value={newReview.location}
+                  onChange={(e) => setNewReview({ ...newReview, location: e.target.value })}
+                  placeholder="e.g. Bhubaneswar, Odisha"
+                />
+              </label>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+                <label>
+                  Rating
+                  <select
+                    value={newReview.rating}
+                    onChange={(e) => setNewReview({ ...newReview, rating: e.target.value })}
+                  >
+                    <option value="5">5 Stars</option>
+                    <option value="4">4 Stars</option>
+                    <option value="3">3 Stars</option>
+                    <option value="2">2 Stars</option>
+                    <option value="1">1 Star</option>
+                  </select>
+                </label>
+                <label>
+                  Status
+                  <select
+                    value={newReview.status}
+                    onChange={(e) => setNewReview({ ...newReview, status: e.target.value })}
+                  >
+                    <option value="approved">Approved</option>
+                    <option value="pending">Pending</option>
+                    <option value="hidden">Hidden</option>
+                  </select>
+                </label>
+              </div>
+              <label>
+                Guest Photo (optional)
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => setNewReview({ ...newReview, photoFile: e.target.files?.[0] || null })}
+                />
+              </label>
+              <label>
+                Review Comment *
+                <textarea
+                  rows={4}
+                  value={newReview.comment}
+                  onChange={(e) => setNewReview({ ...newReview, comment: e.target.value })}
+                  placeholder="Write the guest review..."
+                  required
+                />
+              </label>
+            </div>
+            <div className="rv-modal-foot">
+              <button type="button" className="rv-btn rv-btn--outline" onClick={() => setAdding(false)}>
+                Cancel
+              </button>
+              <button type="submit" className="rv-btn rv-btn--primary">
+                <Save size={16} /> Save Review
+              </button>
+            </div>
+          </form>
+        </Modal>
+      )}
 
       {/* Reply modal */}
       {replying && (

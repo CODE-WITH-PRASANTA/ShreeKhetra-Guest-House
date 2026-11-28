@@ -1,40 +1,23 @@
-
 import React, { useState, useEffect, useRef } from "react";
+import { API_BASE } from "../../config/api";
 import "./NewsDetailsComment.css";
 
-const initialComments = [
-  {
-    id: 1,
-    name: "Mariya Dniza",
-    date: "16 Aug, 2025 03:50pm",
-    message:
-      "Provide regular updates to donors and supporters through newsletters, social media, & the charity website, detailing how funds are being used and the impact achieved.",
-    avatar: "https://randomuser.me/api/portraits/women/44.jpg",
-  },
-  {
-    id: 2,
-    name: "Michel Phelops",
-    date: "16 Aug, 2025 03:50pm",
-    message:
-      "Use metrics and feedback to assess the success of projects and programs, and share these results with the community to demonstrate accountability and build trust.",
-    avatar: "https://randomuser.me/api/portraits/men/32.jpg",
-  },
-  {
-    id: 3,
-    name: "Michel Phelops",
-    date: "16 Aug, 2025 03:50pm",
-    message:
-      "Use metrics and feedback to assess the success of projects and programs, and share these results with the community to demonstrate accountability and build trust.",
-    avatar: "https://randomuser.me/api/portraits/men/32.jpg",
-  },
-];
+const formatCommentDate = (d) =>
+  d
+    ? new Date(d).toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      })
+    : "";
 
-const NewsDetailsComment = () => {
-  const [comments, setComments] = useState(initialComments);
+const NewsDetailsComment = ({ selectedBlog = null, onCommentAdded }) => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [replyTo, setReplyTo] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [feedback, setFeedback] = useState({ type: "", text: "" });
 
   const formRef = useRef(null);
   const messageRef = useRef(null);
@@ -42,7 +25,6 @@ const NewsDetailsComment = () => {
 
   const [isVisible, setIsVisible] = useState(false);
 
-  // Section entrance animation
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -59,9 +41,14 @@ const NewsDetailsComment = () => {
     }
 
     return () => observer.disconnect();
-  }, []);
+  }, [selectedBlog?._id]);
 
-  // Reply functionality
+  if (!selectedBlog) return null;
+
+  const comments = (selectedBlog.comments || []).filter(
+    (c) => c.status === "published"
+  );
+
   const handleReply = (comment) => {
     setReplyTo(comment);
     messageRef.current?.focus();
@@ -72,51 +59,70 @@ const NewsDetailsComment = () => {
     });
   };
 
-  // Submit comment
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
 
     const trimmedName = name.trim();
     const trimmedEmail = email.trim();
     const trimmedMessage = message.trim();
 
-    if (!trimmedName || !trimmedEmail || !trimmedMessage) {
+    if (trimmedName.length < 2) {
+      setFeedback({ type: "error", text: "Please enter your name (at least 2 characters)." });
       return;
     }
 
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
     if (!emailPattern.test(trimmedEmail)) {
-      alert("Please enter a valid email address.");
+      setFeedback({ type: "error", text: "Please enter a valid email address." });
       return;
     }
 
-    const newComment = {
-      id: Date.now(),
-      name: trimmedName,
-      email: trimmedEmail,
-      date: new Date().toLocaleDateString("en-GB", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-      }),
-      message: replyTo
-        ? `Replying to ${replyTo.name}: ${trimmedMessage}`
-        : trimmedMessage,
-      avatar: null,
-    };
+    if (trimmedMessage.length < 3) {
+      setFeedback({ type: "error", text: "Please enter a comment (at least 3 characters)." });
+      return;
+    }
 
-    // Add newly submitted comment to the top
-    setComments((prevComments) => [
-      newComment,
-      ...prevComments,
-    ]);
+    setSubmitting(true);
+    setFeedback({ type: "", text: "" });
 
-    // Reset form
-    setName("");
-    setEmail("");
-    setMessage("");
-    setReplyTo(null);
+    try {
+      const res = await fetch(
+        `${API_BASE}/api/blogs/${selectedBlog._id}/comments`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: trimmedName,
+            email: trimmedEmail,
+            message: replyTo
+              ? `Replying to ${replyTo.name}: ${trimmedMessage}`
+              : trimmedMessage,
+            replyTo: replyTo?.name || null,
+          }),
+        }
+      );
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Failed to post comment.");
+
+      onCommentAdded?.(selectedBlog._id, data.comments);
+      setName("");
+      setEmail("");
+      setMessage("");
+      setReplyTo(null);
+      setFeedback({
+        type: "success",
+        text: data.message || "Comment submitted for review! It will appear once published by the admin.",
+      });
+    } catch (err) {
+      setFeedback({
+        type: "error",
+        text: err.message || "Could not submit comment.",
+      });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -127,61 +133,53 @@ const NewsDetailsComment = () => {
       ref={sectionRef}
     >
       <div className="news-comment-container">
-
-        {/* Popular Comments */}
         <div className="news-comment-heading">
-          <h2>Popular Comments</h2>
+          <h2>Popular Comments ({comments.length})</h2>
         </div>
 
         <div className="news-comment-list">
-          {comments.map((comment, index) => (
-            <article
-              className="news-comment-item"
-              key={comment.id}
-              style={{
-                animationDelay: `${index * 0.12}s`,
-              }}
-            >
-              <div className="news-comment-avatar">
-                {comment.avatar ? (
-                  <img
-                    src={comment.avatar}
-                    alt={comment.name}
-                  />
-                ) : (
-                  <span>
-                    {comment.name.charAt(0).toUpperCase()}
-                  </span>
-                )}
-              </div>
-
-              <div className="news-comment-content">
-                <div className="news-comment-top">
-                  <div className="news-comment-author">
-                    <h3>{comment.name}</h3>
-                    <span>{comment.date}</span>
-                  </div>
-
-                  <button
-                    type="button"
-                    className="news-comment-reply"
-                    onClick={() => handleReply(comment)}
-                  >
-                    REPLY
-                  </button>
+          {comments.length > 0 ? (
+            comments.map((comment, index) => (
+              <article
+                className="news-comment-item"
+                key={comment._id || index}
+                style={{
+                  animationDelay: `${index * 0.12}s`,
+                }}
+              >
+                <div className="news-comment-avatar">
+                  <span>{comment.name.charAt(0).toUpperCase()}</span>
                 </div>
 
-                <p>{comment.message}</p>
-              </div>
-            </article>
-          ))}
+                <div className="news-comment-content">
+                  <div className="news-comment-top">
+                    <div className="news-comment-author">
+                      <h3>{comment.name}</h3>
+                      <span>{formatCommentDate(comment.createdAt)}</span>
+                    </div>
+
+                    <button
+                      type="button"
+                      className="news-comment-reply"
+                      onClick={() => handleReply(comment)}
+                    >
+                      REPLY
+                    </button>
+                  </div>
+
+                  <p>{comment.message}</p>
+                </div>
+              </article>
+            ))
+          ) : (
+            <p style={{ color: "#666", margin: "8px 0 12px" }}>
+              No published comments yet. Be the first to share your thoughts.
+            </p>
+          )}
         </div>
 
         {/* Leave a Reply */}
-        <div
-          className="news-comment-form-area"
-          ref={formRef}
-        >
+        <div className="news-comment-form-area" ref={formRef}>
           <h2>Leave a Reply</h2>
 
           {replyTo && (
@@ -190,19 +188,13 @@ const NewsDetailsComment = () => {
                 Replying to <strong>{replyTo.name}</strong>
               </span>
 
-              <button
-                type="button"
-                onClick={() => setReplyTo(null)}
-              >
+              <button type="button" onClick={() => setReplyTo(null)}>
                 Cancel
               </button>
             </div>
           )}
 
-          <form
-            className="news-comment-form"
-            onSubmit={handleSubmit}
-          >
+          <form className="news-comment-form" onSubmit={handleSubmit}>
             <div className="news-comment-input-row">
               <input
                 type="text"
@@ -233,18 +225,41 @@ const NewsDetailsComment = () => {
               rows="5"
             />
 
+            {feedback.text && (
+              <p
+                role="status"
+                style={{
+                  margin: 0,
+                  padding: "10px 14px",
+                  borderRadius: "10px",
+                  fontSize: "13.5px",
+                  fontWeight: 600,
+                  background: feedback.type === "error" ? "#fef2f2" : "#f0fdf4",
+                  color: feedback.type === "error" ? "#dc2626" : "#15803d",
+                  border:
+                    feedback.type === "error"
+                      ? "1px solid #fecaca"
+                      : "1px solid #bbf7d0",
+                }}
+              >
+                {feedback.text}
+              </p>
+            )}
+
             <button
               type="submit"
               className="news-comment-submit"
+              disabled={submitting}
             >
-              {replyTo ? "Submit Reply" : "Submit Comment"}
-              <span className="news-comment-submit-arrow">
-                →
-              </span>
+              {submitting
+                ? "Submitting..."
+                : replyTo
+                  ? "Submit Reply"
+                  : "Submit Comment"}
+              <span className="news-comment-submit-arrow">→</span>
             </button>
           </form>
         </div>
-
       </div>
     </section>
   );

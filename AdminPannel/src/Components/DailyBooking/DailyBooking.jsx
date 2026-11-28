@@ -30,16 +30,19 @@ import {
 import heroImg from "../../assets/hero.png";
 import loginImg from "../../assets/login.png";
 import residencyImg from "../../assets/SriKshetra Residency 03.png";
+import { API_BASE } from "../../config/api";
 import "./DailyBooking.css";
 
-/* ---------------------------------------------------------------
-   Rooms (images come from src/assets). Replace with your API data.
----------------------------------------------------------------- */
 const ROOMS = [
   { name: "Deluxe AC Double Room", rate: 2500, img: residencyImg },
   { name: "Sea View Room", rate: 3200, img: heroImg },
   { name: "Family Suite", rate: 3800, img: loginImg },
   { name: "Standard Non-AC Room", rate: 1500, img: residencyImg },
+  { name: "Standard Room", rate: 1500, img: residencyImg },
+  { name: "Deluxe Room", rate: 2500, img: residencyImg },
+  { name: "Premium Room", rate: 3200, img: heroImg },
+  { name: "Family Room", rate: 3800, img: loginImg },
+  { name: "Suite Room", rate: 4500, img: heroImg },
 ];
 const roomOf = (name) => ROOMS.find((r) => r.name === name) || ROOMS[0];
 
@@ -88,24 +91,6 @@ const PAY_LABEL = { paid: "Paid", partial: "Part paid", unpaid: "Unpaid" };
 
 const stageOf = (b, date) =>
   b.checkIn === date ? "Arriving" : b.checkOut === date ? "Departing" : "Staying";
-
-// Demo data – replace with your API response
-const mk = (id, name, phone, room, inOff, outOff, guests, status, paidPct) => {
-  const checkIn = addDays(TODAY, inOff);
-  const checkOut = addDays(TODAY, outOff);
-  const amount = roomOf(room).rate * nightsBetween(checkIn, checkOut);
-  return { id, name, phone, room, checkIn, checkOut, guests, status, amount, paid: Math.round(amount * paidPct) };
-};
-const SEED = [
-  mk(1, "Rohit Mishra", "9437012345", "Deluxe AC Double Room", 0, 2, 2, "confirmed", 0.4),
-  mk(2, "Anita Das", "9861098765", "Family Suite", -1, 1, 4, "checked-in", 1),
-  mk(3, "Suresh Patnaik", "9078123456", "Standard Non-AC Room", -2, 0, 1, "checked-in", 1),
-  mk(4, "Priya Nayak", "9437654321", "Sea View Room", 0, 3, 2, "pending", 0),
-  mk(5, "Amit Kumar", "9853012233", "Deluxe AC Double Room", 1, 3, 2, "confirmed", 0.5),
-  mk(6, "Sneha Rath", "9776045566", "Deluxe AC Double Room", -1, 0, 2, "checked-out", 1),
-  mk(7, "Biswajit Sahoo", "9937088990", "Standard Non-AC Room", 0, 1, 1, "confirmed", 0),
-  mk(8, "Meera Joshi", "9124567890", "Family Suite", 0, 2, 3, "cancelled", 0),
-];
 
 /**
  * Custom dropdown (replaces the native <select>) – lives inside this file.
@@ -359,7 +344,7 @@ const BookingRow = ({ b, index, date, onAction, onView, onCancel }) => {
 
       <div className="db-actions">
         {next && (
-          <button type="button" className="db-act db-act--main" onClick={() => onAction(b.id, next.to)}>
+          <button type="button" className="db-act db-act--main" onClick={() => onAction(b._id, next.to)}>
             <next.icon size={15} /> {next.label}
           </button>
         )}
@@ -389,8 +374,10 @@ const emptyForm = (date) => ({
 });
 
 const DailyBooking = () => {
-  const [bookings, setBookings] = useState(SEED);
+  const [bookings, setBookings] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [date, setDate] = useState(TODAY);
+  const [showAllDates, setShowAllDates] = useState(true);
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("all");
   const [roomFilter, setRoomFilter] = useState("all");
@@ -404,9 +391,31 @@ const DailyBooking = () => {
 
   const replay = () => setAnimKey((k) => k + 1);
 
+  const fetchBookings = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await fetch(`${API_BASE}/api/daily-bookings`);
+      const data = await res.json();
+      if (res.ok && Array.isArray(data.bookings)) {
+        setBookings(data.bookings);
+      }
+    } catch {
+      setToast({ type: "error", message: "Could not load bookings." });
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchBookings();
+  }, [fetchBookings]);
+
   const dayBookings = useMemo(
-    () => bookings.filter((b) => b.checkIn <= date && date <= b.checkOut),
-    [bookings, date]
+    () =>
+      showAllDates
+        ? bookings
+        : bookings.filter((b) => b.checkIn <= date && date <= b.checkOut),
+    [bookings, date, showAllDates]
   );
 
   const stats = useMemo(() => {
@@ -437,6 +446,7 @@ const DailyBooking = () => {
   const changeDate = (iso) => {
     if (!iso) return;
     setDate(iso);
+    setShowAllDates(false);
     setPage(1);
     replay();
   };
@@ -458,32 +468,63 @@ const DailyBooking = () => {
   };
 
   /* ---- booking actions ---- */
-  const updateBooking = (id, patch) =>
-    setBookings((prev) => prev.map((b) => (b.id === id ? { ...b, ...patch } : b)));
+  const replaceBooking = (updated) =>
+    setBookings((prev) => prev.map((b) => (b._id === updated._id ? updated : b)));
 
-  const changeStatus = (id, to) => {
-    // TODO: await axios.put(`/api/bookings/${id}/status`, { status: to })
-    updateBooking(id, { status: to });
-    setDetail((d) => (d && d.id === id ? { ...d, status: to } : d));
-    const msg = {
-      confirmed: "Booking confirmed.",
-      "checked-in": "Guest checked in.",
-      "checked-out": "Guest checked out.",
-    };
-    setToast({ type: "success", message: msg[to] });
+  const changeStatus = async (id, to) => {
+    try {
+      const res = await fetch(`${API_BASE}/api/daily-bookings/${id}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: to }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Failed to update status.");
+
+      replaceBooking(data.booking);
+      setDetail((d) => (d && d._id === id ? data.booking : d));
+      const msg = {
+        confirmed: "Booking confirmed.",
+        "checked-in": "Guest checked in.",
+        "checked-out": "Guest checked out.",
+      };
+      setToast({ type: "success", message: msg[to] || "Status updated." });
+    } catch (err) {
+      setToast({ type: "error", message: err.message || "Could not update status." });
+    }
   };
 
-  const markPaid = (b) => {
-    updateBooking(b.id, { paid: b.amount });
-    setDetail({ ...b, paid: b.amount });
-    setToast({ type: "success", message: "Payment marked as paid." });
+  const markPaid = async (b) => {
+    try {
+      const res = await fetch(`${API_BASE}/api/daily-bookings/${b._id}/pay`, {
+        method: "PATCH",
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Failed to mark paid.");
+
+      replaceBooking(data.booking);
+      setDetail(data.booking);
+      setToast({ type: "success", message: "Payment marked as paid." });
+    } catch (err) {
+      setToast({ type: "error", message: err.message || "Could not update payment." });
+    }
   };
 
-  const confirmCancel = () => {
-    // TODO: await axios.put(`/api/bookings/${cancelling.id}/cancel`)
-    updateBooking(cancelling.id, { status: "cancelled" });
-    setToast({ type: "success", message: "Booking cancelled." });
-    setCancelling(null);
+  const confirmCancel = async () => {
+    if (!cancelling) return;
+    try {
+      const res = await fetch(`${API_BASE}/api/daily-bookings/${cancelling._id}/cancel`, {
+        method: "PATCH",
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Failed to cancel booking.");
+
+      replaceBooking(data.booking);
+      setToast({ type: "success", message: "Booking cancelled." });
+      setCancelling(null);
+    } catch (err) {
+      setToast({ type: "error", message: err.message || "Could not cancel booking." });
+    }
   };
 
   /* ---- add booking ---- */
@@ -503,7 +544,7 @@ const DailyBooking = () => {
   const formNights = form ? Math.max(0, nightsBetween(form.checkIn, form.checkOut)) : 0;
   const formTotal = form ? formNights * roomOf(form.room).rate : 0;
 
-  const saveBooking = (e) => {
+  const saveBooking = async (e) => {
     e.preventDefault();
     const err = {};
     if (!form.name.trim()) err.name = "Enter guest name.";
@@ -513,25 +554,35 @@ const DailyBooking = () => {
     setErrors(err);
     if (Object.keys(err).length) return;
 
-    const booking = {
-      id: Math.max(0, ...bookings.map((b) => b.id)) + 1,
-      name: form.name.trim(),
-      phone: form.phone,
-      room: form.room,
-      checkIn: form.checkIn,
-      checkOut: form.checkOut,
-      guests: Number(form.guests),
-      status: "confirmed",
-      amount: formTotal,
-      paid: Math.min(Number(form.advance) || 0, formTotal),
-    };
-    // TODO: await axios.post("/api/bookings", booking)
-    setBookings((prev) => [booking, ...prev]);
-    setForm(null);
-    setDate(booking.checkIn);
-    setPage(1);
-    replay();
-    setToast({ type: "success", message: "Booking added successfully." });
+    try {
+      const res = await fetch(`${API_BASE}/api/daily-bookings`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: form.name.trim(),
+          phone: form.phone,
+          room: form.room,
+          checkIn: form.checkIn,
+          checkOut: form.checkOut,
+          guests: Number(form.guests),
+          status: "confirmed",
+          amount: formTotal,
+          paid: Math.min(Number(form.advance) || 0, formTotal),
+          source: "Admin Panel",
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Failed to save booking.");
+
+      setBookings((prev) => [data.booking, ...prev]);
+      setForm(null);
+      setDate(data.booking.checkIn);
+      setPage(1);
+      replay();
+      setToast({ type: "success", message: "Booking added successfully." });
+    } catch (error) {
+      setToast({ type: "error", message: error.message || "Could not save booking." });
+    }
   };
 
   const isToday = date === TODAY;
@@ -573,7 +624,22 @@ const DailyBooking = () => {
           <button type="button" onClick={() => changeDate(addDays(date, 1))} aria-label="Next day">
             <ChevronRight size={18} />
           </button>
-          <button type="button" className={`db-today ${isToday ? "is-on" : ""}`} onClick={() => changeDate(TODAY)}>
+          <button
+            type="button"
+            className={`db-today ${showAllDates ? "is-on" : ""}`}
+            onClick={() => {
+              setShowAllDates(true);
+              setPage(1);
+              replay();
+            }}
+          >
+            All Dates
+          </button>
+          <button
+            type="button"
+            className={`db-today ${!showAllDates && isToday ? "is-on" : ""}`}
+            onClick={() => changeDate(TODAY)}
+          >
             Today
           </button>
         </div>
@@ -613,16 +679,24 @@ const DailyBooking = () => {
       </div>
 
       {/* Day heading */}
-      <div className="db-dayline" key={date}>
-        <h3>{fmtLong(date)}</h3>
-        {isToday && <span className="db-chip">Today</span>}
+      <div className="db-dayline" key={showAllDates ? "all" : date}>
+        <h3>{showAllDates ? "All Bookings" : fmtLong(date)}</h3>
+        {!showAllDates && isToday && <span className="db-chip">Today</span>}
         <span className="db-count">
           {filtered.length} {filtered.length === 1 ? "booking" : "bookings"}
         </span>
       </div>
 
       {/* Table */}
-      {visible.length ? (
+      {loading ? (
+        <div className="db-empty">
+          <div className="db-empty-icon">
+            <ClipboardList size={30} />
+          </div>
+          <h3>Loading bookings...</h3>
+          <p>Fetching daily bookings from the database.</p>
+        </div>
+      ) : visible.length ? (
         <div className="db-table">
           <div className="db-head">
             <span>Guest</span>
@@ -635,7 +709,7 @@ const DailyBooking = () => {
           <div key={animKey} className="db-rows">
             {visible.map((b, i) => (
               <BookingRow
-                key={b.id}
+                key={b._id}
                 b={b}
                 index={i}
                 date={date}

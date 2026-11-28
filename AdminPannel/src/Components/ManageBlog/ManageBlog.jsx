@@ -21,46 +21,18 @@ import {
   ChevronRight,
   ImageOff,
   AlertCircle,
-  Save,
   ChevronDown,
   Check,
 } from "lucide-react";
-import heroImg from "../../assets/hero.png";
-import loginImg from "../../assets/login.png";
-import residencyImg from "../../assets/SriKshetra Residency 03.png";
+import { API_BASE } from "../../config/api";
 import "./ManageBlog.css";
-
-/* ---------------------------------------------------------------
-   Images from your assets folder (src/assets)
----------------------------------------------------------------- */
-
-const ASSET_IMAGES = [residencyImg, heroImg, loginImg];
-const img = (i) => ASSET_IMAGES[i % ASSET_IMAGES.length];
-
-const CATEGORIES = [
-  "Travel Guide",
-  "Puri Jagannath Temple",
-  "Beach & Nature",
-  "Food & Culture",
-  "Guest House News",
-  "Festivals",
-];
-
-// Demo data – replace with your API response
-const SEED = [
-  { id: 1, title: "Best time to visit Puri Jagannath Temple", category: "Puri Jagannath Temple", status: "published", date: "2026-11-10", views: 1240, excerpt: "Plan your darshan around festivals, crowds and weather for a peaceful visit." },
-  { id: 2, title: "Rath Yatra: a complete guide for first-time visitors", category: "Festivals", status: "published", date: "2026-10-28", views: 2310, excerpt: "Dates, routes, where to stand and how to stay safe in the crowd." },
-  { id: 3, title: "Top 5 seafood dishes to try near Puri beach", category: "Food & Culture", status: "draft", date: "2026-11-15", views: 0, excerpt: "From fresh crab curry to prawn fry, here is what locals eat." },
-  { id: 4, title: "A quiet sunrise walk at Puri Sea Beach", category: "Beach & Nature", status: "published", date: "2026-09-19", views: 870, excerpt: "Why early mornings are the best time to enjoy the shoreline." },
-  { id: 5, title: "Why guests love our rooftop view", category: "Guest House News", status: "draft", date: "2026-11-18", views: 0, excerpt: "A look at the new seating area and sunset views at Srikhetra." },
-  { id: 6, title: "Konark Sun Temple day trip from Puri", category: "Travel Guide", status: "published", date: "2026-08-30", views: 1560, excerpt: "How to reach, timings, tickets and the best photo spots." },
-  { id: 7, title: "Chandan Yatra: what to expect", category: "Festivals", status: "published", date: "2026-08-12", views: 640, excerpt: "A 21-day festival of boat rides and rituals at Narendra Tank." },
-].map((b, i) => ({ ...b, cover: img(i) }));
 
 const PAGE_SIZE = 6;
 
 const fmtDate = (d) =>
-  new Date(d).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+  d
+    ? new Date(d).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })
+    : "—";
 
 /* ---------- Small components ---------- */
 
@@ -76,49 +48,52 @@ const StatCard = ({ icon: Icon, label, value, tone, index }) => (
   </div>
 );
 
-const BlogCard = ({ blog, index, onEdit, onDelete, onToggle }) => (
-  <article className="mb-item" style={{ "--i": index }}>
-    <div className="mb-item-media">
-      {blog.cover ? (
-        <img src={blog.cover} alt={blog.title} loading="lazy" />
-      ) : (
-        <div className="mb-item-noimg">
-          <ImageOff size={26} />
-        </div>
-      )}
-      <span className={`mb-badge mb-badge--${blog.status}`}>
-        {blog.status === "published" ? "Published" : "Draft"}
-      </span>
-      <span className="mb-item-cat">{blog.category}</span>
-    </div>
-
-    <div className="mb-item-body">
-      <h3 title={blog.title}>{blog.title}</h3>
-      <p>{blog.excerpt}</p>
-      <div className="mb-item-meta">
-        <span>
-          <CalendarDays size={14} /> {fmtDate(blog.date)}
+const BlogCard = ({ blog, index, onEdit, onDelete, onToggle }) => {
+  const coverUrl = blog.coverImage ? `${API_BASE}${blog.coverImage}` : "";
+  return (
+    <article className="mb-item" style={{ "--i": index }}>
+      <div className="mb-item-media">
+        {coverUrl ? (
+          <img src={coverUrl} alt={blog.title} loading="lazy" />
+        ) : (
+          <div className="mb-item-noimg">
+            <ImageOff size={26} />
+          </div>
+        )}
+        <span className={`mb-badge mb-badge--${blog.status}`}>
+          {blog.status === "published" ? "Published" : "Draft"}
         </span>
-        <span>
-          <Eye size={14} /> {blog.views.toLocaleString("en-IN")}
-        </span>
+        {blog.category && <span className="mb-item-cat">{blog.category}</span>}
       </div>
-    </div>
 
-    <div className="mb-item-actions">
-      <button type="button" className="mb-icon-btn" onClick={() => onToggle(blog.id)} title={blog.status === "published" ? "Move to draft" : "Publish"}>
-        {blog.status === "published" ? <EyeOff size={16} /> : <CheckCircle2 size={16} />}
-        <span>{blog.status === "published" ? "Unpublish" : "Publish"}</span>
-      </button>
-      <button type="button" className="mb-icon-btn mb-icon-btn--edit" onClick={() => onEdit(blog)} title="Edit">
-        <Pencil size={16} /> <span>Edit</span>
-      </button>
-      <button type="button" className="mb-icon-btn mb-icon-btn--delete" onClick={() => onDelete(blog)} title="Delete">
-        <Trash2 size={16} /> <span>Delete</span>
-      </button>
-    </div>
-  </article>
-);
+      <div className="mb-item-body">
+        <h3 title={blog.title}>{blog.title}</h3>
+        <p>{blog.excerpt}</p>
+        <div className="mb-item-meta">
+          <span>
+            <CalendarDays size={14} /> {fmtDate(blog.publishDate || blog.createdAt)}
+          </span>
+          <span>
+            <Eye size={14} /> {(blog.views || 0).toLocaleString("en-IN")}
+          </span>
+        </div>
+      </div>
+
+      <div className="mb-item-actions">
+        <button type="button" className="mb-icon-btn" onClick={() => onToggle(blog._id)} title={blog.status === "published" ? "Move to draft" : "Publish"}>
+          {blog.status === "published" ? <EyeOff size={16} /> : <CheckCircle2 size={16} />}
+          <span>{blog.status === "published" ? "Unpublish" : "Publish"}</span>
+        </button>
+        <button type="button" className="mb-icon-btn mb-icon-btn--edit" onClick={() => onEdit(blog)} title="Edit">
+          <Pencil size={16} /> <span>Edit</span>
+        </button>
+        <button type="button" className="mb-icon-btn mb-icon-btn--delete" onClick={() => onDelete(blog)} title="Delete">
+          <Trash2 size={16} /> <span>Delete</span>
+        </button>
+      </div>
+    </article>
+  );
+};
 
 /**
  * Custom dropdown (replaces the native <select>) – lives inside this file.
@@ -307,23 +282,50 @@ const Toast = ({ toast, onClose }) => {
 const ManageBlog = () => {
   const navigate = useNavigate();
 
-  const [blogs, setBlogs] = useState(SEED);
+  const [blogs, setBlogs] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
   const [status, setStatus] = useState("all");
   const [view, setView] = useState("grid");
   const [page, setPage] = useState(1);
-  const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
   const [toast, setToast] = useState(null);
   const [animKey, setAnimKey] = useState(0); // re-plays card animation on filter change
+
+  const fetchBlogs = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await fetch(`${API_BASE}/api/blogs`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Failed to load blogs");
+      setBlogs(Array.isArray(data.blogs) ? data.blogs : []);
+    } catch (err) {
+      setToast({ type: "error", message: err.message || "Could not load blogs." });
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchBlogs();
+    fetch(`${API_BASE}/api/categories`)
+      .then((r) => r.json())
+      .then((d) => {
+        if (Array.isArray(d.categories)) {
+          setCategories(d.categories.map((c) => c.name));
+        }
+      })
+      .catch(() => {});
+  }, [fetchBlogs]);
 
   const stats = useMemo(
     () => ({
       total: blogs.length,
       published: blogs.filter((b) => b.status === "published").length,
       draft: blogs.filter((b) => b.status === "draft").length,
-      views: blogs.reduce((s, b) => s + b.views, 0),
+      views: blogs.reduce((s, b) => s + (b.views || 0), 0),
     }),
     [blogs]
   );
@@ -368,36 +370,32 @@ const ManageBlog = () => {
   };
 
   /* ---- actions ---- */
-  const toggleStatus = (id) => {
-    setBlogs((prev) =>
-      prev.map((b) =>
-        b.id === id ? { ...b, status: b.status === "published" ? "draft" : "published" } : b
-      )
-    );
-    const b = blogs.find((x) => x.id === id);
-    setToast({
-      type: "success",
-      message: b.status === "published" ? "Blog moved to drafts." : "Blog published.",
-    });
-  };
+  const toggleStatus = async (id) => {
+    try {
+      const res = await fetch(`${API_BASE}/api/blogs/${id}/status`, { method: "PATCH" });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Failed to update status");
 
-  const confirmDelete = () => {
-    // TODO: await axios.delete(`/api/blogs/${deleting.id}`)
-    setBlogs((prev) => prev.filter((b) => b.id !== deleting.id));
-    setToast({ type: "success", message: "Blog deleted." });
-    setDeleting(null);
-  };
-
-  const saveEdit = (e) => {
-    e.preventDefault();
-    if (!editing.title.trim()) {
-      setToast({ type: "error", message: "Title cannot be empty." });
-      return;
+      setBlogs((prev) => prev.map((b) => (b._id === id ? data.blog : b)));
+      setToast({ type: "success", message: data.message });
+    } catch (err) {
+      setToast({ type: "error", message: err.message || "Could not update status." });
     }
-    // TODO: await axios.put(`/api/blogs/${editing.id}`, editing)
-    setBlogs((prev) => prev.map((b) => (b.id === editing.id ? editing : b)));
-    setToast({ type: "success", message: "Blog updated successfully." });
-    setEditing(null);
+  };
+
+  const confirmDelete = async () => {
+    if (!deleting) return;
+    try {
+      const res = await fetch(`${API_BASE}/api/blogs/${deleting._id}`, { method: "DELETE" });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Failed to delete blog");
+
+      setBlogs((prev) => prev.filter((b) => b._id !== deleting._id));
+      setToast({ type: "success", message: "Blog deleted." });
+      setDeleting(null);
+    } catch (err) {
+      setToast({ type: "error", message: err.message || "Could not delete blog." });
+    }
   };
 
   return (
@@ -411,7 +409,7 @@ const ManageBlog = () => {
           <h2>Manage Blogs</h2>
           <p>Edit, publish or remove blogs of Srikhetra Guest House</p>
         </div>
-        <button type="button" className="mb-btn mb-btn--white" onClick={() => navigate("/admin/blog/add")}>
+        <button type="button" className="mb-btn mb-btn--white" onClick={() => navigate("/admin/blog/posting")}>
           <Plus size={18} /> Add Blog
         </button>
       </div>
@@ -446,7 +444,7 @@ const ManageBlog = () => {
           icon={FolderOpen}
           value={category}
           onChange={pick(setCategory)}
-          options={[{ value: "all", label: "All categories" }, ...CATEGORIES]}
+          options={[{ value: "all", label: "All categories" }, ...categories]}
         />
 
         <Dropdown
@@ -472,14 +470,22 @@ const ManageBlog = () => {
       </div>
 
       {/* List */}
-      {visible.length ? (
+      {loading ? (
+        <div className="mb-empty">
+          <div className="mb-empty-icon">
+            <Newspaper size={30} />
+          </div>
+          <h3>Loading blogs...</h3>
+          <p>Fetching latest posts from the database.</p>
+        </div>
+      ) : visible.length ? (
         <div key={animKey} className={`mb-list mb-list--${view}`}>
           {visible.map((b, i) => (
             <BlogCard
-              key={b.id}
+              key={b._id}
               blog={b}
               index={i}
-              onEdit={(x) => setEditing({ ...x })}
+              onEdit={(x) => navigate(`/admin/blog/posting?id=${x._id}`)}
               onDelete={setDeleting}
               onToggle={toggleStatus}
             />
@@ -496,7 +502,7 @@ const ManageBlog = () => {
             <button type="button" className="mb-btn mb-btn--outline" onClick={clearFilters}>
               Clear filters
             </button>
-            <button type="button" className="mb-btn mb-btn--primary" onClick={() => navigate("/admin/blog/add")}>
+            <button type="button" className="mb-btn mb-btn--primary" onClick={() => navigate("/admin/blog/posting")}>
               <Plus size={16} /> Add Blog
             </button>
           </div>
@@ -523,66 +529,6 @@ const ManageBlog = () => {
             </button>
           </div>
         </div>
-      )}
-
-      {/* Edit modal */}
-      {editing && (
-        <Modal onClose={() => setEditing(null)}>
-          <form onSubmit={saveEdit}>
-            <div className="mb-modal-head">
-              <h3><Pencil size={18} /> Edit Blog</h3>
-              <button type="button" onClick={() => setEditing(null)} aria-label="Close"><X size={18} /></button>
-            </div>
-            <div className="mb-modal-body">
-              <label>
-                Title
-                <input
-                  type="text"
-                  value={editing.title}
-                  onChange={(e) => setEditing({ ...editing, title: e.target.value })}
-                  autoFocus
-                />
-              </label>
-              <div className="mb-modal-row">
-                <div className="mb-field">
-                  <span>Category</span>
-                  <Dropdown
-                    value={editing.category}
-                    onChange={(v) => setEditing({ ...editing, category: v })}
-                    options={CATEGORIES}
-                  />
-                </div>
-                <div className="mb-field">
-                  <span>Status</span>
-                  <Dropdown
-                    value={editing.status}
-                    onChange={(v) => setEditing({ ...editing, status: v })}
-                    options={[
-                      { value: "published", label: "Published" },
-                      { value: "draft", label: "Draft" },
-                    ]}
-                  />
-                </div>
-              </div>
-              <label>
-                Short summary
-                <textarea
-                  rows={3}
-                  value={editing.excerpt}
-                  onChange={(e) => setEditing({ ...editing, excerpt: e.target.value })}
-                />
-              </label>
-            </div>
-            <div className="mb-modal-foot">
-              <button type="button" className="mb-btn mb-btn--outline" onClick={() => setEditing(null)}>
-                Cancel
-              </button>
-              <button type="submit" className="mb-btn mb-btn--primary">
-                <Save size={16} /> Save changes
-              </button>
-            </div>
-          </form>
-        </Modal>
       )}
 
       {/* Delete modal */}

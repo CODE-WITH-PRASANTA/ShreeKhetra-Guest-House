@@ -1,4 +1,5 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams, useNavigate } from "react-router-dom";
 import {
   BedDouble,
   MapPin,
@@ -14,6 +15,7 @@ import {
   CheckCircle2,
   X,
 } from "lucide-react";
+import { API_BASE } from "../../config/api";
 import "./AddRooms.css";
 
 const AMENITIES = [
@@ -39,13 +41,75 @@ const INITIAL_FORM = {
 };
 
 const AddRooms = ({ onSave }) => {
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const editId = searchParams.get("id");
+
   const [form, setForm] = useState(INITIAL_FORM);
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState("");
+  const [existingImage, setExistingImage] = useState(false);
+  const [removedExistingImage, setRemovedExistingImage] = useState(false);
   const [dragActive, setDragActive] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [loadingRoom, setLoadingRoom] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const fileInputRef = useRef(null);
+
+  useEffect(() => {
+    if (!editId) {
+      setForm(INITIAL_FORM);
+      setImageFile(null);
+      setImagePreview("");
+      setExistingImage(false);
+      setRemovedExistingImage(false);
+      setError("");
+      setSuccess("");
+      return;
+    }
+
+    let cancelled = false;
+    const loadRoom = async () => {
+      setLoadingRoom(true);
+      try {
+        const res = await fetch(`${API_BASE}/api/rooms/${editId}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || "Failed to load room.");
+        if (cancelled) return;
+
+        const r = data.room;
+        setForm({
+          title: r.title || "",
+          description: r.description || "",
+          location: r.location || "",
+          checkIn: r.checkIn || "",
+          checkOut: r.checkOut || "",
+          price: r.price ?? "",
+          discountPrice: r.discountPrice ?? "",
+          amenities: Array.isArray(r.amenities) ? r.amenities : [],
+        });
+        setImageFile(null);
+        setRemovedExistingImage(false);
+        if (r.image) {
+          setImagePreview(`${API_BASE}${r.image}`);
+          setExistingImage(true);
+        } else {
+          setImagePreview("");
+          setExistingImage(false);
+        }
+      } catch (err) {
+        if (!cancelled) setError(err.message || "Could not load room details.");
+      } finally {
+        if (!cancelled) setLoadingRoom(false);
+      }
+    };
+
+    loadRoom();
+    return () => {
+      cancelled = true;
+    };
+  }, [editId]);
 
   const finalPrice = useMemo(() => {
     const price = Number(form.price) || 0;
@@ -82,8 +146,11 @@ const AddRooms = ({ onSave }) => {
       return;
     }
 
+    if (imagePreview && !existingImage) URL.revokeObjectURL(imagePreview);
     setImageFile(file);
     setImagePreview(URL.createObjectURL(file));
+    setExistingImage(false);
+    setRemovedExistingImage(false);
     setError("");
     setSuccess("");
   };
@@ -100,22 +167,26 @@ const AddRooms = ({ onSave }) => {
   };
 
   const removeImage = () => {
-    if (imagePreview) URL.revokeObjectURL(imagePreview);
+    if (imagePreview && !existingImage) URL.revokeObjectURL(imagePreview);
+    if (existingImage) setRemovedExistingImage(true);
     setImageFile(null);
     setImagePreview("");
+    setExistingImage(false);
   };
 
   const handleReset = () => {
-    if (imagePreview) URL.revokeObjectURL(imagePreview);
+    if (imagePreview && !existingImage) URL.revokeObjectURL(imagePreview);
     setForm(INITIAL_FORM);
     setImageFile(null);
     setImagePreview("");
+    setExistingImage(false);
+    setRemovedExistingImage(false);
     setError("");
     setSuccess("");
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     setError("");
     setSuccess("");
@@ -124,11 +195,7 @@ const AddRooms = ({ onSave }) => {
       setError("Please complete the room title, description, and location.");
       return;
     }
-    if (!form.checkIn || !form.checkOut) {
-      setError("Please select both check-in and check-out dates.");
-      return;
-    }
-    if (new Date(form.checkOut) <= new Date(form.checkIn)) {
+    if (form.checkIn && form.checkOut && new Date(form.checkOut) <= new Date(form.checkIn)) {
       setError("Check-out date must be later than check-in date.");
       return;
     }
@@ -140,45 +207,71 @@ const AddRooms = ({ onSave }) => {
       setError("Discount amount cannot be greater than the room price.");
       return;
     }
-    if (!imageFile) {
+    if (!imageFile && !existingImage) {
       setError("Please upload a guest house room image.");
       return;
     }
 
-    const roomRecord = {
-      id: `ROOM-${Date.now()}`,
-      ...form,
-      price: Number(form.price),
-      discountPrice: Number(form.discountPrice || 0),
-      finalPrice,
-      imageName: imageFile.name,
-      createdAt: new Date().toISOString(),
-    };
+    const fd = new FormData();
+    fd.append("title", form.title.trim());
+    fd.append("description", form.description.trim());
+    fd.append("location", form.location.trim());
+    fd.append("checkIn", form.checkIn);
+    fd.append("checkOut", form.checkOut);
+    fd.append("price", String(Number(form.price)));
+    fd.append("discountPrice", String(Number(form.discountPrice || 0)));
+    fd.append("finalPrice", String(finalPrice));
+    fd.append("amenities", JSON.stringify(form.amenities));
 
+    if (imageFile) {
+      fd.append("image", imageFile);
+    } else if (editId && removedExistingImage) {
+      fd.append("removeImage", "true");
+    }
+
+    setSaving(true);
     try {
-      const existingRooms = JSON.parse(localStorage.getItem("srikhetra_rooms") || "[]");
-      localStorage.setItem("srikhetra_rooms", JSON.stringify([...existingRooms, roomRecord]));
-      if (typeof onSave === "function") onSave(roomRecord, imageFile);
-      setSuccess("Room details saved successfully on this device.");
-      setForm(INITIAL_FORM);
-      removeImage();
-    } catch {
-      setError("Unable to save room details. Please check your browser storage.");
+      const url = editId
+        ? `${API_BASE}/api/rooms/${editId}`
+        : `${API_BASE}/api/rooms`;
+      const res = await fetch(url, {
+        method: editId ? "PUT" : "POST",
+        body: fd,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Unable to save room.");
+
+      if (typeof onSave === "function") onSave(data.room, imageFile);
+
+      if (editId) {
+        setSuccess("Room updated successfully!");
+        setTimeout(() => navigate("/admin/rooms/manage"), 750);
+      } else {
+        setSuccess("Room saved to database successfully!");
+        setForm(INITIAL_FORM);
+        removeImage();
+      }
+    } catch (err) {
+      setError(err.message || "Unable to save room details.");
+    } finally {
+      setSaving(false);
     }
   };
 
   return (
     <main className="add-room-page">
-      
-
       <section className="add-room-card">
         <header className="add-room-card-header">
           <div className="add-room-header-icon"><BedDouble size={30} /></div>
           <div>
-            <h2>Add New Room</h2>
-            <p>Fill in the details to add a room to Srikhetra Guest House</p>
+            <h2>{editId ? "Edit Room" : "Add New Room"}</h2>
+            <p>
+              {loadingRoom
+                ? "Loading room details..."
+                : "Fill in the details to add or update a room at Srikhetra Guest House"}
+            </p>
           </div>
-          <span className="add-room-header-tag">ROOM SETUP</span>
+          <span className="add-room-header-tag">{editId ? "EDIT ROOM" : "ROOM SETUP"}</span>
         </header>
 
         <form className="add-room-form" onSubmit={handleSubmit}>
@@ -213,17 +306,17 @@ const AddRooms = ({ onSave }) => {
 
           <div className="add-room-grid add-room-grid-two add-room-date-row">
             <div className="add-room-field">
-              <label htmlFor="room-checkin"><CalendarDays /> Check In <b>*</b></label>
+              <label htmlFor="room-checkin"><CalendarDays /> Check In</label>
               <div className="add-room-input-wrap">
                 <CalendarDays className="add-room-input-icon" size={19} />
-                <input id="room-checkin" type="date" name="checkIn" value={form.checkIn} onChange={updateField} required />
+                <input id="room-checkin" type="date" name="checkIn" value={form.checkIn} onChange={updateField} />
               </div>
             </div>
             <div className="add-room-field">
-              <label htmlFor="room-checkout"><CalendarDays /> Check Out <b>*</b></label>
+              <label htmlFor="room-checkout"><CalendarDays /> Check Out</label>
               <div className="add-room-input-wrap">
                 <CalendarDays className="add-room-input-icon" size={19} />
-                <input id="room-checkout" type="date" name="checkOut" min={form.checkIn || undefined} value={form.checkOut} onChange={updateField} required />
+                <input id="room-checkout" type="date" name="checkOut" min={form.checkIn || undefined} value={form.checkOut} onChange={updateField} />
               </div>
             </div>
           </div>
@@ -259,7 +352,10 @@ const AddRooms = ({ onSave }) => {
               {imagePreview ? (
                 <div className="add-room-image-preview">
                   <img src={imagePreview} alt="Room preview" />
-                  <div className="add-room-image-info"><strong>{imageFile?.name}</strong><span>Image ready to upload</span></div>
+                  <div className="add-room-image-info">
+                    <strong>{imageFile?.name || "Current room image"}</strong>
+                    <span>{imageFile ? "Image ready to upload" : "Saved in database"}</span>
+                  </div>
                   <button type="button" onClick={removeImage} aria-label="Remove image"><X size={18} /></button>
                 </div>
               ) : (
@@ -297,8 +393,11 @@ const AddRooms = ({ onSave }) => {
           <div className="add-room-form-footer">
             <p><span>*</span> Required fields</p>
             <div className="add-room-actions">
-              <button type="button" className="add-room-reset-btn" onClick={handleReset}><RotateCcw size={18} /> Reset</button>
-              <button type="submit" className="add-room-save-btn"><Save size={18} /> Save Room</button>
+              <button type="button" className="add-room-reset-btn" onClick={handleReset} disabled={saving}><RotateCcw size={18} /> Reset</button>
+              <button type="submit" className="add-room-save-btn" disabled={saving || loadingRoom}>
+                <Save size={18} />
+                {saving ? "Saving..." : editId ? "Update Room" : "Save Room"}
+              </button>
             </div>
           </div>
         </form>
