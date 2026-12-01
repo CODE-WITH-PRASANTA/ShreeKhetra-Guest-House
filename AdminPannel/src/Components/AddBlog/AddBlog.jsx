@@ -38,6 +38,7 @@ const INITIAL = {
   title: "",
   slug: "",
   category: "",
+  subCategory: "",
   publishDate: "",
   excerpt: "",
   content: "",
@@ -94,6 +95,7 @@ const AddBlog = () => {
 
   const [form, setForm] = useState(INITIAL);
   const [categories, setCategories] = useState([]);
+  const [subCategories, setSubCategories] = useState([]);
   const [slugTouched, setSlugTouched] = useState(false);
   const [tags, setTags] = useState([]);
   const [tagInput, setTagInput] = useState("");
@@ -118,23 +120,42 @@ const AddBlog = () => {
     [plainContent]
   );
 
-  // Fetch dynamic categories from database
+  // Fetch dynamic categories & sub categories from database
   useEffect(() => {
     let cancelled = false;
     const loadCategories = async () => {
       try {
-        const res = await fetch(`${API_BASE}/api/categories?active=true`);
-        const data = await res.json();
-        if (!cancelled && res.ok && Array.isArray(data.categories)) {
-          setCategories(data.categories);
+        const [catRes, subRes] = await Promise.all([
+          fetch(`${API_BASE}/api/categories?active=true`),
+          fetch(`${API_BASE}/api/subcategories?active=true`),
+        ]);
+        const catData = await catRes.json();
+        const subData = await subRes.json();
+        if (!cancelled && catRes.ok && Array.isArray(catData.categories)) {
+          setCategories(catData.categories);
+        }
+        if (!cancelled && subRes.ok && Array.isArray(subData.subCategories)) {
+          setSubCategories(subData.subCategories);
         }
       } catch {
-        if (!cancelled) setCategories([]);
+        if (!cancelled) {
+          setCategories([]);
+          setSubCategories([]);
+        }
       }
     };
     loadCategories();
     return () => { cancelled = true; };
   }, []);
+
+  const filteredSubCategories = useMemo(() => {
+    if (!form.category) return [];
+    return subCategories.filter(
+      (s) =>
+        (s.category?.name || "").toLowerCase() ===
+        form.category.trim().toLowerCase()
+    );
+  }, [subCategories, form.category]);
 
   // Load existing blog when editing (?id=...)
   useEffect(() => {
@@ -162,6 +183,7 @@ const AddBlog = () => {
           title: b.title || "",
           slug: b.slug || "",
           category: b.category || "",
+          subCategory: b.subCategory || "",
           publishDate: b.publishDate || "",
           excerpt: b.excerpt || "",
           content: b.content || "",
@@ -422,7 +444,17 @@ const AddBlog = () => {
                 <select
                   name="category"
                   value={form.category}
-                  onChange={handleChange}
+                  onChange={(e) => {
+                    const nextCategory = e.target.value;
+                    setForm((prev) => ({
+                      ...prev,
+                      category: nextCategory,
+                      subCategory: "",
+                    }));
+                    if (errors.category) {
+                      setErrors((prev) => ({ ...prev, category: "" }));
+                    }
+                  }}
                 >
                   <option value="">
                     {categories.length
@@ -431,6 +463,29 @@ const AddBlog = () => {
                   </option>
                   {categories.map((c) => (
                     <option key={c._id} value={c.name}>{c.name}</option>
+                  ))}
+                </select>
+              </div>
+            </Field>
+
+            <Field icon={FolderOpen} label="Sub Category">
+              <div className="ab-input">
+                <FolderOpen size={18} />
+                <select
+                  name="subCategory"
+                  value={form.subCategory}
+                  onChange={handleChange}
+                  disabled={!form.category}
+                >
+                  <option value="">
+                    {!form.category
+                      ? "Select a category first"
+                      : filteredSubCategories.length
+                        ? "Select a sub category (optional)"
+                        : "No sub categories for this category"}
+                  </option>
+                  {filteredSubCategories.map((sc) => (
+                    <option key={sc._id} value={sc.name}>{sc.name}</option>
                   ))}
                 </select>
               </div>

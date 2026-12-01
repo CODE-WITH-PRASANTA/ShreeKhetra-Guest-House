@@ -1,70 +1,34 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import {
+  MapPin,
+  Users,
+  Clock,
+  ArrowRight,
+  Sparkles,
+  Tag,
+  Images,
+} from "lucide-react";
 import { API_BASE } from "../../config/api";
+import { roomSlug, stripHtml, formatTime12h } from "../../utils/roomUtils";
 import "./RoomandSuitsSecond.css";
 
-/* ==========================================
-   SMALL SVG ICONS
-========================================== */
-
-const Icon = ({ name, size = 16 }) => {
-  const paths = {
-    area: (
-      <>
-        <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
-      </>
-    ),
-    bed: (
-      <>
-        <path d="M3 5v14M3 16h18v3M3 11h18v5M7 11V8h5a3 3 0 0 1 3 3" />
-        <path d="M15 11h3a3 3 0 0 1 3 3" />
-      </>
-    ),
-    bath: (
-      <>
-        <path d="M4 12h16v3a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-3z" />
-        <path d="M6 12V6a2 2 0 0 1 2-2h1M7 19l-1 2M17 19l1 2" />
-      </>
-    ),
-    arrow: <path d="M7 17 17 7M8 7h9v9" />,
-    plus: <path d="M12 5v14M5 12h14" />,
-  };
-
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {paths[name]}
-    </svg>
-  );
-};
-
-/* ==========================================
-   COMPONENT
-========================================== */
-
-const ROOMS_PER_PAGE = 8;
+const ROOMS_PER_PAGE = 9;
 
 const RoomandSuitsSecond = () => {
   const [rooms, setRooms] = useState([]);
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
-  const [openId, setOpenId] = useState(null);
   const filtersRef = useRef(null);
 
   useEffect(() => {
     let cancelled = false;
     const fetchRooms = async () => {
       try {
-        const res = await fetch(`${API_BASE}/api/rooms?status=Active`);
+        setLoading(true);
+        const res = await fetch(`${API_BASE}/api/rooms?status=Active`, {
+          cache: "no-store",
+        });
         const data = await res.json();
         if (!cancelled && res.ok && Array.isArray(data.rooms)) {
           setRooms(data.rooms);
@@ -90,14 +54,7 @@ const RoomandSuitsSecond = () => {
 
   const goToPage = (page) => {
     setCurrentPage(page);
-    setOpenId(null);
     filtersRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-
-  const handleCardClick = (event, id) => {
-    if (!window.matchMedia("(hover: none)").matches) return;
-    if (event.target.closest("a")) return;
-    setOpenId((prev) => (prev === id ? null : id));
   };
 
   return (
@@ -109,7 +66,11 @@ const RoomandSuitsSecond = () => {
             ───── ❧ ─────
           </span>
           <span className="RoomandSuitsSecond-subtitle">LUXURY COMFORT</span>
-          <h2>Featured Rooms &amp; Suits</h2>
+          <h2>Featured Rooms &amp; Suites</h2>
+          <p className="RoomandSuitsSecond-lead">
+            Explore our thoughtfully designed rooms with transparent pricing,
+            modern amenities, and warm hospitality in Puri.
+          </p>
         </div>
 
         {/* ROOM GRID */}
@@ -122,100 +83,125 @@ const RoomandSuitsSecond = () => {
         ) : (
           <div className="RoomandSuitsSecond-grid">
             {currentRooms.map((room) => {
-              const displayPrice = Number(
-                room.finalPrice ?? room.price ?? 0
-              ).toLocaleString("en-IN");
-              const imageUrl = room.image ? `${API_BASE}${room.image}` : "";
+              const finalPrice = Number(
+                room.finalPrice ??
+                  Math.max(0, Number(room.price || 0) - Number(room.discountPrice || 0))
+              );
+              const originalPrice = Number(room.price || 0);
+              const discount = Number(room.discountPrice || 0);
+              const allImgs = Array.from(
+                new Set(
+                  [
+                    ...(Array.isArray(room.images) ? room.images : []),
+                    ...(room.image ? [room.image] : []),
+                  ].filter(Boolean)
+                )
+              );
+              const coverUrl = allImgs[0] ? `${API_BASE}${allImgs[0]}` : "";
+              const slug = roomSlug(room.title);
+              const detailUrl = `/rooms/${slug}`;
+              const amenities = Array.isArray(room.amenities) ? room.amenities : [];
 
               return (
-                <article
-                  className={`RoomandSuitsSecond-card ${
-                    openId === room._id ? "is-open" : ""
-                  }`}
+                <Link
+                  to={detailUrl}
+                  state={{ room }}
+                  className="RoomandSuitsSecond-card"
                   key={room._id}
-                  onClick={(e) => handleCardClick(e, room._id)}
                 >
-                  {imageUrl && (
-                    <img
-                      src={imageUrl}
-                      alt={room.title}
-                      className="RoomandSuitsSecond-image"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  )}
+                  <div className="RoomandSuitsSecond-media">
+                    {coverUrl ? (
+                      <img
+                        src={coverUrl}
+                        alt={room.title}
+                        className="RoomandSuitsSecond-image"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    ) : (
+                      <div className="RoomandSuitsSecond-noImage">No Image</div>
+                    )}
 
-                  <div className="RoomandSuitsSecond-overlay" />
+                    <div className="RoomandSuitsSecond-badges">
+                      {room.featured && (
+                        <span className="RoomandSuitsSecond-badge is-featured">
+                          <Sparkles size={12} /> Featured
+                        </span>
+                      )}
+                      {room.isOffer && (
+                        <span className="RoomandSuitsSecond-badge is-offer">
+                          <Tag size={12} /> Special Offer
+                        </span>
+                      )}
+                    </div>
 
-                  {/* TOP BADGES */}
-                  <div className="RoomandSuitsSecond-top">
-                    <span className="RoomandSuitsSecond-category">
-                      {room.location || "ShreeKhetra Guest House"}
-                    </span>
-                    <span
-                      className="RoomandSuitsSecond-rating"
-                      aria-label="5 out of 5 stars"
-                    >
-                      ★★★★★
-                    </span>
+                    {allImgs.length > 1 && (
+                      <span className="RoomandSuitsSecond-photoCount">
+                        <Images size={13} /> {allImgs.length} Photos
+                      </span>
+                    )}
                   </div>
 
-                  {/* INFORMATION PANEL */}
-                  <div className="RoomandSuitsSecond-info">
-                    <div className="RoomandSuitsSecond-headline">
-                      <div className="RoomandSuitsSecond-headlineText">
-                        <h3 className="RoomandSuitsSecond-title">
-                          {room.title}
-                        </h3>
+                  <div className="RoomandSuitsSecond-body">
+                    <div className="RoomandSuitsSecond-titleRow">
+                      <h3>{room.title}</h3>
+                      <span className="RoomandSuitsSecond-stars">★★★★★</span>
+                    </div>
 
-                        <div className="RoomandSuitsSecond-price">
-                          <span className="RoomandSuitsSecond-priceLabel">
-                            From
-                          </span>
-                          <span className="RoomandSuitsSecond-priceValue">
-                            ₹{displayPrice}
-                          </span>
-                          <span className="RoomandSuitsSecond-pricePeriod">
-                            / Per Night
-                          </span>
-                        </div>
-                      </div>
+                    <p className="RoomandSuitsSecond-location">
+                      <MapPin size={14} />
+                      <span>{room.location || "SriKshetra Residency, Puri"}</span>
+                    </p>
 
-                      <span
-                        className="RoomandSuitsSecond-toggle"
-                        aria-hidden="true"
-                      >
-                        <Icon name="plus" size={15} />
+                    <p className="RoomandSuitsSecond-desc">
+                      {stripHtml(room.description) ||
+                        "Comfortable stay with modern guest house amenities."}
+                    </p>
+
+                    <div className="RoomandSuitsSecond-metaRow">
+                      <span>
+                        <Users size={14} /> Max {room.maxPersons || 2} Guests
+                      </span>
+                      <span>
+                        <Clock size={14} /> In: {formatTime12h(room.checkIn)}
                       </span>
                     </div>
 
-                    {/* EXPANDING DETAILS */}
-                    <div className="RoomandSuitsSecond-details">
-                      <div className="RoomandSuitsSecond-detailsInner">
-                        <p className="RoomandSuitsSecond-description">
-                          {room.description}
-                        </p>
-
-                        <div className="RoomandSuitsSecond-amenities">
-                          {(room.amenities || []).map((feature) => (
-                            <span key={feature}>{feature}</span>
-                          ))}
-                        </div>
-
-                        <Link
-                          to="/contact"
-                          className="RoomandSuitsSecond-button"
-                          aria-label={`Book or enquire about ${room.title}`}
-                        >
-                          <span>ENQUIRE NOW</span>
-                          <span className="RoomandSuitsSecond-arrow">
-                            <Icon name="arrow" size={17} />
+                    {amenities.length > 0 && (
+                      <div className="RoomandSuitsSecond-amenities">
+                        {amenities.slice(0, 3).map((item) => (
+                          <span key={item}>{item}</span>
+                        ))}
+                        {amenities.length > 3 && (
+                          <span className="is-more">
+                            +{amenities.length - 3} more
                           </span>
-                        </Link>
+                        )}
                       </div>
+                    )}
+
+                    <div className="RoomandSuitsSecond-footer">
+                      <div className="RoomandSuitsSecond-priceBox">
+                        <div className="RoomandSuitsSecond-priceMain">
+                          <strong>
+                            ₹{finalPrice.toLocaleString("en-IN")}
+                          </strong>
+                          <span>/ night</span>
+                        </div>
+                        {discount > 0 && originalPrice > finalPrice && (
+                          <div className="RoomandSuitsSecond-priceSub">
+                            <del>₹{originalPrice.toLocaleString("en-IN")}</del>
+                            <span>Save ₹{discount.toLocaleString("en-IN")}</span>
+                          </div>
+                        )}
+                      </div>
+
+                      <span className="RoomandSuitsSecond-cta">
+                        View Details <ArrowRight size={15} />
+                      </span>
                     </div>
                   </div>
-                </article>
+                </Link>
               );
             })}
           </div>
@@ -223,48 +209,18 @@ const RoomandSuitsSecond = () => {
 
         {/* PAGINATION */}
         {totalPages > 1 && (
-          <nav
-            className="RoomandSuitsSecond-pagination"
-            aria-label="Room pages"
-          >
-            <button
-              type="button"
-              className="RoomandSuitsSecond-pageArrow"
-              onClick={() => goToPage(Math.max(currentPage - 1, 1))}
-              disabled={currentPage === 1}
-              aria-label="Previous page"
-            >
-              ‹
-            </button>
-
-            <div className="RoomandSuitsSecond-pageNumbers">
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map(
-                (page) => (
-                  <button
-                    type="button"
-                    key={page}
-                    className={`RoomandSuitsSecond-pageNumber ${
-                      currentPage === page ? "is-active" : ""
-                    }`}
-                    onClick={() => goToPage(page)}
-                    aria-current={currentPage === page ? "page" : undefined}
-                  >
-                    {page}
-                  </button>
-                )
-              )}
-            </div>
-
-            <button
-              type="button"
-              className="RoomandSuitsSecond-pageArrow"
-              onClick={() => goToPage(Math.min(currentPage + 1, totalPages))}
-              disabled={currentPage === totalPages}
-              aria-label="Next page"
-            >
-              ›
-            </button>
-          </nav>
+          <div className="RoomandSuitsSecond-pagination">
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+              <button
+                key={page}
+                type="button"
+                className={currentPage === page ? "is-active" : ""}
+                onClick={() => goToPage(page)}
+              >
+                {page}
+              </button>
+            ))}
+          </div>
         )}
       </div>
     </section>

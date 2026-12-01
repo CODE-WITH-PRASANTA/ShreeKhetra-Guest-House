@@ -1,61 +1,60 @@
 import React, { useEffect, useRef, useState } from "react";
+import { API_BASE } from "../../config/api";
 import "./HomepageEighth.css";
 
-const galleryImages = [
-  {
-    id: 1,
-    image:
-      "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1000&q=85",
-    title: "Luxury Bedroom",
-    category: "Guest Rooms",
-    className: "gallery-item-one",
-  },
-  {
-    id: 2,
-    image:
-      "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=1000&q=85",
-    title: "Elegant Interior",
-    category: "Luxury Living",
-    className: "gallery-item-two",
-  },
-  {
-    id: 3,
-    image:
-      "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1400&q=85",
-    title: "Modern Living Space",
-    category: "Hotel Interiors",
-    className: "gallery-item-three",
-  },
-  {
-    id: 4,
-    image:
-      "https://images.unsplash.com/photo-1615874694520-474822394e73?auto=format&fit=crop&w=1400&q=85",
-    title: "Premium Suite",
-    category: "Luxury Rooms",
-    className: "gallery-item-four",
-  },
-  {
-    id: 5,
-    image:
-      "https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1000&q=85",
-    title: "Comfortable Stay",
-    category: "Guest Rooms",
-    className: "gallery-item-five",
-  },
-  {
-    id: 6,
-    image:
-      "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1000&q=85",
-    title: "Contemporary Suite",
-    category: "Hotel Interiors",
-    className: "gallery-item-six",
-  },
+const SLOT_CLASSES = [
+  "gallery-item-one",
+  "gallery-item-two",
+  "gallery-item-three",
+  "gallery-item-four",
+  "gallery-item-five",
+  "gallery-item-six",
 ];
 
 const HomepageEighth = () => {
   const sectionRef = useRef(null);
   const [visible, setVisible] = useState(false);
+  const [galleryImages, setGalleryImages] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [selectedImage, setSelectedImage] = useState(null);
+
+  // Fetch gallery photos from database
+  useEffect(() => {
+    let cancelled = false;
+
+    const fetchGallery = async () => {
+      try {
+        setLoading(true);
+        const res = await fetch(`${API_BASE}/api/gallery`, {
+          cache: "no-store",
+        });
+        const data = await res.json();
+        const photos = Array.isArray(data.photos) ? data.photos : [];
+        if (!cancelled && res.ok) {
+          setGalleryImages(
+            photos.slice(0, 6).map((p, index) => ({
+              id: p._id || index,
+              image: p.image ? `${API_BASE}${p.image}` : "",
+              title: p.title || "Gallery Photo",
+              category: p.category || "Gallery",
+              className: SLOT_CLASSES[index % SLOT_CLASSES.length],
+            }))
+          );
+        } else if (!cancelled) {
+          setGalleryImages([]);
+        }
+      } catch {
+        if (!cancelled) setGalleryImages([]);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    fetchGallery();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Reveal gallery when it enters the screen
   useEffect(() => {
@@ -109,7 +108,7 @@ const HomepageEighth = () => {
     window.addEventListener("keydown", handleKeyDown);
 
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [selectedImage]);
+  }, [selectedImage, galleryImages]);
 
   // Stop the page scrolling behind the lightbox
   useEffect(() => {
@@ -160,6 +159,15 @@ const HomepageEighth = () => {
         </div>
 
         {/* GALLERY GRID */}
+        {loading ? (
+          <p style={{ textAlign: "center", color: "#64748b", padding: "24px 0" }}>
+            Loading gallery photos...
+          </p>
+        ) : galleryImages.length === 0 ? (
+          <p style={{ textAlign: "center", color: "#64748b", padding: "24px 0" }}>
+            No gallery photos available right now.
+          </p>
+        ) : (
         <div className="gallery-grid">
           {galleryImages.map((item, index) => (
             <div
@@ -205,6 +213,7 @@ const HomepageEighth = () => {
             </div>
           ))}
         </div>
+        )}
 
         {/* IMAGE LIGHTBOX */}
         {selectedImage && (

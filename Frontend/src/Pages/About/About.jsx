@@ -6,7 +6,6 @@ import Breadcrumb from "../../Components/Breadcrumb/Breadcrumb";
 
 // About Components
 import AboutFirst from "../../Components/AboutFirst/AboutFirst";
-import AboutSecond from "../../Components/AboutSecond/AboutSecond";
 import AboutThird from "../../Components/AboutThird/AboutThird";
 import AboutFourth from "../../Components/AboutFourth/AboutFourth";
 import AboutFifth from "../../Components/AboutFifth/AboutFifth";
@@ -26,7 +25,6 @@ const About = () => {
 
       {/* About Page Sections */}
       <AboutFirst />
-      <AboutSecond />
       <AboutThird />
       <AboutFourth />
       <AboutFifth />

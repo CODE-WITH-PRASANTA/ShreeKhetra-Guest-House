@@ -156,7 +156,7 @@ const buildInitialBookings = () => {
   return bookings;
 };
 
-const INITIAL_BOOKINGS = buildInitialBookings();
+const INITIAL_BOOKINGS = [];
 
 const EMPTY_FORM = {
   hotel: '',

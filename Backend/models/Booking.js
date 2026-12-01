@@ -74,6 +74,31 @@ const bookingSchema = new mongoose.Schema(
       default: 0,
       min: 0,
     },
+    paymentStatus: {
+      type: String,
+      enum: ["unpaid", "partial", "paid", "failed"],
+      default: "unpaid",
+    },
+    paymentMethod: {
+      type: String,
+      trim: true,
+      default: "cash",
+    },
+    razorpayOrderId: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    razorpayPaymentId: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    razorpaySignature: {
+      type: String,
+      trim: true,
+      default: "",
+    },
     source: {
       type: String,
       default: "Check Availability",

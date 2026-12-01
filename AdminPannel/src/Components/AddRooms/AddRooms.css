@@ -434,3 +434,176 @@
   .add-room-amenity { padding: 7px; font-size: 10px; }
   .add-room-actions button { font-size: 11px; }
 }
+
+
+/* =====================================================
+   TINYMCE, MULTI-IMAGE, AMENITY ICONS & FAQ ADDITIONS
+===================================================== */
+.add-room-editors-row {
+  margin-top: 18px;
+}
+
+.add-room-editor-wrap {
+  border: 1px solid #d9e2ec;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.add-room-editor-wrap .tox-tinymce {
+  border: none !important;
+  border-radius: 12px !important;
+}
+
+.add-room-multi-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.add-room-multi-card {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+  aspect-ratio: 4 / 3;
+  background: #f1f5f9;
+}
+
+.add-room-multi-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.add-room-cover-badge {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  background: rgba(15, 23, 42, 0.85);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.add-room-multi-remove {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(220, 38, 38, 0.92);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.add-room-amenity {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.add-room-amenity-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: #f1f5f9;
+  color: #475569;
+  flex-shrink: 0;
+}
+
+.add-room-amenity.is-checked .add-room-amenity-icon {
+  background: #2563eb;
+  color: #fff;
+}
+
+.add-room-amenity-label {
+  font-size: 12.5px;
+  line-height: 1.25;
+}
+
+.add-room-faq-section {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px dashed #cbd5e1;
+}
+
+.add-room-faq-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.add-room-faq-header label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  color: #0f172a;
+  font-size: 14px;
+}
+
+.add-room-faq-add-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 10px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.add-room-faq-add-btn:hover {
+  background: #dbeafe;
+}
+
+.add-room-faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.add-room-faq-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: #f8fafc;
+}
+
+.add-room-faq-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #475569;
+}
+
+.add-room-faq-remove {
+  border: none;
+  background: transparent;
+  color: #dc2626;
+  cursor: pointer;
+  padding: 4px;
+  display: grid;
+  place-items: center;
+}

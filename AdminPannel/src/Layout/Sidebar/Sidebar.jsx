@@ -21,6 +21,8 @@ import {
   BedDouble,
   ClipboardList,
   Tags,
+  FolderTree,
+  Users,
 } from "lucide-react";
 
 import logo from "../../assets/SriKshetra Residency 03.png";
@@ -45,6 +47,11 @@ const NAV_ITEMS = [
         label: "Manage Rooms",
         icon: ClipboardList,
         path: "/admin/rooms/manage",
+      },
+      {
+        label: "Customer Review",
+        icon: MessageSquareText,
+        path: "/admin/rooms/reviews",
       },
     ],
   },
@@ -83,6 +90,11 @@ const NAV_ITEMS = [
         path: "/admin/blog/categories",
       },
       {
+        label: "Sub Categories",
+        icon: FolderTree,
+        path: "/admin/blog/subcategories",
+      },
+      {
         label: "Blog Reviews",
         icon: MessageSquareText,
         path: "/admin/blog/reviews",
@@ -98,6 +110,11 @@ const NAV_ITEMS = [
     label: "Gallery Management",
     icon: Images,
     path: "/admin/gallery",
+  },
+  {
+    label: "Team Management",
+    icon: Users,
+    path: "/admin/team",
   },
   {
     label: "Booking Management",

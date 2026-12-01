@@ -1,47 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
+import { API_BASE } from "../../config/api";
 import "./HomepageNineth.css";
-
-const teamMembers = [
-  {
-    id: 1,
-    name: "Esther Howard",
-    role: "CEO & Founder",
-    image:
-      "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=800&q=85",
-    social: {
-      facebook: "https://facebook.com",
-      twitter: "https://x.com",
-      linkedin: "https://linkedin.com",
-      instagram: "https://instagram.com",
-    },
-  },
-  {
-    id: 2,
-    name: "Jenny Wilson",
-    role: "Executive Manager",
-    image:
-      "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=800&q=85",
-    social: {
-      facebook: "https://facebook.com",
-      twitter: "https://x.com",
-      linkedin: "https://linkedin.com",
-      instagram: "https://instagram.com",
-    },
-  },
-  {
-    id: 3,
-    name: "Wade Warren",
-    role: "Relations Manager",
-    image:
-      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=800&q=85",
-    social: {
-      facebook: "https://facebook.com",
-      twitter: "https://x.com",
-      linkedin: "https://linkedin.com",
-      instagram: "https://instagram.com",
-    },
-  },
-];
 
 const SocialIcon = ({ type }) => {
   const icons = {
@@ -70,6 +29,37 @@ const SocialIcon = ({ type }) => {
 const HomepageNineth = () => {
   const sectionRef = useRef(null);
   const [visible, setVisible] = useState(false);
+  const [members, setMembers] = useState([]);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const loadTeam = async () => {
+      try {
+        const res = await fetch(`${API_BASE}/api/team?active=true`);
+        const data = await res.json();
+        if (active && res.ok && Array.isArray(data.members)) {
+          setMembers(data.members);
+        }
+      } catch {
+        // fallback handled below
+      } finally {
+        if (active) setLoaded(true);
+      }
+    };
+    loadTeam();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const displayMembers = members.map((m) => ({
+    id: m._id,
+    name: m.name,
+    role: m.role,
+    image: m.image?.startsWith("http") ? m.image : `${API_BASE}${m.image}`,
+    social: m.social || {},
+  }));
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -113,50 +103,59 @@ const HomepageNineth = () => {
 
         {/* TEAM CARDS */}
         <div className="team-grid">
-          {teamMembers.map((member, index) => (
-            <article
-              className="team-card"
-              key={member.id}
-              style={{ "--team-delay": `${index * 180}ms` }}
-            >
-              {/* Teal banner behind the photo */}
-              <div className="team-card-banner">
-                <span className="team-banner-ring team-banner-ring-one"></span>
-                <span className="team-banner-ring team-banner-ring-two"></span>
-              </div>
-
-              {/* PROFILE IMAGE */}
-              <div className="team-image-wrapper">
-                <div className="team-image-border">
-                  <img src={member.image} alt={member.name} loading="lazy" />
+          {displayMembers.map((member, index) => {
+            const socialEntries = Object.entries(member.social || {}).filter(
+              ([platform, url]) =>
+                ["facebook", "twitter", "linkedin", "instagram"].includes(platform) &&
+                Boolean(url && url.trim())
+            );
+            return (
+              <article
+                className="team-card"
+                key={member.id}
+                style={{ "--team-delay": `${index * 180}ms` }}
+              >
+                {/* Teal banner behind the photo */}
+                <div className="team-card-banner">
+                  <span className="team-banner-ring team-banner-ring-one"></span>
+                  <span className="team-banner-ring team-banner-ring-two"></span>
                 </div>
-              </div>
 
-              {/* MEMBER DETAILS */}
-              <div className="team-member-info">
-                <h3>{member.name}</h3>
-                <p>{member.role}</p>
-              </div>
+                {/* PROFILE IMAGE */}
+                <div className="team-image-wrapper">
+                  <div className="team-image-border">
+                    <img src={member.image} alt={member.name} loading="lazy" />
+                  </div>
+                </div>
 
-              <div className="team-card-divider"></div>
+                {/* MEMBER DETAILS */}
+                <div className="team-member-info">
+                  <h3>{member.name}</h3>
+                  <p>{member.role}</p>
+                </div>
 
-              {/* SOCIAL LINKS */}
-              <div className="team-social-links">
-                {Object.entries(member.social).map(([platform, url]) => (
-                  <a
-                    key={platform}
-                    href={url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${member.name} ${platform}`}
-                    className="team-social-link"
-                  >
-                    <SocialIcon type={platform} />
-                  </a>
-                ))}
-              </div>
-            </article>
-          ))}
+                <div className="team-card-divider"></div>
+
+                {/* SOCIAL LINKS */}
+                {socialEntries.length > 0 && (
+                  <div className="team-social-links">
+                    {socialEntries.map(([platform, url]) => (
+                      <a
+                        key={platform}
+                        href={url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${member.name} ${platform}`}
+                        className="team-social-link"
+                      >
+                        <SocialIcon type={platform} />
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </article>
+            );
+          })}
         </div>
       </div>
     </section>

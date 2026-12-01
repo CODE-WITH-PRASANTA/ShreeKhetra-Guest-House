@@ -21,9 +21,11 @@ import Enquiry from "./Components/Enquiry/Enquiry";
 import Gallery from "./Components/Gallery/Gallery";
 import AddRooms from "./Components/AddRooms/AddRooms";
 import ManageRoom from "./Components/ManageRoom/ManageRoom";
+import RoomReviews from "./Components/RoomReviews/RoomReviews";
 import AddBlog from "./Components/AddBlog/AddBlog";
 import ManageBlog from "./Components/ManageBlog/ManageBlog";
 import BlogCategories from "./Components/BlogCategories/BlogCategories";
+import BlogSubCategories from "./Components/BlogSubCategories/BlogSubCategories";
 import BlogReviews from "./Components/BlogReviews/BlogReviews";
 import DailyBooking from "./Components/DailyBooking/DailyBooking";
 import ReviewManagement from "./Components/ReviewManagement/ReviewManagement";
@@ -32,6 +34,7 @@ import DiscountCoupon from "./Components/DiscountCoupon/DiscountCoupon";
 import BookingManagement from "./Components/BookingManagement/BookingManagement";
 import Profile from "./Components/Profile/profile";
 import Settings from "./Components/Settings/Settings";
+import TeamManagement from "./Components/TeamManagement/TeamManagement";
 
 // =================================================
 // APP ROUTES
@@ -56,11 +59,14 @@ const App = () => {
             <Route path="codeleads" element={<ColdLead />} />
             <Route path="enquiry" element={<Enquiry />} />
             <Route path="gallery" element={<Gallery />} />
+            <Route path="team" element={<TeamManagement />} />
             <Route path="rooms/add" element={<AddRooms />} />
             <Route path="rooms/manage" element={<ManageRoom />} />
+            <Route path="rooms/reviews" element={<RoomReviews />} />
             <Route path="blog/posting" element={<AddBlog />} />
             <Route path="blog/management" element={<ManageBlog/>} />
             <Route path="blog/categories" element={<BlogCategories />} />
+            <Route path="blog/subcategories" element={<BlogSubCategories />} />
             <Route path="blog/reviews" element={<BlogReviews />} />
             <Route path="daily-booking" element={<DailyBooking/>} />
             <Route path="reviews" element={<ReviewManagement/>} />

@@ -282,7 +282,7 @@ const getInitials = (name = "") =>
     .join("");
 
 const ColdLead = () => {
-  const [leads, setLeads] = useState(initialLeads);
+  const [leads, setLeads] = useState([]);
   const [selected, setSelected] = useState([]);
   const [sourceFilter, setSourceFilter] = useState("All Sources");
   const [statusFilter, setStatusFilter] = useState("All Status");

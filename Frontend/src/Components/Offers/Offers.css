@@ -5,15 +5,15 @@
 
 .Offers-section {
   width: 100%;
-  padding: 90px 5% 110px;
-  background: #ffffff;
+  padding: 64px 5% 84px;
+  background: linear-gradient(180deg, #fafaf8 0%, #ffffff 100%);
   overflow: hidden;
   box-sizing: border-box;
 }
 
 .Offers-container {
   width: 100%;
-  max-width: 1620px;
+  max-width: 1280px;
   margin: 0 auto;
 }
 
@@ -22,8 +22,8 @@
 ========================================= */
 
 .Offers-header {
-  max-width: 1400px;
-  margin: 0 auto 75px;
+  max-width: 980px;
+  margin: 0 auto 48px;
   text-align: center;
 }
 
@@ -78,7 +78,7 @@
 .Offers-list {
   display: flex;
   flex-direction: column;
-  gap: 36px;
+  gap: 24px;
 }
 
 /* =========================================
@@ -87,31 +87,32 @@
 
 .Offers-card {
   width: 100%;
-  min-height: 470px;
-  padding: 35px 40px;
+  min-height: 270px;
+  padding: 20px 26px;
 
   display: grid;
-  grid-template-columns: 1.05fr 1fr;
+  grid-template-columns: 0.95fr 1.15fr;
   align-items: stretch;
-  gap: 48px;
+  gap: 32px;
 
-  border: 1.5px solid #dce1e5;
-  border-radius: 38px;
+  border: 1px solid #e2e8f0;
+  border-radius: 24px;
   background: #ffffff;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
 
   box-sizing: border-box;
   overflow: hidden;
 
   transition:
-    transform 0.45s ease,
-    border-color 0.45s ease,
-    box-shadow 0.45s ease;
+    transform 0.35s ease,
+    border-color 0.35s ease,
+    box-shadow 0.35s ease;
 }
 
-/*.Offers-card:hover {
-  transform: translateY(-6px);
-  border-color: #aeb9a6;
-  box-shadow: 0 22px 55px rgba(34, 43, 34, 0.09);
+.Offers-card:hover {
+  transform: translateY(-4px);
+  border-color: #b5c0ac;
+  box-shadow: 0 20px 44px rgba(20, 40, 32, 0.09);
 }
 
 /* =========================================
@@ -119,7 +120,7 @@
 ========================================= */
 
 .Offers-card-reverse {
-  grid-template-columns: 1fr 1.05fr;
+  grid-template-columns: 1.15fr 0.95fr;
 }
 
 .Offers-card-reverse .Offers-image-box {
@@ -137,11 +138,12 @@
 .Offers-image-box {
   width: 100%;
   height: 100%;
-  min-height: 390px;
+  min-height: 240px;
+  max-height: 275px;
 
   position: relative;
   overflow: hidden;
-  border-radius: 26px;
+  border-radius: 18px;
 
   background: #eeeae4;
 }
@@ -149,15 +151,15 @@
 .Offers-image {
   width: 100%;
   height: 100%;
-  min-height: 390px;
+  min-height: 240px;
 
   display: block;
   object-fit: cover;
   object-position: center;
 
   transition:
-    transform 1s cubic-bezier(0.2, 0.7, 0.2, 1),
-    filter 0.7s ease;
+    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1),
+    filter 0.5s ease;
 }
 
 .Offers-card:hover .Offers-image {
@@ -246,17 +248,17 @@
 /* Title underline */
 
 .Offers-title-line {
-  width: 105px;
-  height: 1.5px;
-  margin-top: 25px;
+  width: 84px;
+  height: 2px;
+  margin-top: 12px;
 
-  background: #78846f;
+  background: linear-gradient(90deg, #78846f, #c7a96b);
 
-  transition: width 0.45s ease;
+  transition: width 0.4s ease;
 }
 
 .Offers-card:hover .Offers-title-line {
-  width: 155px;
+  width: 132px;
 }
 
 /* =========================================
@@ -266,25 +268,25 @@
 .Offers-rating {
   display: flex;
   align-items: center;
-  gap: 15px;
-  margin-top: 22px;
+  gap: 12px;
+  margin-top: 12px;
 }
 
 .Offers-stars {
   display: flex;
   align-items: center;
-  gap: 0;
+  gap: 2px;
 
   color: #f59a32;
-  font-size: 23px;
+  font-size: 18px;
   line-height: 1;
 }
 
 .Offers-review {
-  color: #686868;
+  color: #5b6472;
   font-family: Arial, sans-serif;
-  font-size: 17px;
-  font-weight: 400;
+  font-size: 14px;
+  font-weight: 500;
 }
 
 /* =========================================
@@ -292,14 +294,18 @@
 ========================================= */
 
 .Offers-description {
-  margin: 36px 0 30px;
+  margin: 12px 0 16px;
 
-  color: #686868;
+  color: #5b6472;
   font-family: Arial, sans-serif;
-  font-size: 18px;
+  font-size: 15.5px;
   font-weight: 400;
-  line-height: 2;
+  line-height: 1.65;
   letter-spacing: 0.1px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 /* =========================================
@@ -308,35 +314,39 @@
 
 .Offers-footer {
   width: 100%;
-  padding-top: 28px;
+  padding-top: 16px;
   margin-top: auto;
 
-  border-top: 1px solid #dce1e5;
+  border-top: 1px solid #e6eaee;
 
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 16px;
 }
 
 .Offers-price-details {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 20px;
+  gap: 12px;
 }
 
 .Offers-price {
-  color: #202127;
+  color: #162420;
   font-family: Georgia, "Times New Roman", serif;
-  font-size: 30px;
-  font-weight: 400;
+  font-size: 28px;
+  font-weight: 600;
 }
 
 .Offers-expiry {
-  color: #777777;
+  background: #ecfdf5;
+  color: #15803d;
   font-family: Arial, sans-serif;
-  font-size: 15px;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 999px;
 }
 
 /* =========================================
