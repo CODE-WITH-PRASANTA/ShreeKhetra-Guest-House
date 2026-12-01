@@ -1,15 +1,21 @@
-import React from 'react'
+
 import DashboardOne from '../../Components/DashboardOne/DashboardOne'
-import DashboardTwo from '../../Components/DashboardTwo/DashboardTwo'
 import DashboardThree from '../../Components/DashboardThree/DashboardThree'
+import DashboardTwo from '../../Components/DashboardTwo/DashboardTwo'
+
 
 const Dashboard = () => {
   return (
     <div>
-      <DashboardOne/>
-      <DashboardTwo/>
-      <DashboardThree/>
+      
+  <DashboardOne />
+  <DashboardTwo />
+  <DashboardThree />
+    
+    
     </div>
+   
+     
   )
 }
 

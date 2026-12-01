@@ -1,4 +1,4 @@
-import React from "react";
+
 import {
   BrowserRouter,
   Routes,
@@ -19,6 +19,17 @@ import Login from "./Components/Login/Login";
 import ColdLead from "./Components/ColdLead/ColdLead";
 import Enquiry from "./Components/Enquiry/Enquiry";
 import Gallery from "./Components/Gallery/Gallery";
+import AddRooms from "./Components/AddRooms/AddRooms";
+import ManageRoom from "./Components/ManageRoom/ManageRoom";
+import AddBlog from "./Components/AddBlog/AddBlog";
+import ManageBlog from "./Components/ManageBlog/ManageBlog";
+import DailyBooking from "./Components/DailyBooking/DailyBooking";
+import ReviewManagement from "./Components/ReviewManagement/ReviewManagement";
+import Walletmanagement from "./Components/Walletmanagement/Walletmanagement";
+import DiscountCoupon from "./Components/DiscountCoupon/DiscountCoupon";
+import BookingManagement from "./Components/BookingManagement/BookingManagement";
+import Profile from "./Components/Profile/profile";
+import Settings from "./Components/Settings/Settings";
 
 // =================================================
 // APP ROUTES
@@ -43,6 +54,18 @@ const App = () => {
             <Route path="codeleads" element={<ColdLead />} />
             <Route path="enquiry" element={<Enquiry />} />
             <Route path="gallery" element={<Gallery />} />
+            <Route path="rooms/add" element={<AddRooms />} />
+            <Route path="rooms/manage" element={<ManageRoom />} />
+            <Route path="blog/posting" element={<AddBlog />} />
+            <Route path="blog/management" element={<ManageBlog/>} />
+            <Route path="daily-booking" element={<DailyBooking/>} />
+            <Route path="reviews" element={<ReviewManagement/>} />
+            <Route path="wallet" element={<Walletmanagement/>} />
+            <Route path="discount-coupon" element={<DiscountCoupon/>} />
+            <Route path="booking-management" element={<BookingManagement/>} />
+            <Route path="profile" element={<Profile/>} />
+            <Route path="settings" element={<Settings/>} />
+
           </Route>
         </Route>
 
