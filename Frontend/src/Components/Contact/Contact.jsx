@@ -1,11 +1,56 @@
-import React from "react";
+import React, { useState } from "react";
+import { API_BASE } from "../../config/api";
 import "./Contact.css";
 
 const Contact = () => {
-  const handleSubmit = (e) => {
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    message: "",
+  });
+  const [submitting, setSubmitting] = useState(false);
+  const [feedback, setFeedback] = useState({ type: "", text: "" });
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    alert("Your message has been submitted successfully!");
-    e.target.reset();
+    setSubmitting(true);
+    setFeedback({ type: "", text: "" });
+
+    try {
+      const res = await fetch(`${API_BASE}/api/enquiries`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: form.name,
+          email: form.email,
+          phone: form.phone,
+          message: form.message,
+          package: "Contact Enquiry",
+          source: "Contact Page",
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Failed to send message.");
+
+      setFeedback({
+        type: "success",
+        text: "Your message has been submitted successfully!",
+      });
+      setForm({ name: "", email: "", phone: "", message: "" });
+    } catch (err) {
+      setFeedback({
+        type: "error",
+        text: err.message || "Could not send message. Please try again.",
+      });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -87,30 +132,55 @@ const Contact = () => {
 
             <input
               type="text"
+              name="name"
+              value={form.name}
+              onChange={handleChange}
               placeholder="Your Name*"
               required
             />
 
             <input
               type="email"
+              name="email"
+              value={form.email}
+              onChange={handleChange}
               placeholder="Your Email*"
               required
             />
 
             <input
               type="tel"
+              name="phone"
+              value={form.phone}
+              onChange={handleChange}
               placeholder="Your Phone*"
               required
             />
 
             <textarea
+              name="message"
+              value={form.message}
+              onChange={handleChange}
               placeholder="Your Message*"
               rows="5"
               required
             ></textarea>
 
-            <button type="submit">
-              SEND A MESSAGE <span>→</span>
+            {feedback.text && (
+              <p
+                style={{
+                  margin: "6px 0 12px",
+                  fontSize: "14px",
+                  fontWeight: 600,
+                  color: feedback.type === "error" ? "#dc2626" : "#15803d",
+                }}
+              >
+                {feedback.text}
+              </p>
+            )}
+
+            <button type="submit" disabled={submitting}>
+              {submitting ? "SENDING..." : "SEND A MESSAGE"} <span>→</span>
             </button>
 
           </form>

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useEffect, useCallback } from "react";
 import {
   FileText,
   CheckSquare,
@@ -22,217 +22,22 @@ import {
   User,
   Save,
 } from "lucide-react";
+import { API_BASE } from "../../config/api";
 import "./Enquiry.css";
-
-const initialEnquiries = [
-  {
-    id: 1,
-    name: "Rahul Mehta",
-    email: "rahul.mehta@gmail.com",
-    phone: "+91 98765 43210",
-    package: "Bhitarkanika Tour",
-    destination: "Bhitarkanika",
-    travelStart: "2026-12-12",
-    travelEnd: "2026-12-14",
-    travelers: 2,
-    status: "New",
-    date: "2026-10-24",
-    time: "10:30 AM",
-    photo: "https://i.pravatar.cc/150?img=11",
-    packageImage: "https://images.unsplash.com/photo-1473448912268-2022ce9509d8?w=120&h=120&fit=crop",
-  },
-  {
-    id: 2,
-    name: "Priya Sharma",
-    email: "priya.sharma@gmail.com",
-    phone: "+91 87654 32109",
-    package: "River Safari",
-    destination: "Chilika Lake",
-    travelStart: "2027-01-05",
-    travelEnd: "2027-01-07",
-    travelers: 4,
-    status: "In Progress",
-    date: "2026-10-23",
-    time: "04:15 PM",
-    photo: "https://i.pravatar.cc/150?img=47",
-    packageImage: "https://images.unsplash.com/photo-1500375592092-40eb2168fd21?w=120&h=120&fit=crop",
-  },
-  {
-    id: 3,
-    name: "Amit Kumar",
-    email: "amit.kumar@yahoo.com",
-    phone: "+91 76543 21098",
-    package: "Wildlife Experience",
-    destination: "Similipal",
-    travelStart: "2027-01-20",
-    travelEnd: "2027-01-22",
-    travelers: 3,
-    status: "Replied",
-    date: "2026-10-22",
-    time: "11:20 AM",
-    photo: "https://i.pravatar.cc/150?img=12",
-    packageImage: "https://images.unsplash.com/photo-1511497584788-876760111969?w=120&h=120&fit=crop",
-  },
-  {
-    id: 4,
-    name: "Sneha Patel",
-    email: "sneha.patel@gmail.com",
-    phone: "+91 65432 10987",
-    package: "Mangrove Tour",
-    destination: "Bhitarkanika",
-    travelStart: "2027-02-14",
-    travelEnd: "2027-02-16",
-    travelers: 2,
-    status: "In Progress",
-    date: "2026-10-21",
-    time: "02:45 PM",
-    photo: "https://i.pravatar.cc/150?img=44",
-    packageImage: "https://images.unsplash.com/photo-1448375240586-882707db888b?w=120&h=120&fit=crop",
-  },
-  {
-    id: 5,
-    name: "Vikash Singh",
-    email: "vikash.singh@gmail.com",
-    phone: "+91 98760 12345",
-    package: "Family Tour",
-    destination: "Puri",
-    travelStart: "2027-03-02",
-    travelEnd: "2027-03-05",
-    travelers: 5,
-    status: "Replied",
-    date: "2026-10-20",
-    time: "09:10 AM",
-    photo: "https://i.pravatar.cc/150?img=13",
-    packageImage: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=120&h=120&fit=crop",
-  },
-  {
-    id: 6,
-    name: "Neha Reddy",
-    email: "neha.reddy@gmail.com",
-    phone: "+91 87650 98765",
-    package: "Photography Tour",
-    destination: "Daringbadi",
-    travelStart: "2027-03-18",
-    travelEnd: "2027-03-20",
-    travelers: 2,
-    status: "New",
-    date: "2026-10-19",
-    time: "01:30 PM",
-    photo: "https://i.pravatar.cc/150?img=45",
-    packageImage: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=120&h=120&fit=crop",
-  },
-  {
-    id: 7,
-    name: "Arjun Das",
-    email: "arjun.das@gmail.com",
-    phone: "+91 91234 56789",
-    package: "Temple Heritage Tour",
-    destination: "Konark",
-    travelStart: "2027-04-10",
-    travelEnd: "2027-04-12",
-    travelers: 3,
-    status: "New",
-    date: "2026-10-18",
-    time: "10:20 AM",
-    photo: "https://i.pravatar.cc/150?img=14",
-    packageImage: "https://images.unsplash.com/photo-1548013146-72479768bada?w=120&h=120&fit=crop",
-  },
-  {
-    id: 8,
-    name: "Ananya Roy",
-    email: "ananya.roy@gmail.com",
-    phone: "+91 99887 66554",
-    package: "Beach Holiday",
-    destination: "Gopalpur",
-    travelStart: "2027-04-15",
-    travelEnd: "2027-04-18",
-    travelers: 4,
-    status: "In Progress",
-    date: "2026-10-17",
-    time: "03:40 PM",
-    photo: "https://i.pravatar.cc/150?img=49",
-    packageImage: "https://images.unsplash.com/photo-1506953823976-52e1fdc0149a?w=120&h=120&fit=crop",
-  },
-  {
-    id: 9,
-    name: "Rohit Verma",
-    email: "rohit.verma@gmail.com",
-    phone: "+91 98712 34567",
-    package: "Hill Station Escape",
-    destination: "Daringbadi",
-    travelStart: "2027-05-02",
-    travelEnd: "2027-05-05",
-    travelers: 2,
-    status: "Replied",
-    date: "2026-10-16",
-    time: "12:15 PM",
-    photo: "https://i.pravatar.cc/150?img=15",
-    packageImage: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=120&h=120&fit=crop",
-  },
-  {
-    id: 10,
-    name: "Pooja Mishra",
-    email: "pooja.mishra@gmail.com",
-    phone: "+91 91234 67890",
-    package: "Nature Retreat",
-    destination: "Similipal",
-    travelStart: "2027-05-12",
-    travelEnd: "2027-05-15",
-    travelers: 3,
-    status: "New",
-    date: "2026-10-15",
-    time: "11:45 AM",
-    photo: "https://i.pravatar.cc/150?img=48",
-    packageImage: "https://images.unsplash.com/photo-1448375240586-882707db888b?w=120&h=120&fit=crop",
-  },
-  {
-    id: 11,
-    name: "Karan Malhotra",
-    email: "karan.m@gmail.com",
-    phone: "+91 98765 12345",
-    package: "Coastal Adventure",
-    destination: "Chilika",
-    travelStart: "2027-06-01",
-    travelEnd: "2027-06-03",
-    travelers: 5,
-    status: "In Progress",
-    date: "2026-10-14",
-    time: "04:30 PM",
-    photo: "https://i.pravatar.cc/150?img=16",
-    packageImage: "https://images.unsplash.com/photo-1500375592092-40eb2168fd21?w=120&h=120&fit=crop",
-  },
-  {
-    id: 12,
-    name: "Isha Gupta",
-    email: "isha.gupta@gmail.com",
-    phone: "+91 97654 32109",
-    package: "Forest Explorer",
-    destination: "Similipal",
-    travelStart: "2027-06-15",
-    travelEnd: "2027-06-18",
-    travelers: 2,
-    status: "Replied",
-    date: "2026-10-13",
-    time: "09:45 AM",
-    photo: "https://i.pravatar.cc/150?img=50",
-    packageImage: "https://images.unsplash.com/photo-1511497584788-876760111969?w=120&h=120&fit=crop",
-  },
-];
 
 const emptyForm = {
   name: "",
   email: "",
   phone: "",
+  message: "",
   package: "",
-  destination: "",
+  destination: "ShreeKhetra Guest House",
   travelStart: "",
   travelEnd: "",
   travelers: 1,
   status: "New",
   date: "",
   time: "10:00 AM",
-  photo: "",
-  packageImage: "https://images.unsplash.com/photo-1473448912268-2022ce9509d8?w=120&h=120&fit=crop",
 };
 
 const formatDate = (date) => {
@@ -244,11 +49,27 @@ const formatDate = (date) => {
   });
 };
 
-const getAvatar = (item) =>
-  item.photo || `https://i.pravatar.cc/150?img=${(Number(item.id) % 70) + 1}`;
+const AvatarCircle = ({ name = "G" }) => (
+  <span
+    style={{
+      width: "100%",
+      height: "100%",
+      display: "grid",
+      placeItems: "center",
+      fontWeight: 700,
+      background: "#dbeafe",
+      color: "#1d4ed8",
+      borderRadius: "50%",
+      fontSize: "14px",
+    }}
+  >
+    {(name || "G").charAt(0).toUpperCase()}
+  </span>
+);
 
 const Enquiry = () => {
-  const [enquiries, setEnquiries] = useState(initialEnquiries);
+  const [enquiries, setEnquiries] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("All Status");
   const [selected, setSelected] = useState([]);
@@ -259,6 +80,25 @@ const Enquiry = () => {
   const [form, setForm] = useState(emptyForm);
 
   const itemsPerPage = 6;
+
+  const fetchEnquiries = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await fetch(`${API_BASE}/api/enquiries`);
+      const data = await res.json();
+      if (res.ok && Array.isArray(data.enquiries)) {
+        setEnquiries(data.enquiries);
+      }
+    } catch {
+      setEnquiries([]);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchEnquiries();
+  }, [fetchEnquiries]);
 
   const filteredEnquiries = useMemo(() => {
     return enquiries.filter((item) => {
@@ -291,22 +131,22 @@ const Enquiry = () => {
     safePage * itemsPerPage
   );
 
-  const selectedOnPage = paginatedEnquiries.every((item) =>
-    selected.includes(item.id)
-  );
+  const selectedOnPage =
+    paginatedEnquiries.length > 0 &&
+    paginatedEnquiries.every((item) => selected.includes(item._id));
 
   const toggleSelectAll = () => {
     if (selectedOnPage) {
       setSelected((previous) =>
         previous.filter(
-          (id) => !paginatedEnquiries.some((item) => item.id === id)
+          (id) => !paginatedEnquiries.some((item) => item._id === id)
         )
       );
     } else {
       setSelected((previous) => [
         ...new Set([
           ...previous,
-          ...paginatedEnquiries.map((item) => item.id),
+          ...paginatedEnquiries.map((item) => item._id),
         ]),
       ]);
     }
@@ -344,49 +184,70 @@ const Enquiry = () => {
     setDeleteTarget(item);
   };
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (!deleteTarget) return;
 
-    setEnquiries((previous) =>
-      previous.filter((item) => item.id !== deleteTarget.id)
-    );
+    try {
+      const res = await fetch(`${API_BASE}/api/enquiries/${deleteTarget._id}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) throw new Error("Failed to delete enquiry");
 
-    setSelected((previous) =>
-      previous.filter((id) => id !== deleteTarget.id)
-    );
+      setEnquiries((previous) =>
+        previous.filter((item) => item._id !== deleteTarget._id)
+      );
 
-    setDeleteTarget(null);
+      setSelected((previous) =>
+        previous.filter((id) => id !== deleteTarget._id)
+      );
+
+      setDeleteTarget(null);
+    } catch {
+      setDeleteTarget(null);
+    }
   };
 
-  const handleFormSubmit = (e) => {
+  const handleFormSubmit = async (e) => {
     e.preventDefault();
 
-    if (modal === "edit" && activeEnquiry) {
-      setEnquiries((previous) =>
-        previous.map((item) =>
-          item.id === activeEnquiry.id
-            ? { ...item, ...form }
-            : item
-        )
-      );
-    } else {
-      const newId = Math.max(0, ...enquiries.map((item) => item.id)) + 1;
+    try {
+      if (modal === "edit" && activeEnquiry) {
+        const res = await fetch(`${API_BASE}/api/enquiries/${activeEnquiry._id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(form),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || "Failed to update enquiry.");
 
-      setEnquiries((previous) => [
-        { ...form, id: newId },
-        ...previous,
-      ]);
+        setEnquiries((previous) =>
+          previous.map((item) =>
+            item._id === activeEnquiry._id ? data.enquiry : item
+          )
+        );
+      } else {
+        const res = await fetch(`${API_BASE}/api/enquiries`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...form, source: "Admin Panel" }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || "Failed to create enquiry.");
 
-      setCurrentPage(1);
+        setEnquiries((previous) => [data.enquiry, ...previous]);
+        setCurrentPage(1);
+      }
+
+      setModal("");
+      setActiveEnquiry(null);
+    } catch (err) {
+      alert(err.message || "Could not save enquiry.");
     }
-
-    setModal("");
-    setActiveEnquiry(null);
   };
 
   const exportCSV = () => {
     const exportData = selected.length
-      ? enquiries.filter((item) => selected.includes(item.id))
+      ? enquiries.filter((item) => selected.includes(item._id))
       : filteredEnquiries;
 
     if (!exportData.length) {
@@ -408,7 +269,7 @@ const Enquiry = () => {
     ];
 
     const rows = exportData.map((item) => [
-      item.id,
+      item._id,
       item.name,
       item.email,
       item.phone,
@@ -568,7 +429,13 @@ const Enquiry = () => {
         {/* TABLE */}
 
         <div className="enquiry__table-container">
-          {paginatedEnquiries.length > 0 ? (
+          {loading ? (
+            <div className="enquiry__empty">
+              <FileText />
+              <h3>Loading enquiries...</h3>
+              <p>Fetching enquiries from the database.</p>
+            </div>
+          ) : paginatedEnquiries.length > 0 ? (
             <div className="enquiry__table-scroll">
               <table className="enquiry__table">
                 <thead>
@@ -597,9 +464,9 @@ const Enquiry = () => {
                 <tbody>
                   {paginatedEnquiries.map((item, index) => (
                     <tr
-                      key={item.id}
+                      key={item._id}
                       className={
-                        selected.includes(item.id)
+                        selected.includes(item._id)
                           ? "enquiry__selected-row"
                           : ""
                       }
@@ -607,8 +474,8 @@ const Enquiry = () => {
                       <td>
                         <input
                           type="checkbox"
-                          checked={selected.includes(item.id)}
-                          onChange={() => toggleSelect(item.id)}
+                          checked={selected.includes(item._id)}
+                          onChange={() => toggleSelect(item._id)}
                           aria-label={`Select ${item.name}`}
                         />
                       </td>
@@ -620,16 +487,7 @@ const Enquiry = () => {
                       <td>
                         <div className="enquiry__customer">
                           <div className="enquiry__avatar">
-                            <img
-                              src={getAvatar(item)}
-                              alt={item.name}
-                              loading="lazy"
-                              onError={(e) => {
-                                e.currentTarget.onerror = null;
-                                e.currentTarget.src =
-                                  "https://i.pravatar.cc/150?img=12";
-                              }}
-                            />
+                            <AvatarCircle name={item.name} />
                           </div>
                           <span>{item.name}</span>
                         </div>
@@ -640,12 +498,7 @@ const Enquiry = () => {
 
                       <td>
                         <div className="enquiry__package">
-                          <img
-                            src={item.packageImage}
-                            alt={item.package}
-                            loading="lazy"
-                          />
-                          <span>{item.package}</span>
+                          <span>{item.package || "Contact Enquiry"}</span>
                         </div>
                       </td>
 
@@ -998,18 +851,12 @@ const Enquiry = () => {
 
             <div className="enquiry__view-content">
               <div className="enquiry__view-profile">
-                <img
-                  src={getAvatar(activeEnquiry)}
-                  alt={activeEnquiry.name}
-                  onError={(e) => {
-                    e.currentTarget.onerror = null;
-                    e.currentTarget.src =
-                      "https://i.pravatar.cc/150?img=12";
-                  }}
-                />
+                <div style={{ width: 52, height: 52, flexShrink: 0 }}>
+                  <AvatarCircle name={activeEnquiry.name} />
+                </div>
                 <div>
                   <h4>{activeEnquiry.name}</h4>
-                  <span>Enquiry ID: #{activeEnquiry.id}</span>
+                  <span>Enquiry ID: #{activeEnquiry._id?.slice(-6)}</span>
                   {renderStatus(activeEnquiry.status)}
                 </div>
               </div>
@@ -1017,13 +864,32 @@ const Enquiry = () => {
               <div className="enquiry__detail-grid">
                 <DetailItem icon={<Mail />} label="Email" value={activeEnquiry.email} />
                 <DetailItem icon={<Phone />} label="Phone" value={activeEnquiry.phone} />
-                <DetailItem icon={<MapPin />} label="Tour Package" value={activeEnquiry.package} />
-                <DetailItem icon={<MapPin />} label="Destination" value={activeEnquiry.destination} />
+                <DetailItem icon={<MapPin />} label="Enquiry Type / Package" value={activeEnquiry.package || "Contact Enquiry"} />
+                <DetailItem icon={<MapPin />} label="Destination" value={activeEnquiry.destination || "ShreeKhetra Guest House"} />
                 <DetailItem icon={<CalendarDays />} label="Travel Start" value={formatDate(activeEnquiry.travelStart)} />
                 <DetailItem icon={<CalendarDays />} label="Travel End" value={formatDate(activeEnquiry.travelEnd)} />
-                <DetailItem icon={<Users />} label="Travelers" value={`${activeEnquiry.travelers} Adults`} />
-                <DetailItem icon={<Clock />} label="Enquiry Date" value={`${formatDate(activeEnquiry.date)} - ${activeEnquiry.time}`} />
+                <DetailItem icon={<Users />} label="Travelers" value={`${activeEnquiry.travelers || 1} Adults`} />
+                <DetailItem icon={<Clock />} label="Enquiry Date" value={`${formatDate(activeEnquiry.date)} - ${activeEnquiry.time || ""}`} />
               </div>
+
+              {activeEnquiry.message && (
+                <div
+                  style={{
+                    margin: "12px 0 18px",
+                    padding: "12px 14px",
+                    borderRadius: "10px",
+                    background: "#f8fafc",
+                    border: "1px solid #e2e8f0",
+                  }}
+                >
+                  <strong style={{ display: "block", fontSize: "12px", color: "#64748b", marginBottom: "4px" }}>
+                    MESSAGE
+                  </strong>
+                  <p style={{ margin: 0, fontSize: "14px", color: "#1e293b", lineHeight: 1.5 }}>
+                    {activeEnquiry.message}
+                  </p>
+                </div>
+              )}
 
               <button
                 type="button"
@@ -1074,15 +940,7 @@ const Enquiry = () => {
 
             <div className="enquiry__delete-customer">
               <div className="enquiry__delete-customer-avatar">
-                <img
-                  src={getAvatar(deleteTarget)}
-                  alt={deleteTarget.name}
-                  onError={(e) => {
-                    e.currentTarget.onerror = null;
-                    e.currentTarget.src =
-                      "https://i.pravatar.cc/150?img=12";
-                  }}
-                />
+                <AvatarCircle name={deleteTarget.name} />
               </div>
 
               <div>

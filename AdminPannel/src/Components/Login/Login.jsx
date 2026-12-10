@@ -16,19 +16,8 @@ import { FaUser } from "react-icons/fa";
 
 import "./Login.css";
 import cultureImage from "../../assets/login.png";
-
-const AUTH_KEY = "isAdminAuthenticated";
-
-const DEMO_USER = "Shree";
-const DEMO_PASS = "12345";
-
-const authenticate = async (identifier, password) => {
-  await new Promise((resolve) => setTimeout(resolve, 600)); // simulate network
-  return (
-    identifier.trim().toLowerCase() === DEMO_USER.toLowerCase() &&
-    password === DEMO_PASS
-  );
-};
+import { API_BASE } from "../../config/api";
+import { getToken, setAuthSession, clearAuthSession } from "../../utils/auth";
 
 const BRAND_NAME = "Shreekhetra Guest House";
 
@@ -52,14 +41,27 @@ const Login = () => {
   // Redirect back to the originally requested protected page, or /admin
   const destination = location.state?.from?.pathname || "/admin";
 
-  // If already signed in, skip the login screen
+  // If already signed in with a valid JWT, skip the login screen
   useEffect(() => {
-    const remembered = localStorage.getItem(AUTH_KEY) === "true";
-    if (remembered) sessionStorage.setItem(AUTH_KEY, "true");
+    const token = getToken();
+    if (!token) return;
 
-    if (sessionStorage.getItem(AUTH_KEY) === "true") {
-      navigate(destination, { replace: true });
-    }
+    let cancelled = false;
+    fetch(`${API_BASE}/api/auth/verify`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((res) => {
+        if (!cancelled && res.ok) {
+          navigate(destination, { replace: true });
+        } else if (!cancelled) {
+          clearAuthSession();
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
   }, [navigate, destination]);
 
   // Clear redirect timer on unmount
@@ -88,19 +90,25 @@ const Login = () => {
     setInfoMessage("");
 
     try {
-      const ok = await authenticate(formData.identifier, formData.password);
+      const res = await fetch(`${API_BASE}/api/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          identifier: formData.identifier.trim(),
+          password: formData.password,
+        }),
+      });
 
-      if (!ok) {
-        setErrorMessage("Incorrect username or password. Please try again.");
+      const data = await res.json();
+
+      if (!res.ok || !data.token) {
+        setErrorMessage(
+          data.message || "Incorrect username or password. Please try again."
+        );
         return;
       }
 
-      sessionStorage.setItem(AUTH_KEY, "true");
-      if (formData.rememberMe) {
-        localStorage.setItem(AUTH_KEY, "true");
-      } else {
-        localStorage.removeItem(AUTH_KEY);
-      }
+      setAuthSession(data.token, data.admin, formData.rememberMe);
 
       setIsSuccess(true);
       redirectTimer.current = setTimeout(() => {

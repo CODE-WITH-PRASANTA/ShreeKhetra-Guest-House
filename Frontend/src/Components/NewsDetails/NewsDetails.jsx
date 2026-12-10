@@ -1,57 +1,79 @@
-
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { API_BASE } from "../../config/api";
 import "./NewsDetails.css";
 
-const categories = [
-  "City Guide",
-  "Digital Nomad",
-  "New Places",
-  "Popular Hosts",
-  "Room With A View",
-  "Tips & Tricks",
-];
+const formatDate = (d) =>
+  d
+    ? new Date(d).toLocaleDateString("en-US", {
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+      })
+    : "";
 
-const recentPosts = [
-  {
-    date: "August 1, 2025",
-    title: "Top Six Countries to Visit in Asia Without Travel...",
-    image:
-      "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=250&auto=format&fit=crop&q=85",
-  },
-  {
-    date: "August 4, 2025",
-    title: "Service mode and daily work of the hotel",
-    image:
-      "https://images.unsplash.com/photo-1564501049412-61c2a3083791?w=250&auto=format&fit=crop&q=85",
-  },
-  {
-    date: "August 7, 2025",
-    title: "The Secrets of Success in Luxury Hospitality",
-    image:
-      "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=250&auto=format&fit=crop&q=85",
-  },
-];
+const renderContentBlocks = (content = "") => {
+  if (/<[a-z][\s\S]*>/i.test(content)) {
+    return (
+      <div
+        className="news-content"
+        dangerouslySetInnerHTML={{ __html: content }}
+      />
+    );
+  }
 
-const popularTags = [
-  "Bathroom",
-  "Beach",
-  "Hotel",
-  "Relax",
-  "Breakfast",
-  "Room",
-];
+  const blocks = content
+    .split(/\n{2,}/)
+    .map((b) => b.trim())
+    .filter(Boolean);
 
-const NewsDetails = () => {
+  return blocks.map((block, idx) => {
+    if (block.startsWith("## ")) {
+      return (
+        <h2 key={idx} className="news-section-title">
+          {block.replace(/^##\s+/, "")}
+        </h2>
+      );
+    }
+
+    const lines = block.split("\n");
+    if (lines.every((l) => l.trim().startsWith("- "))) {
+      return (
+        <ol key={idx} className="news-number-list">
+          {lines.map((l, i) => (
+            <li key={i}>{l.trim().replace(/^-\s+/, "")}</li>
+          ))}
+        </ol>
+      );
+    }
+
+    return (
+      <div key={idx} className="news-content">
+        <p>{block}</p>
+      </div>
+    );
+  });
+};
+
+const NewsDetails = ({ blogs = [], selectedBlog = null, onSelectBlog }) => {
   const pageRef = useRef(null);
   const [keyword, setKeyword] = useState("");
   const [activeCategory, setActiveCategory] = useState("");
   const [activeTag, setActiveTag] = useState("");
 
-  useEffect(() => {
-    const elements = pageRef.current?.querySelectorAll(
-      ".news-reveal"
-    );
+  const categories = useMemo(
+    () => [...new Set(blogs.map((b) => b.category).filter(Boolean))],
+    [blogs]
+  );
 
+  const popularTags = useMemo(
+    () => [...new Set(blogs.flatMap((b) => b.tags || []).filter(Boolean))],
+    [blogs]
+  );
+
+  const recentPosts = useMemo(() => blogs.slice(0, 3), [blogs]);
+
+  useEffect(() => {
+    const elements = pageRef.current?.querySelectorAll(".news-reveal");
     if (!elements) return;
 
     const observer = new IntersectionObserver(
@@ -70,195 +92,101 @@ const NewsDetails = () => {
     );
 
     elements.forEach((element) => observer.observe(element));
-
     return () => observer.disconnect();
-  }, []);
+  }, [selectedBlog?._id]);
+
+  if (!selectedBlog) return null;
 
   const handleSearch = (e) => {
     e.preventDefault();
-
     if (!keyword.trim()) return;
 
     const article = document.querySelector(".news-article");
-
     if (article) {
       const text = article.innerText.toLowerCase();
-      const found = text.includes(keyword.toLowerCase());
-
-      if (!found) {
+      if (!text.includes(keyword.toLowerCase())) {
         alert("No matching content found in this article.");
       } else {
-        article.scrollIntoView({
-          behavior: "smooth",
-          block: "start",
-        });
+        article.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     }
   };
 
-  return (
-    <section className="news-details-page" ref={pageRef}>
-      <div className="news-details-container">
+  const commentCount = String(selectedBlog.comments?.length || 0).padStart(
+    2,
+    "0"
+  );
+  const coverUrl = selectedBlog.coverImage
+    ? `${API_BASE}${selectedBlog.coverImage}`
+    : "";
 
+  return (
+    <section className="news-details-page" id="news-article" ref={pageRef}>
+      <div className="news-details-container">
         {/* LEFT SIDE - COMPLETE ARTICLE */}
         <main className="news-article">
-
-          {/* FEATURED IMAGE */}
-          <div className="news-featured-image news-reveal">
-            <img
-              src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=1400&auto=format&fit=crop&q=90"
-              alt="Luxury hotel reception and elegant interior"
-            />
-            <div className="news-image-overlay"></div>
-            <span className="news-image-label">
-              HOTEL JOURNAL
-            </span>
-          </div>
+          {coverUrl && (
+            <div className="news-featured-image news-reveal news-visible">
+              <img src={coverUrl} alt={selectedBlog.title} />
+              <div className="news-image-overlay"></div>
+              <span className="news-image-label">
+                {selectedBlog.category || "HOTEL JOURNAL"}
+              </span>
+            </div>
+          )}
 
           {/* ARTICLE META */}
-          <div className="news-meta news-reveal">
+          <div className="news-meta news-reveal news-visible">
             <span>
-              <i>♟</i> ByAdmin
+              <i>♟</i> {selectedBlog.author || "By Admin"}
             </span>
             <b></b>
             <span>
-              <i>♙</i> Venue Selection
+              <i>♙</i> {selectedBlog.category || "General"}
             </span>
             <b></b>
             <span>
-              <i>●</i> (03) Comments
+              <i>●</i> ({commentCount}) Comments
             </span>
           </div>
 
           {/* ARTICLE TITLE */}
-          <h1 className="news-main-title news-reveal">
-            Disclosing the Secrets of Success in Luxury Hospitality
+          <h1 className="news-main-title news-reveal news-visible">
+            {selectedBlog.title}
           </h1>
 
+          {/* ARTICLE EXCERPT */}
+          {selectedBlog.excerpt && (
+            <blockquote className="news-quote news-reveal news-visible">
+              <p>{selectedBlog.excerpt}</p>
+              <div className="news-quote-author">
+                <span></span>
+                <cite>
+                  {formatDate(
+                    selectedBlog.publishDate || selectedBlog.createdAt
+                  )}
+                </cite>
+              </div>
+            </blockquote>
+          )}
+
           {/* ARTICLE CONTENT */}
-          <div className="news-content news-reveal">
-            <p>
-              Wahyu had a deep love for the natural world from a young
-              age. She focused in biodiversity and, soon after
-              graduating, worked as a tour guide for visitors, aiming
-              to educate and enlighten them about the pristine
-              ecosystem of Langkawi, Malaysia, where she was born
-              and reared.
-            </p>
-
-            <p>
-              Our environment as she joins Anantara Desaru Coast
-              Resort & Villas. On their excursions with Wahyu, guests
-              may expect to observe a variety of animals, including
-              hermit crabs, Asian Water Monitors, Oriental Garden
-              Lizards, Geckos, Dusky Leaf Monkeys, and much more.
-              Every Monday and Friday from 8.30 to 9.30 a.m., guests
-              of Anantara Desaru Coast Resort & Villas can gather
-              in the lobby to embark on morning adventures.
-            </p>
-          </div>
-
-          {/* QUOTE BOX */}
-          <blockquote className="news-quote news-reveal">
-            <p>
-              Modern lifeblood of mobile phones and tablets today.
-              The true potential your phone icons can provide
-              utility. Apps come under various mobile.
-            </p>
-
-            <div className="news-quote-author">
-              <span></span>
-              <cite>Annette Black</cite>
-            </div>
-          </blockquote>
-
-          {/* MORE ARTICLE CONTENT */}
-          <div className="news-content news-reveal">
-            <p>
-              Spanning across the boulevard of The Pointe on the
-              Palm Jumeirah, the Palm Fountain is officially the
-              world's largest fountain. The two giant floating
-              platforms cover 14,000 square metres of water,
-              the highest fountain towering up to 105 metres,
-              and lighting up the evening skies of Dubai with
-              3,000 magical LED lights.
-            </p>
-          </div>
-
-          {/* TWO IMAGES IN ONE ROW */}
-          <div className="news-gallery news-reveal">
-            <div className="news-gallery-item">
-              <img
-                src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=900&auto=format&fit=crop&q=90"
-                alt="Luxury hotel restaurant interior"
-              />
-            </div>
-
-            <div className="news-gallery-item">
-              <img
-                src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=900&auto=format&fit=crop&q=90"
-                alt="Premium luxury hotel bedroom"
-              />
-            </div>
-          </div>
-
-          {/* SECOND ARTICLE HEADING */}
-          <h2 className="news-section-title news-reveal">
-            Rules & Regulations
-          </h2>
-
-          <div className="news-content news-reveal">
-            <p>
-              To calm the nerves after your skydive, Anantara Spa
-              offers a luxurious Turkish Hammam. Turkish houses,
-              or hammams, have been a crucial part of Ottoman culture
-              for centuries. Choose from an array of rituals and
-              unwind, whilst cleansing out toxins.
-            </p>
-          </div>
-
-          {/* NUMBERED LIST */}
-          <ol className="news-number-list news-reveal">
-            <li>
-              Watch the same movie at the same time and text
-              about your reactions.
-            </li>
-            <li>
-              Create a shared Spotify playlist and listen together.
-            </li>
-            <li>
-              Read a chapter of the same book every day and
-              talk about it.
-            </li>
-          </ol>
-
-          <div className="news-content news-reveal">
-            <p>
-              Increasing blood circulation and stimulating the
-              immune system. Feel flawless after a spa programme
-              fit for a sultan, with separate male, female and
-              couples' facilities.
-            </p>
+          <div className="news-reveal news-visible">
+            {renderContentBlocks(selectedBlog.content)}
           </div>
 
           {/* ARTICLE FOOTER */}
-          <div className="news-article-footer news-reveal">
-
+          <div className="news-article-footer news-reveal news-visible">
             <div className="news-article-tags">
               <strong>Tag:</strong>
-
-              {["Apartment", "Buyer", "Luxury"].map((tag) => (
+              {(selectedBlog.tags || []).map((tag) => (
                 <button
                   type="button"
                   key={tag}
                   className={
-                    activeTag === tag
-                      ? "news-tag active"
-                      : "news-tag"
+                    activeTag === tag ? "news-tag active" : "news-tag"
                   }
-                  onClick={() =>
-                    setActiveTag(activeTag === tag ? "" : tag)
-                  }
+                  onClick={() => setActiveTag(activeTag === tag ? "" : tag)}
                 >
                   {tag}
                 </button>
@@ -267,17 +195,36 @@ const NewsDetails = () => {
 
             <div className="news-share">
               <strong>Share:</strong>
-
-              <a href="https://www.facebook.com/" target="_blank" rel="noreferrer" aria-label="Facebook">
+              <a
+                href="https://www.facebook.com/"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Facebook"
+              >
                 f
               </a>
-              <a href="https://x.com/" target="_blank" rel="noreferrer" aria-label="X">
+              <a
+                href="https://x.com/"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="X"
+              >
                 X
               </a>
-              <a href="https://www.linkedin.com/" target="_blank" rel="noreferrer" aria-label="LinkedIn">
+              <a
+                href="https://www.linkedin.com/"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="LinkedIn"
+              >
                 in
               </a>
-              <a href="https://www.pinterest.com/" target="_blank" rel="noreferrer" aria-label="Pinterest">
+              <a
+                href="https://www.pinterest.com/"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Pinterest"
+              >
                 p
               </a>
             </div>
@@ -286,9 +233,8 @@ const NewsDetails = () => {
 
         {/* RIGHT SIDE - SIDEBAR */}
         <aside className="news-sidebar">
-
           {/* SEARCH */}
-          <div className="news-sidebar-box news-search-box news-reveal">
+          <div className="news-sidebar-box news-search-box news-reveal news-visible">
             <form onSubmit={handleSearch}>
               <input
                 type="text"
@@ -314,86 +260,91 @@ const NewsDetails = () => {
           </div>
 
           {/* CATEGORIES */}
-          <div className="news-sidebar-box news-category-box news-reveal">
-            <h3>Category</h3>
-
-            <div className="news-category-list">
-              {categories.map((category) => (
-                <button
-                  type="button"
-                  key={category}
-                  className={
-                    activeCategory === category
-                      ? "news-category-button active"
-                      : "news-category-button"
-                  }
-                  onClick={() =>
-                    setActiveCategory(
-                      activeCategory === category ? "" : category
-                    )
-                  }
-                >
-                  <span>{category}</span>
-                  <span className="news-category-arrow">→</span>
-                </button>
-              ))}
+          {categories.length > 0 && (
+            <div className="news-sidebar-box news-category-box news-reveal news-visible">
+              <h3>Category</h3>
+              <div className="news-category-list">
+                {categories.map((category) => (
+                  <button
+                    type="button"
+                    key={category}
+                    className={
+                      activeCategory === category
+                        ? "news-category-button active"
+                        : "news-category-button"
+                    }
+                    onClick={() =>
+                      setActiveCategory(
+                        activeCategory === category ? "" : category
+                      )
+                    }
+                  >
+                    <span>{category}</span>
+                    <span className="news-category-arrow">→</span>
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
 
           {/* RECENT POSTS */}
-          <div className="news-sidebar-box news-recent-box news-reveal">
-            <h3>Recent Posts</h3>
+          {recentPosts.length > 0 && (
+            <div className="news-sidebar-box news-recent-box news-reveal news-visible">
+              <h3>Recent Posts</h3>
+              <div className="news-recent-list">
+                {recentPosts.map((post) => (
+                  <a
+                    href={`?blog=${post._id}`}
+                    className="news-recent-item"
+                    key={post._id}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onSelectBlog?.(post);
+                    }}
+                  >
+                    {post.coverImage && (
+                      <div className="news-recent-image">
+                        <img
+                          src={`${API_BASE}${post.coverImage}`}
+                          alt={post.title}
+                        />
+                      </div>
+                    )}
 
-            <div className="news-recent-list">
-              {recentPosts.map((post, index) => (
-                <a
-                  href="#news-article"
-                  className="news-recent-item"
-                  key={index}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    document.querySelector(".news-article")?.scrollIntoView({
-                      behavior: "smooth",
-                    });
-                  }}
-                >
-                  <div className="news-recent-image">
-                    <img src={post.image} alt={post.title} />
-                  </div>
-
-                  <div className="news-recent-info">
-                    <span>{post.date}</span>
-                    <h4>{post.title}</h4>
-                  </div>
-                </a>
-              ))}
+                    <div className="news-recent-info">
+                      <span>
+                        {formatDate(post.publishDate || post.createdAt)}
+                      </span>
+                      <h4>{post.title}</h4>
+                    </div>
+                  </a>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
 
           {/* POPULAR TAGS */}
-          <div className="news-sidebar-box news-popular-box news-reveal">
-            <h3>Popular Tags</h3>
-
-            <div className="news-popular-tags">
-              {popularTags.map((tag) => (
-                <button
-                  type="button"
-                  key={tag}
-                  className={
-                    activeTag === tag
-                      ? "news-popular-tag active"
-                      : "news-popular-tag"
-                  }
-                  onClick={() =>
-                    setActiveTag(activeTag === tag ? "" : tag)
-                  }
-                >
-                  {tag}
-                </button>
-              ))}
+          {popularTags.length > 0 && (
+            <div className="news-sidebar-box news-popular-box news-reveal news-visible">
+              <h3>Popular Tags</h3>
+              <div className="news-popular-tags">
+                {popularTags.map((tag) => (
+                  <button
+                    type="button"
+                    key={tag}
+                    className={
+                      activeTag === tag
+                        ? "news-popular-tag active"
+                        : "news-popular-tag"
+                    }
+                    onClick={() => setActiveTag(activeTag === tag ? "" : tag)}
+                  >
+                    {tag}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-
+          )}
         </aside>
       </div>
     </section>

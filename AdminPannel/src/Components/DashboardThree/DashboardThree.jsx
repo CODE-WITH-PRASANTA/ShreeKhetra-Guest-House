@@ -9,66 +9,6 @@ import {
 
 import "./DashboardThree.css";
 
-const initialBookings = [
-  {
-    id: 1001,
-    guestName: "Rakesh Sahoo",
-    room: "Deluxe Room",
-    checkIn: "2026-11-12",
-    checkOut: "2026-11-14",
-    status: "Confirmed",
-    amount: 4800,
-  },
-  {
-    id: 1002,
-    guestName: "Priya Kar",
-    room: "Standard Room",
-    checkIn: "2026-11-12",
-    checkOut: "2026-11-13",
-    status: "Check-In",
-    amount: 2400,
-  },
-  {
-    id: 1003,
-    guestName: "Amit Mishra",
-    room: "Family Room",
-    checkIn: "2026-11-11",
-    checkOut: "2026-11-14",
-    status: "Confirmed",
-    amount: 7200,
-  },
-  {
-    id: 1004,
-    guestName: "Swati Das",
-    room: "Deluxe Room",
-    checkIn: "2026-11-11",
-    checkOut: "2026-11-12",
-    status: "Completed",
-    amount: 4800,
-  },
-];
-
-const initialEnquiries = [
-  {
-    id: 1,
-    guestName: "Suman Kumar",
-    message: "Room availability for 3 nights?",
-    createdAt: new Date(Date.now() - 2 * 60000).toISOString(),
-  },
-  {
-    id: 2,
-    guestName: "Puja Dash",
-    message: "Group booking for 10 people",
-    createdAt: new Date(Date.now() - 25 * 60000).toISOString(),
-  },
-  {
-    id: 3,
-    guestName: "Rohit Behera",
-    message: "Need a family room with AC",
-    createdAt: new Date(Date.now() - 60 * 60000).toISOString(),
-  },
-];
-
 const getInitials = (name = "") =>
   name
     .trim()
@@ -119,18 +59,29 @@ const getStatusClass = (status = "") =>
 
 const DashboardThree = ({
   apiUrl = "",
+  externalBookings,
+  externalEnquiries,
+  externalLoading = false,
+  externalError = "",
+  externalConnected = false,
   refreshInterval = 10000,
   onViewAllBookings,
   onViewAllEnquiries,
 }) => {
-  const [bookings, setBookings] = useState(initialBookings);
-  const [enquiries, setEnquiries] = useState(initialEnquiries);
+  const [internalBookings, setInternalBookings] = useState([]);
+  const [internalEnquiries, setInternalEnquiries] = useState([]);
 
-  const [loading, setLoading] = useState(false);
-  const [apiError, setApiError] = useState("");
-  const [connected, setConnected] = useState(false);
+  const [internalLoading, setInternalLoading] = useState(false);
+  const [internalApiError, setInternalApiError] = useState("");
+  const [internalConnected, setInternalConnected] = useState(false);
 
   const [currentTime, setCurrentTime] = useState(Date.now());
+
+  const bookings = externalBookings ?? internalBookings;
+  const enquiries = externalEnquiries ?? internalEnquiries;
+  const loading = externalBookings !== undefined ? externalLoading : internalLoading;
+  const apiError = externalBookings !== undefined ? externalError : internalApiError;
+  const connected = externalBookings !== undefined ? externalConnected : internalConnected;
 
   // UPDATE RELATIVE ENQUIRY TIME
   useEffect(() => {
@@ -143,11 +94,7 @@ const DashboardThree = ({
 
   // FETCH LIVE DASHBOARD DATA
   useEffect(() => {
-    if (!apiUrl) {
-      setBookings(initialBookings);
-      setEnquiries(initialEnquiries);
-      setConnected(false);
-      setApiError("");
+    if (externalBookings !== undefined || !apiUrl) {
       return;
     }
 
@@ -156,7 +103,7 @@ const DashboardThree = ({
 
     const fetchDashboardData = async () => {
       try {
-        if (firstRequest) setLoading(true);
+        if (firstRequest) setInternalLoading(true);
 
         const response = await fetch(apiUrl, {
           method: "GET",
@@ -189,24 +136,24 @@ const DashboardThree = ({
         }
 
         if (Array.isArray(result.bookings)) {
-          setBookings(result.bookings);
+          setInternalBookings(result.bookings);
         }
 
         if (Array.isArray(result.enquiries)) {
-          setEnquiries(result.enquiries);
+          setInternalEnquiries(result.enquiries);
         }
 
-        setConnected(true);
-        setApiError("");
+        setInternalConnected(true);
+        setInternalApiError("");
         firstRequest = false;
       } catch (error) {
         if (active) {
-          setConnected(false);
-          setApiError(error.message || "Unable to load dashboard data");
+          setInternalConnected(false);
+          setInternalApiError(error.message || "Unable to load dashboard data");
           console.error("Dashboard API error:", error);
         }
       } finally {
-        if (active) setLoading(false);
+        if (active) setInternalLoading(false);
       }
     };
 
@@ -221,7 +168,7 @@ const DashboardThree = ({
       active = false;
       clearInterval(interval);
     };
-  }, [apiUrl, refreshInterval]);
+  }, [apiUrl, externalBookings, refreshInterval]);
 
   return (
     <section className="dashboard-three">

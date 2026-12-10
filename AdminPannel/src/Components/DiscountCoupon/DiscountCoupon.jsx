@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   Search,
   Plus,
@@ -16,73 +16,45 @@ import {
   IndianRupee,
   Clock,
 } from "lucide-react";
+import { API_BASE } from "../../config/api";
 import "./DiscountCoupon.css";
 
-const initialCoupons = [
-  {
-    id: 1,
-    code: "WELCOME25",
-    title: "Welcome Offer",
-    description: "Special discount for first-time guests.",
-    type: "Percentage",
-    discount: "25%",
-    minBooking: "₹2,000",
-    usage: 34,
-    limit: 100,
-    expiry: "30 Dec 2026",
-    status: "Active",
-    color: "purple",
-  },
-  {
-    id: 2,
-    code: "SUMMER500",
-    title: "Summer Special",
-    description: "Enjoy a flat discount on your summer stay.",
-    type: "Flat",
-    discount: "₹500",
-    minBooking: "₹3,000",
-    usage: 65,
-    limit: 100,
-    expiry: "15 Dec 2026",
-    status: "Active",
-    color: "orange",
-  },
-  {
-    id: 3,
-    code: "FAMILY15",
-    title: "Family Package",
-    description: "Exclusive savings for family bookings.",
-    type: "Percentage",
-    discount: "15%",
-    minBooking: "₹4,000",
-    usage: 18,
-    limit: 50,
-    expiry: "20 Dec 2026",
-    status: "Active",
-    color: "green",
-  },
-  {
-    id: 4,
-    code: "WEEKEND20",
-    title: "Weekend Deal",
-    description: "Make your weekends more affordable.",
-    type: "Percentage",
-    discount: "20%",
-    minBooking: "₹2,500",
-    usage: 50,
-    limit: 50,
-    expiry: "10 Nov 2026",
-    status: "Expired",
-    color: "blue",
-  },
-];
-
 const DiscountCoupon = () => {
-  const [coupons, setCoupons] = useState(initialCoupons);
+  const [coupons, setCoupons] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState("");
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("All");
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState(null);
+
+  const fetchCoupons = useCallback(async () => {
+    try {
+      setLoading(true);
+      setErrorMsg("");
+      const res = await fetch(`${API_BASE}/api/coupons`);
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || "Failed to load coupons");
+      }
+      setCoupons(
+        Array.isArray(data.coupons)
+          ? data.coupons
+          : Array.isArray(data)
+            ? data
+            : []
+      );
+    } catch (err) {
+      setErrorMsg(err.message || "Failed to load coupons");
+      setCoupons([]);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchCoupons();
+  }, [fetchCoupons]);
 
   const emptyForm = {
     code: "",
@@ -142,12 +114,24 @@ const DiscountCoupon = () => {
   };
 
   const openEditModal = (coupon) => {
-    setEditingId(coupon.id);
-    setForm({ ...coupon });
+    setEditingId(coupon._id);
+    setForm({
+      code: coupon.code || "",
+      title: coupon.title || "",
+      description: coupon.description || "",
+      type: coupon.type || "Percentage",
+      discount: coupon.discount || "",
+      minBooking: coupon.minBooking || "",
+      usage: coupon.usage ?? 0,
+      limit: coupon.limit ?? "",
+      expiry: coupon.expiry || "",
+      status: coupon.status || "Active",
+      color: coupon.color || "purple",
+    });
     setShowModal(true);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (
@@ -160,45 +144,68 @@ const DiscountCoupon = () => {
       return;
     }
 
-    if (editingId) {
-      setCoupons((prev) =>
-        prev.map((coupon) =>
-          coupon.id === editingId
-            ? {
-                ...form,
-                id: editingId,
-                usage: Number(form.usage),
-                limit: Number(form.limit),
-              }
-            : coupon
-        )
-      );
-    } else {
-      const newCoupon = {
-        ...form,
-        id: Date.now(),
-        code: form.code.trim().toUpperCase(),
-        usage: Number(form.usage || 0),
-        limit: Number(form.limit),
-      };
+    const payload = {
+      ...form,
+      code: form.code.trim().toUpperCase(),
+      usage: Number(form.usage || 0),
+      limit: Number(form.limit),
+    };
 
-      setCoupons((prev) => [newCoupon, ...prev]);
+    try {
+      setErrorMsg("");
+      const url = editingId
+        ? `${API_BASE}/api/coupons/${editingId}`
+        : `${API_BASE}/api/coupons`;
+      const method = editingId ? "PUT" : "POST";
+
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || "Failed to save coupon");
+      }
+
+      const savedCoupon = data.coupon || data;
+
+      if (editingId) {
+        setCoupons((prev) =>
+          prev.map((coupon) => (coupon._id === editingId ? savedCoupon : coupon))
+        );
+      } else {
+        setCoupons((prev) => [savedCoupon, ...prev]);
+      }
+
+      setShowModal(false);
+      setForm(emptyForm);
+      setEditingId(null);
+    } catch (err) {
+      window.alert(err.message || "Failed to save coupon");
     }
-
-    setShowModal(false);
-    setForm(emptyForm);
-    setEditingId(null);
   };
 
-  const deleteCoupon = (id) => {
+  const deleteCoupon = async (id) => {
     const confirmed = window.confirm(
       "Are you sure you want to delete this coupon?"
     );
 
-    if (confirmed) {
-      setCoupons((prev) =>
-        prev.filter((coupon) => coupon.id !== id)
-      );
+    if (!confirmed) return;
+
+    try {
+      setErrorMsg("");
+      const res = await fetch(`${API_BASE}/api/coupons/${id}`, {
+        method: "DELETE",
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || "Failed to delete coupon");
+      }
+      setCoupons((prev) => prev.filter((coupon) => coupon._id !== id));
+    } catch (err) {
+      window.alert(err.message || "Failed to delete coupon");
     }
   };
 
@@ -313,12 +320,22 @@ const DiscountCoupon = () => {
         <span>{filteredCoupons.length} Coupons</span>
       </div>
 
+      {errorMsg && (
+        <div className="DiscountCoupon__empty" style={{ marginBottom: 16 }}>
+          <p>{errorMsg}</p>
+        </div>
+      )}
+
       <div className="DiscountCoupon__grid">
-        {filteredCoupons.length > 0 ? (
+        {loading ? (
+          <div className="DiscountCoupon__empty">
+            <h3>Loading coupons...</h3>
+          </div>
+        ) : filteredCoupons.length > 0 ? (
           filteredCoupons.map((coupon) => (
             <div
               className={`DiscountCoupon__card DiscountCoupon__card--${coupon.color}`}
-              key={coupon.id}
+              key={coupon._id}
             >
               <div className="DiscountCoupon__cardTop">
                 <div className="DiscountCoupon__couponIcon">
@@ -420,7 +437,7 @@ const DiscountCoupon = () => {
 
                   <button
                     className="DiscountCoupon__deleteBtn"
-                    onClick={() => deleteCoupon(coupon.id)}
+                    onClick={() => deleteCoupon(coupon._id)}
                   >
                     <Trash2 size={16} />
                     Delete

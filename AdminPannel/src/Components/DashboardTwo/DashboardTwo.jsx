@@ -11,21 +11,13 @@ import {
 
 import "./DashboardTwo.css";
 
-const sampleData = {
-  overview: [
-    { label: "Nov 6", value: 7 },
-    { label: "Nov 7", value: 9 },
-    { label: "Nov 8", value: 14 },
-    { label: "Nov 9", value: 10 },
-    { label: "Nov 10", value: 20 },
-    { label: "Nov 11", value: 16 },
-    { label: "Nov 12", value: 24 },
-  ],
+const emptyData = {
+  overview: [],
   bookingStatus: {
-    confirmed: 28,
-    pending: 8,
-    checkIn: 6,
-    checkOut: 6,
+    confirmed: 0,
+    pending: 0,
+    checkIn: 0,
+    checkOut: 0,
   },
 };
 
@@ -116,22 +108,36 @@ const getGraphData = (data) => {
 const DashboardTwo = ({
   apiUrl,
   wsUrl,
+  liveData,
+  range: controlledRange,
+  onRangeChange,
+  isConnected: externalConnected,
   refreshInterval = 5000,
   onAddBooking,
   onAddGuest,
   onUploadGallery,
   onViewEnquiries,
 }) => {
-  const [range, setRange] = useState("7d");
-  const [dashboardData, setDashboardData] = useState(sampleData);
+  const [internalRange, setInternalRange] = useState("7d");
+  const range = controlledRange ?? internalRange;
+  const setRange = (val) => {
+    if (onRangeChange) onRangeChange(val);
+    else setInternalRange(val);
+  };
+
+  const [dashboardData, setDashboardData] = useState(emptyData);
 
   const [activePoint, setActivePoint] = useState(null);
   const [activeStatus, setActiveStatus] = useState(null);
 
   const [liveConnected, setLiveConnected] = useState(false);
   const [lastUpdated, setLastUpdated] = useState(null);
-  const displayedData = apiUrl || wsUrl ? dashboardData : sampleData;
-  const isLiveConnected = Boolean((apiUrl || wsUrl) && liveConnected);
+  const displayedData = liveData || (apiUrl || wsUrl ? dashboardData : emptyData);
+  const isLiveConnected = Boolean(
+    externalConnected !== undefined
+      ? externalConnected
+      : (apiUrl || wsUrl) && liveConnected
+  );
 
   // API LIVE DATA
   useEffect(() => {
