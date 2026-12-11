@@ -49,6 +49,19 @@ export const createReview = async (req, res) => {
       ? status
       : "pending";
 
+    const escapeRx = (s = "") => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const duplicate = await Review.findOne({
+      name: { $regex: new RegExp(`^${escapeRx(name.trim())}$`, "i") },
+      comment: { $regex: new RegExp(`^${escapeRx(comment.trim())}$`, "i") },
+    }).lean();
+
+    if (duplicate) {
+      if (req.uploadedImagePath) removeUploadedFile(req.uploadedImagePath);
+      return res.status(409).json({
+        message: "You have already submitted this testimonial.",
+      });
+    }
+
     const review = await Review.create({
       name: name.trim(),
       room: room.trim() || "Guest Stay",

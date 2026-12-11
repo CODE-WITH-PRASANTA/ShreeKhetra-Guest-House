@@ -35,6 +35,11 @@ const blogSchema = new mongoose.Schema(
       trim: true,
       default: "",
     },
+    subCategory: {
+      type: String,
+      trim: true,
+      default: "",
+    },
     publishDate: {
       type: String,
       default: () => new Date().toISOString().slice(0, 10),

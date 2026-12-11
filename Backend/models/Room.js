@@ -1,5 +1,13 @@
 import mongoose from "mongoose";
 
+const faqSchema = new mongoose.Schema(
+  {
+    question: { type: String, trim: true, required: true, maxlength: 300 },
+    answer: { type: String, trim: true, required: true, maxlength: 1500 },
+  },
+  { _id: false }
+);
+
 const roomSchema = new mongoose.Schema(
   {
     title: {
@@ -12,7 +20,13 @@ const roomSchema = new mongoose.Schema(
       type: String,
       required: [true, "Room description is required"],
       trim: true,
-      maxlength: 2000,
+      maxlength: 20000,
+    },
+    specification: {
+      type: String,
+      trim: true,
+      default: "",
+      maxlength: 20000,
     },
     location: {
       type: String,
@@ -22,11 +36,17 @@ const roomSchema = new mongoose.Schema(
     },
     checkIn: {
       type: String,
-      default: "",
+      default: "12:00",
     },
     checkOut: {
       type: String,
-      default: "",
+      default: "11:00",
+    },
+    maxPersons: {
+      type: Number,
+      default: 2,
+      min: 1,
+      max: 20,
     },
     price: {
       type: Number,
@@ -47,9 +67,25 @@ const roomSchema = new mongoose.Schema(
       type: [String],
       default: [],
     },
+    faqs: {
+      type: [faqSchema],
+      default: [],
+    },
     image: {
       type: String,
       default: "",
+    },
+    images: {
+      type: [String],
+      default: [],
+    },
+    featured: {
+      type: Boolean,
+      default: false,
+    },
+    isOffer: {
+      type: Boolean,
+      default: false,
     },
     status: {
       type: String,

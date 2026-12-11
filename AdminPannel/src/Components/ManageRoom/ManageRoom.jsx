@@ -5,7 +5,6 @@ import {
   Plus,
   Search,
   ChevronDown,
-  Eye,
   Pencil,
   Trash2,
   X,
@@ -18,10 +17,29 @@ import {
   ChevronLeft,
   ChevronRight,
   AlertCircle,
+  Clock,
 } from "lucide-react";
 
 import { API_BASE } from "../../config/api";
 import "./ManageRoom.css";
+
+const stripHtml = (html = "") =>
+  String(html)
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+const formatTime12h = (timeStr = "") => {
+  if (!timeStr) return "—";
+  const match = String(timeStr).trim().match(/^(\d{1,2}):(\d{2})/);
+  if (!match) return timeStr;
+  let hours = Number(match[1]);
+  const minutes = match[2];
+  const period = hours >= 12 ? "PM" : "AM";
+  hours = hours % 12 || 12;
+  return `${String(hours).padStart(2, "0")}:${minutes} ${period}`;
+};
 
 const ManageRoom = () => {
   const navigate = useNavigate();
@@ -29,10 +47,9 @@ const ManageRoom = () => {
   const [rooms, setRooms] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("All Status");
+  const [statusFilter, setStatusFilter] = useState("All Rooms");
   const [currentPage, setCurrentPage] = useState(1);
 
-  const [selectedRoom, setSelectedRoom] = useState(null);
   const [deleteRoom, setDeleteRoom] = useState(null);
 
   const itemsPerPage = 6;
@@ -65,10 +82,12 @@ const ManageRoom = () => {
       const matchesSearch =
         (room.title || "").toLowerCase().includes(search) ||
         (room.location || "").toLowerCase().includes(search) ||
-        (room.description || "").toLowerCase().includes(search);
+        stripHtml(room.description).toLowerCase().includes(search);
 
       const matchesStatus =
-        statusFilter === "All Status" || room.status === statusFilter;
+        statusFilter === "All Rooms" ||
+        (statusFilter === "Featured" && Boolean(room.featured)) ||
+        (statusFilter === "Offers" && Boolean(room.isOffer));
 
       return matchesSearch && matchesStatus;
     });
@@ -91,6 +110,38 @@ const ManageRoom = () => {
 
   const formatPrice = (price) => {
     return Number(price || 0).toLocaleString("en-IN");
+  };
+
+  const handleToggleFeatured = async (room) => {
+    try {
+      const res = await fetch(`${API_BASE}/api/rooms/${room._id}/feature`, {
+        method: "PATCH",
+      });
+      const data = await res.json();
+      if (res.ok && data.room) {
+        setRooms((previous) =>
+          previous.map((item) => (item._id === room._id ? data.room : item))
+        );
+      }
+    } catch {
+      // ignore transient error
+    }
+  };
+
+  const handleToggleOffer = async (room) => {
+    try {
+      const res = await fetch(`${API_BASE}/api/rooms/${room._id}/offer`, {
+        method: "PATCH",
+      });
+      const data = await res.json();
+      if (res.ok && data.room) {
+        setRooms((previous) =>
+          previous.map((item) => (item._id === room._id ? data.room : item))
+        );
+      }
+    } catch {
+      // ignore transient error
+    }
   };
 
   const handleDeleteRoom = async () => {
@@ -182,11 +233,11 @@ const ManageRoom = () => {
           <select
             value={statusFilter}
             onChange={handleStatusFilter}
-            aria-label="Filter room status"
+            aria-label="Filter rooms"
           >
-            <option>All Status</option>
-            <option>Active</option>
-            <option>Inactive</option>
+            <option>All Rooms</option>
+            <option>Featured</option>
+            <option>Offers</option>
           </select>
 
           <ChevronDown size={17} />
@@ -202,12 +253,14 @@ const ManageRoom = () => {
               <th>Title</th>
               <th>Description</th>
               <th>Location</th>
+              <th>Check-In / Out</th>
               <th>Price (₹)</th>
               <th>Discount (₹)</th>
               <th>Final Price (₹)</th>
               <th>Amenities</th>
               <th>Image</th>
-              <th>Status</th>
+              <th>Featured</th>
+              <th>Offers</th>
               <th>Actions</th>
             </tr>
           </thead>
@@ -215,7 +268,7 @@ const ManageRoom = () => {
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan="11" className="ManageRoom__empty">
+                <td colSpan="13" className="ManageRoom__empty">
                   <BedDouble size={22} />
                   <span>Loading rooms...</span>
                 </td>
@@ -228,34 +281,41 @@ const ManageRoom = () => {
                     animationDelay: `${index * 70}ms`,
                   }}
                 >
-                  <td className="ManageRoom__numberCell">
+                  <td data-label="#" className="ManageRoom__numberCell">
                     {(currentPage - 1) * itemsPerPage + index + 1}
                   </td>
 
-                  <td className="ManageRoom__titleCell">{room.title}</td>
+                  <td data-label="Title" className="ManageRoom__titleCell">{room.title}</td>
 
-                  <td className="ManageRoom__descriptionCell">
-                    {room.description}
+                  <td data-label="Description" className="ManageRoom__descriptionCell">
+                    {stripHtml(room.description) || "—"}
                   </td>
 
-                  <td className="ManageRoom__locationCell">
+                  <td data-label="Location" className="ManageRoom__locationCell">
                     <span className="ManageRoom__location">
                       <MapPin size={13} />
                       {room.location}
                     </span>
                   </td>
 
-                  <td className="ManageRoom__priceCell">
+                  <td data-label="Check-In / Out" className="ManageRoom__timeCell">
+                    <div className="ManageRoom__timeStack">
+                      <span><Clock size={12} /> In: {formatTime12h(room.checkIn)}</span>
+                      <span><Clock size={12} /> Out: {formatTime12h(room.checkOut)}</span>
+                    </div>
+                  </td>
+
+                  <td data-label="Price" className="ManageRoom__priceCell">
                     ₹ {formatPrice(room.price)}
                   </td>
 
-                  <td>₹ {formatPrice(room.discountPrice || 0)}</td>
+                  <td data-label="Discount">₹ {formatPrice(room.discountPrice || 0)}</td>
 
-                  <td className="ManageRoom__finalPriceCell">
+                  <td data-label="Final Price" className="ManageRoom__finalPriceCell">
                     ₹ {formatPrice(getFinalPrice(room))}
                   </td>
 
-                  <td>
+                  <td data-label="Amenities">
                     <div className="ManageRoom__amenities">
                       {(room.amenities || []).map((amenity) => (
                         <span className="ManageRoom__amenity" key={amenity}>
@@ -266,7 +326,7 @@ const ManageRoom = () => {
                     </div>
                   </td>
 
-                  <td>
+                  <td data-label="Image">
                     {room.image ? (
                       <img
                         className="ManageRoom__roomImage"
@@ -280,30 +340,40 @@ const ManageRoom = () => {
                     )}
                   </td>
 
-                  <td>
-                    <span
-                      className={`ManageRoom__status ${
-                        room.status === "Active"
-                          ? "ManageRoom__status--active"
-                          : "ManageRoom__status--inactive"
+                  <td data-label="Featured">
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={Boolean(room.featured)}
+                      aria-label={`Toggle featured for ${room.title}`}
+                      className={`ManageRoom__toggleSwitch ${
+                        room.featured ? "is-on" : ""
                       }`}
+                      onClick={() => handleToggleFeatured(room)}
+                      title={room.featured ? "Featured (click to turn off)" : "Not Featured (click to feature)"}
                     >
-                      <span className="ManageRoom__statusDot" />
-                      {room.status}
-                    </span>
+                      <span className="ManageRoom__toggleKnob" />
+                    </button>
                   </td>
 
-                  <td>
-                    <div className="ManageRoom__actions">
-                      <button
-                        type="button"
-                        className="ManageRoom__action ManageRoom__action--view"
-                        title="View Room"
-                        onClick={() => setSelectedRoom(room)}
-                      >
-                        <Eye size={18} />
-                      </button>
+                  <td data-label="Offers">
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={Boolean(room.isOffer)}
+                      aria-label={`Toggle offers for ${room.title}`}
+                      className={`ManageRoom__toggleSwitch ${
+                        room.isOffer ? "is-on" : ""
+                      }`}
+                      onClick={() => handleToggleOffer(room)}
+                      title={room.isOffer ? "Offer active (click to turn off)" : "Not in offers (click to enable)"}
+                    >
+                      <span className="ManageRoom__toggleKnob" />
+                    </button>
+                  </td>
 
+                  <td data-label="Actions">
+                    <div className="ManageRoom__actions">
                       <button
                         type="button"
                         className="ManageRoom__action ManageRoom__action--edit"
@@ -329,7 +399,7 @@ const ManageRoom = () => {
               ))
             ) : (
               <tr>
-                <td colSpan="11" className="ManageRoom__empty">
+                <td colSpan="13" className="ManageRoom__empty">
                   <AlertCircle size={22} />
                   <span>No rooms found</span>
                 </td>
@@ -376,71 +446,6 @@ const ManageRoom = () => {
           </button>
         </div>
       </section>
-
-      {/* View Modal */}
-      {selectedRoom && (
-        <div
-          className="ManageRoom__modalOverlay"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setSelectedRoom(null);
-          }}
-        >
-          <div className="ManageRoom__modal ManageRoom__viewModal">
-            <div className="ManageRoom__modalHeader">
-              <div>
-                <h3>Room Details</h3>
-                <p>ShreeKhetra Guest House</p>
-              </div>
-
-              <button type="button" onClick={() => setSelectedRoom(null)}>
-                <X size={20} />
-              </button>
-            </div>
-
-            <div className="ManageRoom__details">
-              {selectedRoom.image && (
-                <img
-                  src={`${API_BASE}${selectedRoom.image}`}
-                  alt={selectedRoom.title}
-                />
-              )}
-
-              <h3>{selectedRoom.title}</h3>
-              <p>{selectedRoom.description}</p>
-
-              <div>
-                <span>Location</span>
-                <strong>{selectedRoom.location}</strong>
-              </div>
-
-              <div>
-                <span>Room Price</span>
-                <strong>₹ {formatPrice(selectedRoom.price)}</strong>
-              </div>
-
-              <div>
-                <span>Discount</span>
-                <strong>₹ {formatPrice(selectedRoom.discountPrice || 0)}</strong>
-              </div>
-
-              <div>
-                <span>Final Price</span>
-                <strong>₹ {formatPrice(getFinalPrice(selectedRoom))}</strong>
-              </div>
-
-              <div>
-                <span>Status</span>
-                <strong>{selectedRoom.status}</strong>
-              </div>
-
-              <div className="ManageRoom__detailAmenities">
-                <span>Amenities</span>
-                <strong>{(selectedRoom.amenities || []).join(", ") || "—"}</strong>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Delete Confirmation */}
       {deleteRoom && (

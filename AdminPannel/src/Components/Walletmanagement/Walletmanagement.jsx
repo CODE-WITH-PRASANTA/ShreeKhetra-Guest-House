@@ -344,7 +344,7 @@ const TxnCard = ({ t, index, onCancel }) => {
 /* ---------- Main component ---------- */
 
 const Walletmanagement = () => {
-  const [txns, setTxns] = useState(SEED);
+  const [txns, setTxns] = useState([]);
   const [query, setQuery] = useState("");
   const [type, setType] = useState("all");
   const [status, setStatus] = useState("all");

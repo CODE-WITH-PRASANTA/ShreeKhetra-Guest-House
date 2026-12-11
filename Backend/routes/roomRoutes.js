@@ -4,16 +4,20 @@ import {
   getRoomById,
   createRoom,
   updateRoom,
+  toggleRoomFeature,
+  toggleRoomOffer,
   deleteRoom,
 } from "../controllers/roomController.js";
-import { uploadRoomImage, processRoomImage } from "../middleware/upload.js";
+import { uploadRoomImages, processRoomImages } from "../middleware/upload.js";
 
 const router = express.Router();
 
 router.get("/", getRooms);
 router.get("/:id", getRoomById);
-router.post("/", uploadRoomImage, processRoomImage, createRoom);
-router.put("/:id", uploadRoomImage, processRoomImage, updateRoom);
+router.post("/", uploadRoomImages, processRoomImages, createRoom);
+router.put("/:id", uploadRoomImages, processRoomImages, updateRoom);
+router.patch("/:id/feature", toggleRoomFeature);
+router.patch("/:id/offer", toggleRoomOffer);
 router.delete("/:id", deleteRoom);
 
 export default router;

@@ -1,52 +1,19 @@
 import React, { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { API_BASE } from "../../config/api";
+import { roomSlug } from "../../utils/roomUtils";
 import "./AboutFifth.css";
 
-const rooms = [
-  {
-    id: 1,
-    title: "Deluxe Family Rooms",
-    price: "₹8,500",
-    size: "250 SQ.M",
-    beds: "3 Beds",
-    guests: "2–4 Guests",
-    image:
-      "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1000&q=90",
-    link: "#room-details",
-  },
-  {
-    id: 2,
-    title: "Royal Prestige Suite",
-    price: "₹12,500",
-    size: "320 SQ.M",
-    beds: "2 Beds",
-    guests: "2–3 Guests",
-    image:
-      "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1000&q=90",
-    link: "#room-details",
-  },
-  {
-    id: 3,
-    title: "Exclusive Weekend Getaway",
-    price: "₹15,000",
-    size: "400 SQ.M",
-    beds: "2 Beds",
-    guests: "2–4 Guests",
-    image:
-      "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1000&q=90",
-    link: "#room-details",
-  },
-  {
-    id: 4,
-    title: "Luxury Signature Suites",
-    price: "₹18,500",
-    size: "500 SQ.M",
-    beds: "3 Beds",
-    guests: "2–5 Guests",
-    image:
-      "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1000&q=90",
-    link: "#room-details",
-  },
-];
+const formatTime12h = (timeStr = "") => {
+  if (!timeStr) return "—";
+  const match = String(timeStr).trim().match(/^(\d{1,2}):(\d{2})/);
+  if (!match) return timeStr;
+  let hours = Number(match[1]);
+  const minutes = match[2];
+  const period = hours >= 12 ? "PM" : "AM";
+  hours = hours % 12 || 12;
+  return `${String(hours).padStart(2, "0")}:${minutes} ${period}`;
+};
 
 /* Small line icons for the room details */
 
@@ -73,6 +40,8 @@ const GuestIcon = () => (
 const AboutFifth = () => {
   const sectionRef = useRef(null);
   const [isVisible, setIsVisible] = useState(false);
+  const [featuredRooms, setFeaturedRooms] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -90,6 +59,39 @@ const AboutFifth = () => {
     }
 
     return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const fetchFeaturedRooms = async () => {
+      try {
+        setLoading(true);
+        const res = await fetch(
+          `${API_BASE}/api/rooms?status=Active&featured=true`,
+          { cache: "no-store" }
+        );
+        const data = await res.json();
+        if (!cancelled && res.ok && Array.isArray(data.rooms)) {
+          setFeaturedRooms(
+            data.rooms.filter(
+              (room) => room.status === "Active" && Boolean(room.featured)
+            )
+          );
+        } else if (!cancelled) {
+          setFeaturedRooms([]);
+        }
+      } catch {
+        if (!cancelled) setFeaturedRooms([]);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    fetchFeaturedRooms();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   return (
@@ -119,85 +121,102 @@ const AboutFifth = () => {
         </div>
 
         {/* ROOM CARDS */}
-        <div className="about-fifth__grid">
-          {rooms.map((room, index) => (
-            <article
-              className="about-fifth__card"
-              key={room.id}
-              style={{ "--card-index": index }}
-            >
-              {/* ROOM IMAGE */}
-              <div className="about-fifth__image-wrap">
-                <img
-                  src={room.image}
-                  alt={room.title}
-                  className="about-fifth__image"
-                  loading="lazy"
-                />
-                <span className="about-fifth__image-tint"></span>
-              </div>
+        {loading ? (
+          <p style={{ textAlign: "center", color: "#64748b", padding: "24px 0" }}>
+            Loading featured rooms...
+          </p>
+        ) : featuredRooms.length === 0 ? (
+          <p style={{ textAlign: "center", color: "#64748b", padding: "24px 0" }}>
+            No featured rooms available right now.
+          </p>
+        ) : (
+          <div className="about-fifth__grid">
+            {featuredRooms.map((room, index) => {
+              const imgPath = room.image || room.images?.[0] || "";
+              const imgSrc = imgPath ? `${API_BASE}${imgPath}` : "";
+              const finalPrice =
+                room.finalPrice !== undefined
+                  ? room.finalPrice
+                  : Math.max(0, Number(room.price || 0) - Number(room.discountPrice || 0));
 
-              <span className="about-fifth__tag">Luxury Stay</span>
-
-              {/* INFORMATION PANEL */}
-              <div className="about-fifth__content">
-                <span
-                  className="about-fifth__stars"
-                  role="img"
-                  aria-label="5 out of 5 stars"
+              return (
+                <article
+                  className="about-fifth__card"
+                  key={room._id}
+                  style={{ "--card-index": index }}
                 >
-                  ★★★★★
-                </span>
-
-                <h3>{room.title}</h3>
-
-                {/* ROOM DETAILS */}
-                <div className="about-fifth__details">
-                  <span>
-                    <SizeIcon />
-                    {room.size}
-                  </span>
-
-                  <span>
-                    <BedIcon />
-                    {room.beds}
-                  </span>
-
-                  <span>
-                    <GuestIcon />
-                    {room.guests}
-                  </span>
-                </div>
-
-                {/* PRICE + BUTTON */}
-                <div className="about-fifth__card-bottom">
-                  <div className="about-fifth__price">
-                    <strong>{room.price}</strong>
-                    <small>/ NIGHT</small>
+                  {/* ROOM IMAGE */}
+                  <div className="about-fifth__image-wrap">
+                    {imgSrc && (
+                      <img
+                        src={imgSrc}
+                        alt={room.title}
+                        className="about-fifth__image"
+                        loading="lazy"
+                      />
+                    )}
+                    <span className="about-fifth__image-tint"></span>
                   </div>
 
-                  <a
-                    href={room.link}
-                    className="about-fifth__button"
-                    aria-label={`View details of ${room.title}`}
-                  >
-                    <span className="about-fifth__button-text">
-                      VIEW DETAILS
-                    </span>
-                    <span className="about-fifth__arrow">→</span>
-                  </a>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
+                  <span className="about-fifth__tag">Luxury Stay</span>
 
-        {/* SECTION FOOTER */}
-        <div className="about-fifth__footer">
-          <span></span>
-          <p>EXPERIENCE THE ART OF LUXURY HOSPITALITY</p>
-          <span></span>
-        </div>
+                  {/* INFORMATION PANEL */}
+                  <div className="about-fifth__content">
+                    <span
+                      className="about-fifth__stars"
+                      role="img"
+                      aria-label="5 out of 5 stars"
+                    >
+                      ★★★★★
+                    </span>
+
+                    <h3>{room.title}</h3>
+
+                    {/* ROOM DETAILS */}
+                    <div className="about-fifth__details">
+                      <span>
+                        <SizeIcon />
+                        In: {formatTime12h(room.checkIn)}
+                      </span>
+
+                      <span>
+                        <BedIcon />
+                        {(room.amenities || []).length} Amenities
+                      </span>
+
+                      <span>
+                        <GuestIcon />
+                        Max {room.maxPersons || 2} Guests
+                      </span>
+                    </div>
+
+                    {/* PRICE + BUTTON */}
+                    <div className="about-fifth__card-bottom">
+                      <div className="about-fifth__price">
+                        <strong>
+                          ₹{Number(finalPrice || 0).toLocaleString("en-IN")}
+                        </strong>
+                        <small>/ NIGHT</small>
+                      </div>
+
+                      <Link
+                        to={`/rooms/${roomSlug(room.title)}`}
+                        state={{ room }}
+                        className="about-fifth__button"
+                        aria-label={`View details of ${room.title}`}
+                      >
+                        <span className="about-fifth__button-text">
+                          VIEW DETAILS
+                        </span>
+                        <span className="about-fifth__arrow">→</span>
+                      </Link>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
       </div>
     </section>
   );

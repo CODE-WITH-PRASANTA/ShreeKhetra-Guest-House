@@ -48,6 +48,7 @@ export const createBlog = async (req, res) => {
       title,
       slug,
       category = "",
+      subCategory = "",
       publishDate,
       excerpt = "",
       tags,
@@ -67,6 +68,7 @@ export const createBlog = async (req, res) => {
       title: title.trim(),
       slug: finalSlug,
       category: category.trim(),
+      subCategory: subCategory.trim(),
       publishDate: publishDate || new Date().toISOString().slice(0, 10),
       excerpt: excerpt.trim(),
       tags: parseTags(tags),
@@ -143,6 +145,7 @@ export const updateBlog = async (req, res) => {
       title,
       slug,
       category,
+      subCategory,
       publishDate,
       excerpt,
       tags,
@@ -164,6 +167,7 @@ export const updateBlog = async (req, res) => {
     }
 
     if (category !== undefined) blog.category = category.trim();
+    if (subCategory !== undefined) blog.subCategory = subCategory.trim();
     if (publishDate !== undefined) blog.publishDate = publishDate;
     if (excerpt !== undefined) blog.excerpt = excerpt.trim();
     if (tags !== undefined) blog.tags = parseTags(tags);

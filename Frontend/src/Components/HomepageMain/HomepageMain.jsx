@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { API_BASE } from "../../config/api";
 import "./HomepageMain.css";
 
@@ -419,13 +420,55 @@ const DatePicker = ({
    MAIN COMPONENT
 ========================================================= */
 const HomepageMain = () => {
+  const navigate = useNavigate();
   const [activeSlide, setActiveSlide] = useState(0);
 
+  const [dbRooms, setDbRooms] = useState([]);
+  const [selectedRoomId, setSelectedRoomId] = useState("");
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
   const [rooms, setRooms] = useState("1");
   const [adults, setAdults] = useState("2");
   const [children, setChildren] = useState("0");
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`${API_BASE}/api/rooms?status=Active`, { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (!cancelled && Array.isArray(data.rooms) && data.rooms.length > 0) {
+          setDbRooms(data.rooms);
+          setSelectedRoomId(data.rooms[0]._id);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setDbRooms([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const selectedRoom = useMemo(
+    () => dbRooms.find((r) => r._id === selectedRoomId) || dbRooms[0] || null,
+    [dbRooms, selectedRoomId]
+  );
+
+  const dynamicRoomOptions = useMemo(() => {
+    if (!dbRooms.length) {
+      return [{ value: "", label: "No rooms available" }];
+    }
+    return dbRooms.map((r) => ({
+      value: r._id,
+      label: r.title,
+    }));
+  }, [dbRooms]);
+
+  const maxGuests = Math.max(1, Number(selectedRoom?.maxPersons) || 6);
+
+  useEffect(() => {
+    setAdults((prev) => String(Math.min(Math.max(1, Number(prev) || 1), maxGuests)));
+  }, [maxGuests]);
 
   const [openMenu, setOpenMenu] = useState(null); // checkIn | checkOut | rooms | adults | children | null
   const [error, setError] = useState("");
@@ -519,7 +562,7 @@ const HomepageMain = () => {
     }
   };
 
-  /* ---------- Submit Check Availability -> Open Guest Form Modal ---------- */
+  /* ---------- Submit Check Availability -> Open Booking Review Page ---------- */
   const handleBooking = (e) => {
     e.preventDefault();
 
@@ -538,22 +581,26 @@ const HomepageMain = () => {
       setOpenMenu("checkOut");
       return;
     }
-
-    const details = {
-      id: "",
-      checkIn,
-      checkOut,
-      nights: diffNights(checkIn, checkOut),
-      rooms,
-      adults,
-      children,
-    };
+    if (!selectedRoom) {
+      setError("No active room is available right now.");
+      return;
+    }
 
     setError("");
-    setGuestError("");
     setOpenMenu(null);
-    setBookingStep("form");
-    setBooking(details);
+
+    const pendingPayload = {
+      room: selectedRoom,
+      name: "",
+      phone: "",
+      email: "",
+      checkIn,
+      checkOut,
+      guests: Number(adults) || 1,
+    };
+
+    sessionStorage.setItem("pendingBooking", JSON.stringify(pendingPayload));
+    navigate("/booking-review", { state: pendingPayload });
   };
 
   const handleGuestSubmit = async (e) => {
@@ -742,63 +789,67 @@ const HomepageMain = () => {
               </div>
             </div>
 
-            {/* Rooms */}
+            {/* Rooms (Dynamic from Database) */}
             <div
               className={`booking-field ${openMenu === "rooms" ? "is-open" : ""}`}
               data-hp-field
             >
-              <label htmlFor="rooms">Rooms</label>
+              <label htmlFor="rooms">Select Room</label>
               <div className="booking-input-wrapper">
                 <span className="booking-icon">
                   <Icon name="bed" />
                 </span>
                 <Select
                   id="rooms"
-                  ariaLabel="Rooms"
-                  value={rooms}
-                  options={ROOM_OPTIONS}
+                  ariaLabel="Select Room"
+                  value={selectedRoomId}
+                  options={dynamicRoomOptions}
                   open={openMenu === "rooms"}
                   onToggle={() => toggleMenu("rooms")}
-                  onChange={pick(setRooms)}
+                  onChange={pick(setSelectedRoomId)}
                 />
               </div>
             </div>
 
-            {/* Guests */}
-            <div
-              className={`booking-field ${
-                openMenu === "adults" || openMenu === "children" ? "is-open" : ""
-              }`}
-              data-hp-field
-            >
-              <label htmlFor="adults">Guests</label>
-              <div className="booking-input-wrapper booking-guests">
+            {/* Guests Counter */}
+            <div className="booking-field" data-hp-field>
+              <label>Guests (Max {maxGuests})</label>
+              <div className="booking-input-wrapper booking-guests-counter">
                 <span className="booking-icon">
                   <Icon name="users" />
                 </span>
 
-                <Select
-                  id="adults"
-                  ariaLabel="Adults"
-                  value={adults}
-                  options={ADULT_OPTIONS}
-                  open={openMenu === "adults"}
-                  onToggle={() => toggleMenu("adults")}
-                  onChange={pick(setAdults)}
-                />
-
-                <span className="guest-divider" aria-hidden="true" />
-
-                <Select
-                  id="children"
-                  ariaLabel="Children"
-                  value={children}
-                  options={CHILD_OPTIONS}
-                  open={openMenu === "children"}
-                  onToggle={() => toggleMenu("children")}
-                  onChange={pick(setChildren)}
-                  end
-                />
+                <div className="hp-counter-controls">
+                  <button
+                    type="button"
+                    className="hp-counter-btn"
+                    onClick={() =>
+                      setAdults((prev) =>
+                        String(Math.max(1, (Number(prev) || 1) - 1))
+                      )
+                    }
+                    disabled={Number(adults) <= 1}
+                    aria-label="Decrease guests"
+                  >
+                    −
+                  </button>
+                  <span className="hp-counter-val" aria-live="polite">
+                    {adults} {Number(adults) === 1 ? "Guest" : "Guests"}
+                  </span>
+                  <button
+                    type="button"
+                    className="hp-counter-btn"
+                    onClick={() =>
+                      setAdults((prev) =>
+                        String(Math.min(maxGuests, (Number(prev) || 1) + 1))
+                      )
+                    }
+                    disabled={Number(adults) >= maxGuests}
+                    aria-label="Increase guests"
+                  >
+                    +
+                  </button>
+                </div>
               </div>
             </div>
 
