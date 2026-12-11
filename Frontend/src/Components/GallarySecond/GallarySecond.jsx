@@ -1,57 +1,6 @@
-
 import React from "react";
+import { API_BASE } from "../../config/api";
 import "./GallarySecond.css";
-
-const galleryImages = [
-  {
-    id: 1,
-    image:
-      "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=900&q=85",
-    alt: "Luxury hotel bedroom with elegant interior",
-  },
-  {
-    id: 2,
-    image:
-      "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=900&q=85",
-    alt: "Premium luxury hotel suite",
-  },
-  {
-    id: 3,
-    image:
-      "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=900&q=85",
-    alt: "Elegant hotel room",
-  },
-  {
-    id: 4,
-    image:
-      "https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=900&q=85",
-    alt: "Luxury tropical hotel resort pool",
-  },
-  {
-    id: 5,
-    image:
-      "https://images.unsplash.com/photo-1617104678098-de229db51175?auto=format&fit=crop&w=900&q=85",
-    alt: "Beautiful modern hotel bedroom",
-  },
-  {
-    id: 6,
-    image:
-      "https://images.unsplash.com/photo-1616486029423-aaa4789e8c9a?auto=format&fit=crop&w=900&q=85",
-    alt: "Contemporary luxury hotel interior",
-  },
-  {
-    id: 7,
-    image:
-      "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=900&q=85",
-    alt: "Luxury hotel swimming pool",
-  },
-  {
-    id: 8,
-    image:
-      "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=900&q=85",
-    alt: "Premium hotel accommodation",
-  },
-];
 
 const InstagramIcon = () => (
   <svg
@@ -71,8 +20,10 @@ const InstagramIcon = () => (
   </svg>
 );
 
-const GallarySecond = () => {
-  const duplicatedImages = [...galleryImages, ...galleryImages];
+const GallarySecond = ({ photos = [] }) => {
+  if (!photos.length) return null;
+
+  const duplicatedImages = [...photos, ...photos];
 
   return (
     <section className="GallarySecond-section">
@@ -92,12 +43,12 @@ const GallarySecond = () => {
               target="_blank"
               rel="noopener noreferrer"
               className="GallarySecond-card"
-              key={`${item.id}-${index}`}
-              aria-label={`View ${item.alt} on Instagram`}
+              key={`${item._id}-${index}`}
+              aria-label={`View ${item.title} on Instagram`}
             >
               <img
-                src={item.image}
-                alt={item.alt}
+                src={`${API_BASE}${item.image}`}
+                alt={item.title}
                 loading="lazy"
               />
 

@@ -10,11 +10,12 @@ const Breadcrumb = ({
   title = "About Us",
   subtitle = "Discover comfort and luxury near Shree Jagannath Temple.",
   items = [],
+  activeLabel = "",
 }) => {
   const breadcrumbItems = [
     { label: "Home", path: "/" },
     ...items,
-    { label: title, path: null },
+    { label: activeLabel || title, path: null },
   ];
 
   return (

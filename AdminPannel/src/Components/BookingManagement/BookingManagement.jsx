@@ -30,14 +30,9 @@ import {
   Hotel,
   Wallet,
 } from "lucide-react";
+import { API_BASE } from "../../config/api";
 import "./BookingManagement.css";
 
-/* ---------------------------------------------------------------
-   Demo data – replace with your API response.
-   status : pending | confirmed | checked-in | checked-out | cancelled
-   paid   : amount received so far (payment status is worked out
-            from paid vs. total amount)
----------------------------------------------------------------- */
 const toISO = (d) => {
   const z = (n) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`;
@@ -49,36 +44,8 @@ const addDays = (n) => {
 };
 const TODAY = toISO(new Date());
 
-const ROOMS = {
-  "Deluxe AC Double Room": { rate: 2400, count: 4 },
-  "Family Suite": { rate: 3200, count: 2 },
-  "Standard Non-AC Room": { rate: 1200, count: 5 },
-  "Sea View Room": { rate: 2800, count: 3 },
-};
-const TOTAL_ROOMS = Object.values(ROOMS).reduce((s, r) => s + r.count, 0);
-
 const nightsBetween = (a, b) =>
   Math.round((new Date(b + "T00:00:00") - new Date(a + "T00:00:00")) / 86400000);
-
-const mk = (id, name, phone, room, inD, outD, guests, status, paid) => {
-  const checkIn = addDays(inD);
-  const checkOut = addDays(outD);
-  const nights = nightsBetween(checkIn, checkOut);
-  return { id, code: `BK-${1000 + id}`, name, phone, room, checkIn, checkOut, guests, status, paid, amount: nights * ROOMS[room].rate };
-};
-
-const SEED = [
-  mk(1, "Rohit Mishra", "9437012345", "Deluxe AC Double Room", 1, 3, 2, "pending", 0),
-  mk(2, "Anita Das", "9861098765", "Family Suite", -1, 1, 4, "checked-in", 6400),
-  mk(3, "Suresh Patnaik", "9078123456", "Standard Non-AC Room", -6, -4, 1, "checked-out", 2400),
-  mk(4, "Priya Nayak", "7381234567", "Sea View Room", 0, 2, 2, "confirmed", 2000),
-  mk(5, "Amit Kumar", "9853456789", "Deluxe AC Double Room", 5, 7, 2, "confirmed", 2000),
-  mk(6, "Sneha Rath", "9692345678", "Sea View Room", -2, 0, 2, "checked-in", 5600),
-  mk(7, "Biswajit Sahoo", "9937654321", "Standard Non-AC Room", -9, -8, 1, "cancelled", 0),
-  mk(8, "Meera Joshi", "9124567890", "Family Suite", 9, 12, 3, "pending", 0),
-  mk(9, "Dipak Behera", "8280123456", "Deluxe AC Double Room", -12, -10, 2, "checked-out", 4800),
-  mk(10, "Kiran Mohanty", "9040987654", "Standard Non-AC Room", 2, 3, 2, "confirmed", 1200),
-];
 
 const STATUS = {
   pending: "Pending",
@@ -93,7 +60,7 @@ const SORTS = [
   { value: "highest", label: "Highest amount" },
   { value: "lowest", label: "Lowest amount" },
 ];
-const PAGE_SIZE = 4;
+const PAGE_SIZE = 8;
 
 const inr = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
 const fmt = (iso) =>
@@ -398,10 +365,10 @@ const BookingCard = ({ b, index, onStatus, onPaid, onCancel }) => {
 
 /* ---------- Main component ---------- */
 
-const emptyForm = () => ({
+const emptyForm = (defaultRoom = "") => ({
   name: "",
   phone: "",
-  room: Object.keys(ROOMS)[0],
+  room: defaultRoom,
   checkIn: TODAY,
   checkOut: addDays(1),
   guests: "2",
@@ -410,9 +377,12 @@ const emptyForm = () => ({
 });
 
 const BookingManagement = () => {
-  const [bookings, setBookings] = useState(SEED);
+  const [bookings, setBookings] = useState([]);
+  const [dbRooms, setDbRooms] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("all");
+  const [paymentFilter, setPaymentFilter] = useState("paid");
   const [room, setRoom] = useState("all");
   const [quick, setQuick] = useState("all"); // all | arrivals | departures
   const [sort, setSort] = useState("latest");
@@ -424,14 +394,55 @@ const BookingManagement = () => {
 
   const replay = () => setAnimKey((k) => k + 1);
 
+  const fetchBookings = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [bookRes, roomRes] = await Promise.all([
+        fetch(`${API_BASE}/api/bookings`),
+        fetch(`${API_BASE}/api/rooms`),
+      ]);
+      const bookData = await bookRes.json();
+      const roomData = await roomRes.json();
+      if (bookRes.ok && Array.isArray(bookData.bookings)) {
+        setBookings(bookData.bookings);
+      }
+      if (roomRes.ok && Array.isArray(roomData.rooms)) {
+        setDbRooms(roomData.rooms);
+      }
+    } catch {
+      setToast({ type: "error", message: "Could not load bookings." });
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchBookings();
+  }, [fetchBookings]);
+
+  const scopedBookings = useMemo(() => {
+    if (paymentFilter === "all") return bookings;
+    return bookings.filter((b) => {
+      const pState = payState(b);
+      return paymentFilter === "paid"
+        ? pState === "paid" || b.paymentStatus === "paid"
+        : pState === paymentFilter;
+    });
+  }, [bookings, paymentFilter]);
+
+  const totalRoomsCount = useMemo(
+    () => dbRooms.reduce((s, r) => s + (Number(r.totalRooms) || 1), 0),
+    [dbRooms]
+  );
+
   const stats = useMemo(() => {
-    const live = bookings.filter((b) => b.status !== "cancelled");
+    const live = scopedBookings.filter((b) => b.status !== "cancelled");
     const counts = Object.keys(STATUS).reduce(
-      (o, k) => ({ ...o, [k]: bookings.filter((b) => b.status === k).length }),
+      (o, k) => ({ ...o, [k]: scopedBookings.filter((b) => b.status === k).length }),
       {}
     );
     return {
-      total: bookings.length,
+      total: scopedBookings.length,
       counts,
       inHouse: counts["checked-in"],
       pending: counts.pending,
@@ -439,29 +450,42 @@ const BookingManagement = () => {
       due: live.reduce((s, b) => s + Math.max(0, b.amount - b.paid), 0),
       arrivals: live.filter((b) => b.checkIn === TODAY).length,
       departures: live.filter((b) => b.checkOut === TODAY).length,
-      occupancy: Math.round((counts["checked-in"] / TOTAL_ROOMS) * 100),
+      occupancy: totalRoomsCount ? Math.round((counts["checked-in"] / totalRoomsCount) * 100) : 0,
     };
-  }, [bookings]);
+  }, [scopedBookings, totalRoomsCount]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const list = bookings.filter(
-      (b) =>
+    const list = bookings.filter((b) => {
+      const pState = payState(b);
+      const matchesPayment =
+        paymentFilter === "all" ||
+        (paymentFilter === "paid"
+          ? pState === "paid" || b.paymentStatus === "paid"
+          : pState === paymentFilter);
+
+      return (
+        matchesPayment &&
         (status === "all" || b.status === status) &&
         (room === "all" || b.room === room) &&
         (quick === "all" ||
           (b.status !== "cancelled" &&
             (quick === "arrivals" ? b.checkIn === TODAY : b.checkOut === TODAY))) &&
-        (!q || b.name.toLowerCase().includes(q) || b.code.toLowerCase().includes(q) || b.phone.includes(q))
-    );
+        (!q ||
+          (b.name || "").toLowerCase().includes(q) ||
+          (b.code || "").toLowerCase().includes(q) ||
+          (b.phone || "").includes(q) ||
+          (b.razorpayPaymentId || "").toLowerCase().includes(q))
+      );
+    });
     const sorters = {
-      latest: (a, b) => b.checkIn.localeCompare(a.checkIn),
-      earliest: (a, b) => a.checkIn.localeCompare(b.checkIn),
-      highest: (a, b) => b.amount - a.amount,
-      lowest: (a, b) => a.amount - b.amount,
+      latest: (a, b) => (b.checkIn || "").localeCompare(a.checkIn || ""),
+      earliest: (a, b) => (a.checkIn || "").localeCompare(b.checkIn || ""),
+      highest: (a, b) => (b.amount || 0) - (a.amount || 0),
+      lowest: (a, b) => (a.amount || 0) - (b.amount || 0),
     };
     return [...list].sort(sorters[sort]);
-  }, [bookings, query, status, room, quick, sort]);
+  }, [bookings, query, status, paymentFilter, room, quick, sort]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const current = Math.min(page, totalPages);
@@ -480,48 +504,88 @@ const BookingManagement = () => {
   const clearFilters = () => {
     setQuery("");
     setStatus("all");
+    setPaymentFilter("paid");
     setRoom("all");
     setQuick("all");
     setSort("latest");
     setPage(1);
     replay();
   };
-  const filtersActive = query || status !== "all" || room !== "all" || quick !== "all";
+  const filtersActive =
+    query ||
+    status !== "all" ||
+    paymentFilter !== "paid" ||
+    room !== "all" ||
+    quick !== "all";
 
   /* ---- actions ---- */
-  const patch = (id, changes) =>
-    setBookings((prev) => prev.map((b) => (b.id === id ? { ...b, ...changes } : b)));
+  const replaceBooking = (updated) =>
+    setBookings((prev) => prev.map((b) => (b._id === updated._id ? updated : b)));
 
-  const changeStatus = (b, to) => {
-    // TODO: await axios.put(`/api/bookings/${b.id}/status`, { status: to })
-    patch(b.id, { status: to });
-    const msg = {
-      confirmed: `Booking ${b.code} confirmed.`,
-      "checked-in": `${b.name} checked in.`,
-      "checked-out": `${b.name} checked out.`,
-      pending: `Booking ${b.code} reopened as pending.`,
-    };
-    setToast({ type: "success", message: msg[to] });
+  const changeStatus = async (b, to) => {
+    try {
+      const res = await fetch(`${API_BASE}/api/bookings/${b._id}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: to }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Failed to update status.");
+
+      replaceBooking(data.booking);
+      const msg = {
+        confirmed: `Booking ${b.code} confirmed.`,
+        "checked-in": `${b.name} checked in.`,
+        "checked-out": `${b.name} checked out.`,
+        pending: `Booking ${b.code} reopened as pending.`,
+      };
+      setToast({ type: "success", message: msg[to] || "Status updated." });
+    } catch (err) {
+      setToast({ type: "error", message: err.message || "Could not update status." });
+    }
   };
 
-  const markPaid = (b) => {
-    // TODO: await axios.put(`/api/bookings/${b.id}/payment`, { paid: b.amount })
-    patch(b.id, { paid: b.amount });
-    setToast({ type: "success", message: `${inr(b.amount - b.paid)} received for ${b.code}.` });
+  const markPaid = async (b) => {
+    try {
+      const res = await fetch(`${API_BASE}/api/bookings/${b._id}/payment`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ paid: b.amount }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Failed to update payment.");
+
+      replaceBooking(data.booking);
+      setToast({ type: "success", message: `${inr(b.amount - b.paid)} received for ${b.code}.` });
+    } catch (err) {
+      setToast({ type: "error", message: err.message || "Could not update payment." });
+    }
   };
 
-  const confirmCancel = () => {
-    // TODO: await axios.put(`/api/bookings/${cancelling.id}/cancel`)
-    patch(cancelling.id, { status: "cancelled" });
-    setToast({ type: "success", message: `Booking ${cancelling.code} cancelled.` });
-    setCancelling(null);
+  const confirmCancel = async () => {
+    if (!cancelling) return;
+    try {
+      const res = await fetch(`${API_BASE}/api/bookings/${cancelling._id}/cancel`, {
+        method: "PATCH",
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Failed to cancel booking.");
+
+      replaceBooking(data.booking);
+      setToast({ type: "success", message: `Booking ${cancelling.code} cancelled.` });
+      setCancelling(null);
+    } catch (err) {
+      setToast({ type: "error", message: err.message || "Could not cancel booking." });
+    }
   };
 
   /* ---- new booking ---- */
+  const selectedRoomObj = dbRooms.find((r) => r.title === form?.room);
+  const selectedRoomRate = Number(selectedRoomObj?.finalPrice ?? selectedRoomObj?.price ?? 0);
   const formNights = form ? nightsBetween(form.checkIn, form.checkOut) : 0;
-  const formTotal = form && formNights > 0 ? formNights * ROOMS[form.room].rate : 0;
+  const formTotal = form && formNights > 0 ? formNights * selectedRoomRate : 0;
 
-  const submitForm = (e) => {
+  const submitForm = async (e) => {
     e.preventDefault();
     const fail = (error) => setForm({ ...form, error });
     const phone = form.phone.replace(/\s+/g, "");
@@ -535,42 +599,77 @@ const BookingManagement = () => {
     if (!guests || guests < 1 || guests > 6) return fail("Guests must be between 1 and 6.");
     if (advance < 0 || advance > formTotal) return fail(`Advance must be between ₹0 and ${inr(formTotal)}.`);
 
-    // TODO: await axios.post("/api/bookings", { ...form })
-    const next = Math.max(0, ...bookings.map((b) => b.id)) + 1;
-    setBookings((prev) => [
-      {
-        id: next,
-        code: `BK-${1000 + next}`,
-        name: form.name.trim(),
-        phone,
-        room: form.room,
-        checkIn: form.checkIn,
-        checkOut: form.checkOut,
-        guests,
-        status: "confirmed",
-        paid: advance,
-        amount: formTotal,
-      },
-      ...prev,
-    ]);
-    setToast({ type: "success", message: `Booking BK-${1000 + next} created for ${form.name.trim()}.` });
-    setForm(null);
-    clearFilters();
+    try {
+      const res = await fetch(`${API_BASE}/api/bookings`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: form.name.trim(),
+          phone,
+          room: form.room,
+          checkIn: form.checkIn,
+          checkOut: form.checkOut,
+          guests,
+          status: "confirmed",
+          paid: advance,
+          amount: formTotal,
+          source: "Admin Panel",
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Failed to create booking.");
+
+      setBookings((prev) => [data.booking, ...prev]);
+      setToast({ type: "success", message: `Booking ${data.booking.code} created for ${form.name.trim()}.` });
+      setForm(null);
+      clearFilters();
+    } catch (err) {
+      fail(err.message || "Could not create booking.");
+    }
   };
 
   const setField = (key) => (e) => setForm({ ...form, [key]: e.target.value, error: "" });
 
+  const dynamicRoomNames = useMemo(() => {
+    const set = new Set([
+      ...dbRooms.map((r) => r.title).filter(Boolean),
+      ...bookings.map((b) => b.room).filter(Boolean),
+    ]);
+    return Array.from(set);
+  }, [dbRooms, bookings]);
+
   const roomOptions = [
-    { value: "all", label: "All rooms" },
-    ...Object.keys(ROOMS).map((r) => ({ value: r, label: r })),
+    { value: "all", label: `All rooms (${scopedBookings.length})` },
+    ...dynamicRoomNames.map((r) => ({
+      value: r,
+      label: `${r} (${scopedBookings.filter((b) => b.room === r).length})`,
+    })),
   ];
   const statusOptions = [
-    { value: "all", label: "All status" },
-    ...Object.entries(STATUS).map(([value, label]) => ({ value, label })),
+    { value: "all", label: `All status (${scopedBookings.length})` },
+    ...Object.entries(STATUS).map(([value, label]) => ({
+      value,
+      label: `${label} (${stats.counts[value] || 0})`,
+    })),
   ];
-  const formRoomOptions = Object.entries(ROOMS).map(([value, r]) => ({
-    value,
-    label: `${value} · ${inr(r.rate)}/night`,
+  const paymentOptions = [
+    {
+      value: "paid",
+      label: `Paid (${bookings.filter((b) => payState(b) === "paid" || b.paymentStatus === "paid").length})`,
+    },
+    { value: "all", label: `All payments (${bookings.length})` },
+    {
+      value: "partial",
+      label: `Part paid (${bookings.filter((b) => payState(b) === "partial").length})`,
+    },
+    {
+      value: "unpaid",
+      label: `Unpaid (${bookings.filter((b) => payState(b) === "unpaid" && b.paymentStatus !== "paid").length})`,
+    },
+  ];
+  const formRoomOptions = dbRooms.map((r) => ({
+    value: r.title,
+    label: `${r.title} · ${inr(r.finalPrice ?? r.price ?? 0)}/night`,
   }));
 
   return (
@@ -584,7 +683,11 @@ const BookingManagement = () => {
           <h2>Booking Management</h2>
           <p>Confirm, check in, check out and track payments for Srikhetra Guest House</p>
         </div>
-        <button type="button" className="bm-btn bm-btn--white" onClick={() => setForm(emptyForm())}>
+        <button
+          type="button"
+          className="bm-btn bm-btn--white"
+          onClick={() => setForm(emptyForm(dbRooms[0]?.title || ""))}
+        >
           <Plus size={18} /> New booking
         </button>
       </div>
@@ -613,80 +716,13 @@ const BookingManagement = () => {
             </button>
           )}
         </div>
+        <Dropdown className="bm-filter" icon={Wallet} value={paymentFilter} onChange={pick(setPaymentFilter)} options={paymentOptions} ariaLabel="Filter by payment" />
         <Dropdown className="bm-filter" icon={Filter} value={status} onChange={pick(setStatus)} options={statusOptions} ariaLabel="Filter by status" />
         <Dropdown className="bm-filter" icon={BedDouble} value={room} onChange={pick(setRoom)} options={roomOptions} ariaLabel="Filter by room" />
         <Dropdown className="bm-filter" icon={ArrowUpDown} value={sort} onChange={pick(setSort)} options={SORTS} ariaLabel="Sort bookings" />
       </div>
 
-      <div className="bm-layout">
-        {/* Summary */}
-        <aside className="bm-summary">
-          <h3>Today at the guest house</h3>
-          <div className="bm-today">
-            <button
-              type="button"
-              className={quick === "arrivals" ? "is-active" : ""}
-              onClick={() => pick(setQuick)(quick === "arrivals" ? "all" : "arrivals")}
-              title="Show today's arrivals"
-            >
-              <LogIn size={18} />
-              <strong>{stats.arrivals}</strong>
-              <span>Arrivals</span>
-            </button>
-            <button
-              type="button"
-              className={quick === "departures" ? "is-active" : ""}
-              onClick={() => pick(setQuick)(quick === "departures" ? "all" : "departures")}
-              title="Show today's departures"
-            >
-              <LogOut size={18} />
-              <strong>{stats.departures}</strong>
-              <span>Departures</span>
-            </button>
-          </div>
-
-          <div className="bm-occ">
-            <div>
-              <span>
-                <Hotel size={15} /> Occupancy
-              </span>
-              <strong>
-                {stats.inHouse} of {TOTAL_ROOMS} rooms · {stats.occupancy}%
-              </strong>
-            </div>
-            <div className="bm-occ-track">
-              <span style={{ "--w": `${stats.occupancy}%` }} />
-            </div>
-          </div>
-
-          <h3 className="bm-summary-title2">Bookings by status</h3>
-          <div className="bm-bars">
-            {Object.entries(STATUS).map(([key, label], i) => {
-              const pct = stats.total ? (stats.counts[key] / stats.total) * 100 : 0;
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  className={`bm-bar ${status === key ? "is-active" : ""}`}
-                  onClick={() => pick(setStatus)(status === key ? "all" : key)}
-                  title={`Show ${label.toLowerCase()} bookings`}
-                >
-                  <span className="bm-bar-label">{label}</span>
-                  <span className="bm-bar-track">
-                    <span className={`bm-bar-fill bm-bar-fill--${key}`} style={{ "--w": `${pct}%`, "--d": `${0.5 + i * 0.1}s` }} />
-                  </span>
-                  <span className="bm-bar-count">{stats.counts[key]}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="bm-due">
-            <span>Balance still to collect</span>
-            <strong>{inr(stats.due)}</strong>
-          </div>
-        </aside>
-
+      <div className="bm-layout bm-layout--full">
         {/* Bookings */}
         <section className="bm-results">
           <div className="bm-resultline">
@@ -701,11 +737,153 @@ const BookingManagement = () => {
             )}
           </div>
 
-          {visible.length ? (
-            <div key={animKey} className="bm-list">
-              {visible.map((b, i) => (
-                <BookingCard key={b.id} b={b} index={i} onStatus={changeStatus} onPaid={markPaid} onCancel={setCancelling} />
-              ))}
+          {loading ? (
+            <div className="bm-empty">
+              <div className="bm-empty-icon">
+                <CalendarCheck size={30} />
+              </div>
+              <h3>Loading bookings...</h3>
+              <p>Fetching bookings from the database.</p>
+            </div>
+          ) : visible.length ? (
+            <div key={animKey} className="bm-tableWrap">
+              <table className="bm-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Booking ID</th>
+                    <th>Guest</th>
+                    <th>Room</th>
+                    <th>Check-In / Out</th>
+                    <th>Guests</th>
+                    <th>Amount</th>
+                    <th>Payment</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {visible.map((b, i) => {
+                    const pState =
+                      b.paymentStatus === "paid" ? "paid" : payState(b);
+                    const nights = nightsBetween(b.checkIn, b.checkOut);
+                    return (
+                      <tr key={b._id}>
+                        <td data-label="#">
+                          <span className="bm-tdIndex">{(current - 1) * PAGE_SIZE + i + 1}</span>
+                        </td>
+                        <td data-label="Booking ID">
+                          <span className="bm-tdCode">{b.code}</span>
+                        </td>
+                        <td data-label="Guest">
+                          <div className="bm-tdGuestWrap">
+                            <span className="bm-guestAvatar" aria-hidden="true">
+                              {(b.name || "G").trim().charAt(0).toUpperCase()}
+                            </span>
+                            <div className="bm-tdGuest">
+                              <strong>{b.name}</strong>
+                              <small>{b.phone}</small>
+                              {b.email && <small>{b.email}</small>}
+                            </div>
+                          </div>
+                        </td>
+                        <td data-label="Room">
+                          <div className="bm-tdRoom">
+                            <strong>{b.room}</strong>
+                            <small className="bm-tdSub">
+                              {b.roomsCount || 1} {(b.roomsCount || 1) === 1 ? "room" : "rooms"} · {nights} {nights === 1 ? "night" : "nights"}
+                            </small>
+                          </div>
+                        </td>
+                        <td data-label="Check-In / Out">
+                          <div className="bm-tdDates">
+                            <span><em>In</em> {fmt(b.checkIn)}</span>
+                            <span><em>Out</em> {fmt(b.checkOut)}</span>
+                          </div>
+                        </td>
+                        <td data-label="Guests">
+                          <span className="bm-tdGuests">{b.guests}</span>
+                        </td>
+                        <td data-label="Amount">
+                          <div className="bm-tdAmount">
+                            <strong>{inr(b.amount)}</strong>
+                            <small className="bm-tdSub">Paid: {inr(b.paid)}</small>
+                          </div>
+                        </td>
+                        <td data-label="Payment">
+                          <span className={`bm-pay bm-pay--${pState}`}>
+                            {PAY_LABEL[pState]}
+                          </span>
+                          {b.razorpayPaymentId && (
+                            <small className="bm-tdPayId" title={b.razorpayPaymentId}>
+                              {b.razorpayPaymentId}
+                            </small>
+                          )}
+                        </td>
+                        <td data-label="Status">
+                          <span className={`bm-pill bm-pill--${b.status}`}>
+                            {STATUS[b.status] || b.status}
+                          </span>
+                        </td>
+                        <td data-label="Actions">
+                          <div className="bm-tdActions">
+                            {b.status === "pending" && (
+                              <button
+                                type="button"
+                                className="bm-miniBtn is-confirm"
+                                onClick={() => changeStatus(b, "confirmed")}
+                                title="Confirm booking"
+                              >
+                                <Check size={14} />
+                              </button>
+                            )}
+                            {b.status === "confirmed" && (
+                              <button
+                                type="button"
+                                className="bm-miniBtn is-in"
+                                onClick={() => changeStatus(b, "checked-in")}
+                                title="Check in"
+                              >
+                                <LogIn size={14} />
+                              </button>
+                            )}
+                            {b.status === "checked-in" && (
+                              <button
+                                type="button"
+                                className="bm-miniBtn is-out"
+                                onClick={() => changeStatus(b, "checked-out")}
+                                title="Check out"
+                              >
+                                <LogOut size={14} />
+                              </button>
+                            )}
+                            {pState !== "paid" && b.status !== "cancelled" && (
+                              <button
+                                type="button"
+                                className="bm-miniBtn is-pay"
+                                onClick={() => markPaid(b)}
+                                title="Mark Paid"
+                              >
+                                <IndianRupee size={14} />
+                              </button>
+                            )}
+                            {(b.status === "pending" || b.status === "confirmed") && (
+                              <button
+                                type="button"
+                                className="bm-miniBtn is-cancel"
+                                onClick={() => setCancelling(b)}
+                                title="Cancel booking"
+                              >
+                                <Ban size={14} />
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
           ) : (
             <div className="bm-empty">
@@ -804,7 +982,7 @@ const BookingManagement = () => {
               <div className="bm-total">
                 <span>
                   {formNights > 0
-                    ? `${formNights} ${formNights === 1 ? "night" : "nights"} × ${inr(ROOMS[form.room].rate)}`
+                    ? `${formNights} ${formNights === 1 ? "night" : "nights"} × ${inr(selectedRoomRate)}`
                     : "Choose valid dates"}
                 </span>
                 <strong>{inr(formTotal)}</strong>

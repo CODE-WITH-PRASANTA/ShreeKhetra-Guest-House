@@ -15,61 +15,6 @@ import {
 
 import "./DashboardOne.css";
 
-const initialStats = [
-  {
-    id: 1,
-    title: "Total Bookings",
-    value: 48,
-    growth: "+12%",
-    icon: BedDouble,
-    color: "blue",
-    chart: "10,45 25,40 40,42 55,30 70,35 85,19 100,12",
-    description: "Compared to last month",
-  },
-  {
-    id: 2,
-    title: "Total Guests",
-    value: 112,
-    growth: "+18%",
-    icon: Users,
-    color: "green",
-    chart: "10,48 25,42 40,44 55,32 70,28 85,15 100,8",
-    description: "Compared to last month",
-  },
-  {
-    id: 3,
-    title: "Total Revenue",
-    value: 124500,
-    prefix: "₹",
-    growth: "+25%",
-    icon: IndianRupee,
-    color: "orange",
-    chart: "10,48 25,38 40,42 55,26 70,30 85,12 100,5",
-    description: "Compared to last month",
-  },
-  {
-    id: 4,
-    title: "New Enquiries",
-    value: 26,
-    growth: "+8%",
-    icon: Mail,
-    color: "purple",
-    chart: "10,47 25,43 40,44 55,35 70,32 85,18 100,10",
-    description: "Compared to last month",
-  },
-  {
-    id: 5,
-    title: "Guest Rating",
-    value: 4.8,
-    growth: "+8%",
-    icon: Star,
-    color: "pink",
-    chart: "10,45 25,40 40,38 55,30 70,24 85,18 100,8",
-    description: "320 Reviews",
-    decimals: 1,
-  },
-];
-
 const AnimatedNumber = ({
   value,
   prefix = "",
@@ -108,10 +53,22 @@ const AnimatedNumber = ({
   );
 };
 
-const DashboardOne = () => {
-  const [selectedDate, setSelectedDate] = useState(
+const DashboardOne = ({
+  stats,
+  selectedDate: controlledDate,
+  onDateChange,
+  adminName = "Admin",
+  onCardClick,
+}) => {
+  const [internalDate, setInternalDate] = useState(
     new Date().toLocaleDateString("en-CA")
   );
+  const selectedDate = controlledDate ?? internalDate;
+  const handleDateChange = (val) => {
+    if (onDateChange) onDateChange(val);
+    else setInternalDate(val);
+  };
+  const cards = Array.isArray(stats) ? stats : [];
 
   return (
     <section className="dashboard-one">
@@ -119,13 +76,13 @@ const DashboardOne = () => {
       <div className="dashboard-header">
         <div className="welcome-content">
           <h1>
-            Welcome Back, <span>Jane Doe</span>
+            Welcome Back, <span>{adminName}</span>
             <span className="wave">👋</span>
           </h1>
 
           <p>
             Here's what's happening at{" "}
-            <strong>Shrikhetra Residency</strong> today.
+            <strong>Shreekhetra Guest House</strong> today.
           </p>
         </div>
 
@@ -136,7 +93,7 @@ const DashboardOne = () => {
             <input
               type="date"
               value={selectedDate}
-              onChange={(e) => setSelectedDate(e.target.value)}
+              onChange={(e) => handleDateChange(e.target.value)}
               aria-label="Select dashboard date"
             />
 
@@ -146,14 +103,15 @@ const DashboardOne = () => {
       </div>
 
       <div className="stats-grid">
-        {initialStats.map((stat, index) => {
+        {cards.map((stat, index) => {
           const Icon = stat.icon;
 
           return (
             <div
               className={`stat-card ${stat.color}`}
               key={stat.id}
-              style={{ "--card-index": index }}
+              style={{ "--card-index": index, cursor: onCardClick ? "pointer" : "default" }}
+              onClick={() => onCardClick && stat.route && onCardClick(stat.route)}
             >
               <div className="card-top">
                 <div className="stat-icon">

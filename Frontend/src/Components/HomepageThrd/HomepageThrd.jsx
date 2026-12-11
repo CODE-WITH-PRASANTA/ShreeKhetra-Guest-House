@@ -1,101 +1,67 @@
 import React, { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { API_BASE } from "../../config/api";
+import { roomSlug } from "../../utils/roomUtils";
 import "./HomepageThrd.css";
-
-const rooms = [
-  {
-    id: 1,
-    image: "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1000&q=90",
-    price: 2900,
-    name: "Deluxe Family Room",
-  },
-  {
-    id: 2,
-    image: "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1000&q=90",
-    price: 3900,
-    name: "Exclusive Deluxe Rooms",
-  },
-  {
-    id: 3,
-    image: "https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1000&q=90",
-    price: 4900,
-    name: "Industry Experience Hotel",
-  },
-  {
-    id: 4,
-    image: "https://images.unsplash.com/photo-1601918774946-25832a4be0d6?auto=format&fit=crop&w=1000&q=90",
-    price: 6500,
-    name: "Luxury Signature Suites",
-  },
-  {
-    id: 5,
-    image: "https://images.unsplash.com/photo-1591088398332-8a7791972843?auto=format&fit=crop&w=1000&q=90",
-    price: 3500,
-    name: "Premium Comfort Room",
-  },
-  {
-    id: 6,
-    image: "https://images.unsplash.com/photo-1611892441796-ae6af0ec2f2f?auto=format&fit=crop&w=1000&q=90",
-    price: 4500,
-    name: "Royal Executive Suite",
-  },
-  {
-    id: 7,
-    image: "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1000&q=90",
-    price: 5500,
-    name: "Elegant Luxury Room",
-  },
-  {
-    id: 8,
-    image: "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=1000&q=90",
-    price: 7500,
-    name: "Presidential Royal Suite",
-  },
-];
 
 // ==========================================
 // ROOM CARD COMPONENT
 // ==========================================
 
 const RoomCard = ({ room }) => {
-  const features = [
-    "Pick & Drop Service",
-    "Swimming Pool",
-    "City Tour Guide",
-    "Fibre Internet",
-  ];
+  const imgPath = room.image || room.images?.[0] || "";
+  const imgSrc = imgPath ? `${API_BASE}${imgPath}` : "";
+  const displayPrice =
+    room.finalPrice !== undefined
+      ? room.finalPrice
+      : Math.max(0, Number(room.price || 0) - Number(room.discountPrice || 0));
+
+  const features =
+    Array.isArray(room.amenities) && room.amenities.length > 0
+      ? room.amenities.slice(0, 4)
+      : [
+          `Max ${room.maxPersons || 2} Guests`,
+          room.checkIn ? `Check-In: ${room.checkIn}` : "Flexible Check-In",
+          room.location || "Srikhetra Guest House",
+          "Verified Stay",
+        ];
 
   return (
     <article className="room-card">
       {/* Room Image */}
       <div className="room-image-wrapper">
-        <img
-          src={room.image}
-          alt={room.name}
-          className="room-image"
-          loading="lazy"
-        />
+        {imgSrc && (
+          <img
+            src={imgSrc}
+            alt={room.title}
+            className="room-image"
+            loading="lazy"
+          />
+        )}
 
         <div className="room-image-overlay"></div>
 
-        <span className="room-image-tag">Luxury Stay</span>
+        <span className="room-image-tag">
+          {room.featured ? "Featured Stay" : "Luxury Stay"}
+        </span>
 
         {/* Price badge on the image */}
         <div className="room-price-badge">
           <span className="price-amount">
-            ₹{room.price.toLocaleString("en-IN")}
+            ₹{Number(displayPrice || 0).toLocaleString("en-IN")}
           </span>
           <span className="price-duration">/ night</span>
         </div>
 
-        <a href="#booking" className="room-image-link">
+        <Link to={`/rooms/${roomSlug(room.title)}`} state={{ room }} className="room-image-link">
           View Room <span>↗</span>
-        </a>
+        </Link>
       </div>
 
       {/* Room Details */}
       <div className="room-details">
         <div className="room-title-row">
-          <h3 className="room-name">{room.name}</h3>
+          <h3 className="room-name">{room.title}</h3>
           <div className="room-rating">★★★★★</div>
         </div>
 
@@ -111,10 +77,10 @@ const RoomCard = ({ room }) => {
           ))}
         </div>
 
-        <a href="#booking" className="room-book-button">
+        <Link to={`/rooms/${roomSlug(room.title)}`} state={{ room }} className="room-book-button">
           <span>Book Now</span>
           <span className="room-book-arrow">→</span>
-        </a>
+        </Link>
       </div>
     </article>
   );
@@ -126,6 +92,8 @@ const RoomCard = ({ room }) => {
 
 const HomepageThrd = () => {
   const [visible, setVisible] = useState(false);
+  const [rooms, setRooms] = useState([]);
+  const [loading, setLoading] = useState(true);
   const sectionRef = useRef(null);
 
   // Scroll reveal animation
@@ -144,6 +112,35 @@ const HomepageThrd = () => {
     if (current) observer.observe(current);
 
     return () => observer.disconnect();
+  }, []);
+
+  // Fetch active rooms from database
+  useEffect(() => {
+    let cancelled = false;
+
+    const fetchRooms = async () => {
+      try {
+        setLoading(true);
+        const res = await fetch(`${API_BASE}/api/rooms?status=Active`, {
+          cache: "no-store",
+        });
+        const data = await res.json();
+        if (!cancelled && res.ok && Array.isArray(data.rooms)) {
+          setRooms(data.rooms.slice(0, 8));
+        } else if (!cancelled) {
+          setRooms([]);
+        }
+      } catch {
+        if (!cancelled) setRooms([]);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    fetchRooms();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   return (
@@ -169,18 +166,29 @@ const HomepageThrd = () => {
         </p>
       </div>
 
-      {/* Grid: 4 cards on top row, 4 cards on bottom row */}
-      <div className="rooms-grid">
-        {rooms.map((room, index) => (
-          <div
-            className="room-card-entrance"
-            key={room.id}
-            style={{ transitionDelay: `${(index % 4) * 0.1 + Math.floor(index / 4) * 0.15}s` }}
-          >
-            <RoomCard room={room} />
-          </div>
-        ))}
-      </div>
+      {loading ? (
+        <p style={{ textAlign: "center", color: "#64748b", padding: "24px 0" }}>
+          Loading rooms...
+        </p>
+      ) : rooms.length === 0 ? (
+        <p style={{ textAlign: "center", color: "#64748b", padding: "24px 0" }}>
+          No rooms available right now.
+        </p>
+      ) : (
+        <div className="rooms-grid">
+          {rooms.map((room, index) => (
+            <div
+              className="room-card-entrance"
+              key={room._id}
+              style={{
+                transitionDelay: `${(index % 4) * 0.1 + Math.floor(index / 4) * 0.15}s`,
+              }}
+            >
+              <RoomCard room={room} />
+            </div>
+          ))}
+        </div>
+      )}
     </section>
   );
 };

@@ -550,9 +550,13 @@
 
 .ab-live-body {
   margin-top: 14px;
-  white-space: pre-wrap;
   line-height: 1.8;
   font-size: 13px;
+}
+
+.ab-tinymce-wrap .tox-tinymce {
+  border: 0 !important;
+  border-radius: 0 !important;
 }
 
 /* ACTION BUTTONS */

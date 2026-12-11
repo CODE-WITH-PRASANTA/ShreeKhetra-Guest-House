@@ -302,9 +302,9 @@
 
 .ManageRoom__table {
   width: 100%;
-  min-width: 1120px;
+  min-width: 1320px;
 
-  table-layout: fixed;
+  table-layout: auto;
   border-collapse: separate;
   border-spacing: 0;
 
@@ -312,61 +312,79 @@
   font-size: 12px;
 }
 
-/* Column widths */
+/* Column widths for all 13 columns */
+
+.ManageRoom__table th,
+.ManageRoom__table td {
+  vertical-align: middle;
+}
+
+.ManageRoom__table th {
+  white-space: nowrap;
+}
 
 .ManageRoom__table th:nth-child(1),
 .ManageRoom__table td:nth-child(1) {
-  width: 4%;
+  width: 44px;
+  text-align: center;
 }
 
 .ManageRoom__table th:nth-child(2),
 .ManageRoom__table td:nth-child(2) {
-  width: 10%;
+  min-width: 140px;
 }
 
 .ManageRoom__table th:nth-child(3),
 .ManageRoom__table td:nth-child(3) {
-  width: 12%;
+  min-width: 160px;
+  max-width: 220px;
 }
 
 .ManageRoom__table th:nth-child(4),
 .ManageRoom__table td:nth-child(4) {
-  width: 9%;
+  min-width: 140px;
 }
 
 .ManageRoom__table th:nth-child(5),
 .ManageRoom__table td:nth-child(5) {
-  width: 8%;
+  min-width: 120px;
 }
 
 .ManageRoom__table th:nth-child(6),
-.ManageRoom__table td:nth-child(6) {
-  width: 7%;
-}
-
+.ManageRoom__table td:nth-child(6),
 .ManageRoom__table th:nth-child(7),
-.ManageRoom__table td:nth-child(7) {
-  width: 9%;
-}
-
+.ManageRoom__table td:nth-child(7),
 .ManageRoom__table th:nth-child(8),
 .ManageRoom__table td:nth-child(8) {
-  width: 10%;
+  min-width: 95px;
+  white-space: nowrap;
 }
 
 .ManageRoom__table th:nth-child(9),
 .ManageRoom__table td:nth-child(9) {
-  width: 9%;
+  min-width: 160px;
 }
 
 .ManageRoom__table th:nth-child(10),
 .ManageRoom__table td:nth-child(10) {
-  width: 9%;
+  min-width: 96px;
 }
 
 .ManageRoom__table th:nth-child(11),
 .ManageRoom__table td:nth-child(11) {
-  width: 13%;
+  min-width: 84px;
+  text-align: center;
+}
+
+.ManageRoom__table th:nth-child(12),
+.ManageRoom__table td:nth-child(12) {
+  min-width: 100px;
+}
+
+.ManageRoom__table th:nth-child(13),
+.ManageRoom__table td:nth-child(13) {
+  min-width: 104px;
+  text-align: center;
 }
 
 /* Heading */
@@ -1315,5 +1333,159 @@
   .ManageRoom__confirmDelete {
     padding: 0 13px;
     font-size: 11px;
+  }
+}
+
+
+/* =====================================================
+   CHECK-IN/OUT AM/PM & FEATURED TOGGLE & RICH TEXT
+===================================================== */
+.ManageRoom__timeCell {
+  white-space: nowrap;
+}
+
+.ManageRoom__timeStack {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: #334155;
+  font-weight: 600;
+}
+
+.ManageRoom__timeStack span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ManageRoom__toggleSwitch {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  border-radius: 999px;
+  border: none;
+  background: #cbd5e1;
+  cursor: pointer;
+  padding: 0;
+  transition: background-color 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+}
+
+.ManageRoom__toggleSwitch.is-on {
+  background: #16a34a;
+}
+
+.ManageRoom__toggleKnob {
+  position: absolute;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+  transition: transform 0.2s ease;
+}
+
+.ManageRoom__toggleSwitch.is-on .ManageRoom__toggleKnob {
+  transform: translateX(20px);
+}
+
+.ManageRoom__richBody {
+  font-size: 13.5px;
+  color: #475569;
+  line-height: 1.55;
+}
+
+.ManageRoom__richBody p {
+  margin: 0 0 8px;
+}
+
+
+/* =====================================================
+   MOBILE & TABLET RESPONSIVE CARDS (<= 768px)
+===================================================== */
+@media (max-width: 768px) {
+  .ManageRoom__tableWrapper {
+    overflow-x: visible;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .ManageRoom__table,
+  .ManageRoom__table tbody,
+  .ManageRoom__table tr,
+  .ManageRoom__table td {
+    display: block;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .ManageRoom__table {
+    min-width: 0;
+  }
+
+  .ManageRoom__table thead {
+    display: none;
+  }
+
+  .ManageRoom__table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .ManageRoom__table tbody tr {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 12px 14px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+  }
+
+  .ManageRoom__table td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px dashed #e2e8f0;
+    text-align: right !important;
+    white-space: normal !important;
+  }
+
+  .ManageRoom__table td:last-child {
+    border-bottom: none;
+    padding-bottom: 2px;
+  }
+
+  .ManageRoom__table td::before {
+    content: attr(data-label);
+    font-weight: 700;
+    font-size: 11px;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    text-align: left;
+    flex-shrink: 0;
+  }
+
+  .ManageRoom__table td.ManageRoom__empty {
+    justify-content: center;
+    text-align: center !important;
+    border-bottom: none;
+    padding: 28px 12px;
+  }
+
+  .ManageRoom__table td.ManageRoom__empty::before {
+    display: none;
+  }
+
+  .ManageRoom__amenities,
+  .ManageRoom__actions {
+    justify-content: flex-end;
   }
 }
