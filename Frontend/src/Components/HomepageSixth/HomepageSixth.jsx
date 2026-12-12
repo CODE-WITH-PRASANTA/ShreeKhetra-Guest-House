@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import offerImage from "../../assets/image-2.webp";
 import "./HomepageSixth.css";
 
@@ -52,10 +53,10 @@ const HomepageSixth = () => {
             </h2>
           </div>
 
-          <a href="/offers" className="all-offers-button">
+          <Link to="/offer" className="all-offers-button">
             <span className="btn-text">VIEW ALL OFFERS</span>
             <span className="btn-arrow">→</span>
-          </a>
+          </Link>
         </div>
 
         {/* MAIN CONTENT */}
@@ -74,19 +75,15 @@ const HomepageSixth = () => {
 
                 <h3>Family &amp; Beach Guest Rooms</h3>
 
-                <div className="offer-price">
-                  <span>₹999</span>
-                  <em>/ night starting</em>
-                </div>
+                <p className="offer-copy">
+                  Spacious, clean rooms for families and pilgrims with quick
+                  access to Puri Sea Beach and Jagannath Temple.
+                </p>
 
-                <small className="offer-expiry">
-                  Guest house booking in Puri · Valid till 31 Dec
-                </small>
-
-                <a href="/booking" className="book-offer-button">
+                <Link to="/rooms" className="book-offer-button">
                   <span className="btn-text">BOOK NOW</span>
                   <span className="btn-arrow">→</span>
-                </a>
+                </Link>
               </div>
 
               {/* OFFER TAG */}
