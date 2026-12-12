@@ -1,0 +1,334 @@
+/* animatable hole size for the iris ending */
+@property --PageLoader-hole {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: -8vmax;
+}
+
+.PageLoader {
+  --PageLoader-hole: -8vmax;
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 45%, #fffdf6 0%, #fdf8ec 55%, #f5ead0 100%);
+  overflow: hidden;
+}
+
+.PageLoader-bgGlow {
+  position: absolute;
+  width: min(80vw, 520px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(244, 166, 42, 0.18) 0%, rgba(26, 138, 160, 0.08) 45%, transparent 70%);
+  animation: PageLoader-breathe 1.5s ease-in-out infinite;
+}
+
+.PageLoader-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 0 16px;
+  animation: PageLoader-rise 0.6s ease both;
+}
+
+/* ---------- Circle ---------- */
+.PageLoader-circle {
+  --PageLoader-size: clamp(150px, 38vw, 190px);
+  position: relative;
+  width: var(--PageLoader-size);
+  aspect-ratio: 1;
+}
+
+.PageLoader-halo {
+  position: absolute;
+  inset: -6%;
+  border-radius: 50%;
+  box-shadow: 0 0 40px rgba(217, 162, 31, 0.35), 0 10px 40px rgba(15, 42, 67, 0.15);
+  animation: PageLoader-breathe 1.5s ease-in-out infinite;
+}
+
+.PageLoader-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.PageLoader-track {
+  fill: none;
+  stroke: rgba(15, 42, 67, 0.1);
+  stroke-width: 2.5;
+}
+
+.PageLoader-progress {
+  fill: none;
+  stroke: url(#PageLoaderGradient);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 339.3;
+  stroke-dashoffset: 339.3;
+  animation: PageLoader-fill 1.5s cubic-bezier(0.45, 0.05, 0.3, 1) forwards;
+  filter: drop-shadow(0 0 3px rgba(244, 166, 42, 0.6));
+  transition: filter 0.4s ease, stroke-width 0.4s ease;
+}
+
+/* ---------- Pearl ---------- */
+.PageLoader-orbit {
+  position: absolute;
+  inset: 0;
+  animation: PageLoader-spin 1.5s cubic-bezier(0.45, 0.05, 0.3, 1) forwards;
+}
+
+.PageLoader-pearl {
+  position: absolute;
+  top: 5%;
+  left: 50%;
+  width: 11px;
+  height: 11px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #ffffff 0%, #fff4d6 35%, #e9c46a 100%);
+  box-shadow: 0 0 10px 3px rgba(244, 166, 42, 0.55), inset -1px -1px 2px rgba(15, 42, 67, 0.25);
+}
+
+/* ---------- Inner logo disc ---------- */
+.PageLoader-inner {
+  position: absolute;
+  inset: 11%;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #fdf8ec;
+  box-shadow: inset 0 0 0 1px rgba(217, 162, 31, 0.35), inset 0 4px 14px rgba(15, 42, 67, 0.08),
+    0 6px 18px rgba(15, 42, 67, 0.12);
+}
+
+.PageLoader-logo {
+  width: 86%;
+  height: auto;
+  object-fit: contain;
+  animation: PageLoader-logoIn 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.PageLoader-shine {
+  position: absolute;
+  top: 0;
+  left: -70%;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.85) 50%, transparent 100%);
+  transform: skewX(-15deg);
+  animation: PageLoader-sweep 1.5s ease-in-out 0.2s forwards;
+}
+
+/* ---------- Ending extras (hidden until leaving) ---------- */
+.PageLoader-ripple {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(217, 162, 31, 0.8);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.PageLoader-sparks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.PageLoader-spark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%;
+  opacity: 0;
+  background: radial-gradient(circle at 30% 30%, #ffffff 0%, #fff4d6 40%, #e9c46a 100%);
+  box-shadow: 0 0 8px 2px rgba(244, 166, 42, 0.5);
+}
+
+/* ---------- Text ---------- */
+.PageLoader-text {
+  margin: 4px 0 0;
+  font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-size: clamp(14px, 3.6vw, 17px);
+  letter-spacing: 1.5px;
+  color: #0f2a43;
+  text-align: center;
+  animation: PageLoader-fade 0.8s ease 0.2s both;
+}
+
+.PageLoader-percent {
+  font-family: 'Poppins', Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: #c8901f;
+  min-width: 42px;
+  text-align: center;
+}
+
+/* =====================================================
+   SMOOTH PEARL ENDING
+   ===================================================== */
+.PageLoader-leaving {
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent var(--PageLoader-hole), #000 calc(var(--PageLoader-hole) + 9vmax));
+  mask-image: radial-gradient(circle at 50% 50%, transparent var(--PageLoader-hole), #000 calc(var(--PageLoader-hole) + 9vmax));
+  animation: PageLoader-iris 0.8s cubic-bezier(0.65, 0, 0.35, 1) 0.4s forwards;
+}
+
+/* whole medallion: gentle swell, then float away */
+.PageLoader-leaving .PageLoader-wrap {
+  animation: PageLoader-lift 1s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.PageLoader-leaving .PageLoader-text,
+.PageLoader-leaving .PageLoader-percent {
+  animation: PageLoader-textOut 0.35s ease forwards;
+}
+
+/* ring glows gold */
+.PageLoader-leaving .PageLoader-progress {
+  stroke-width: 3.8;
+  filter: drop-shadow(0 0 9px rgba(244, 166, 42, 1));
+}
+
+/* halo flash */
+.PageLoader-leaving .PageLoader-halo {
+  animation: PageLoader-haloBurst 0.9s ease-out forwards;
+}
+
+/* main pearl pops */
+.PageLoader-leaving .PageLoader-pearl {
+  animation: PageLoader-pearlPop 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+/* pearl shine sweeps once more over the logo */
+.PageLoader-leaving .PageLoader-shine {
+  animation: PageLoader-sweepOut 0.65s ease-in-out forwards;
+}
+
+/* ripples */
+.PageLoader-leaving .PageLoader-ripple {
+  animation: PageLoader-ripple 0.9s ease-out forwards;
+}
+
+.PageLoader-leaving .PageLoader-ripple-two {
+  animation-delay: 0.15s;
+}
+
+/* 8 tiny pearls burst out */
+.PageLoader-leaving .PageLoader-spark {
+  animation: PageLoader-spark 0.85s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes PageLoader-fill {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes PageLoader-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes PageLoader-sweep {
+  to { left: 130%; }
+}
+
+@keyframes PageLoader-sweepOut {
+  from { left: -70%; }
+  to { left: 130%; }
+}
+
+@keyframes PageLoader-logoIn {
+  from { opacity: 0; transform: scale(0.85); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes PageLoader-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes PageLoader-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes PageLoader-breathe {
+  0%, 100% { transform: scale(1); opacity: 0.85; }
+  50% { transform: scale(1.06); opacity: 1; }
+}
+
+@keyframes PageLoader-iris {
+  0% { --PageLoader-hole: -8vmax; opacity: 1; }
+  85% { opacity: 1; }
+  100% { --PageLoader-hole: 110vmax; opacity: 0; }
+}
+
+@keyframes PageLoader-lift {
+  0% { transform: scale(1); opacity: 1; }
+  35% { transform: scale(1.09); opacity: 1; }
+  100% { transform: scale(0.88) translateY(-8px); opacity: 0; }
+}
+
+@keyframes PageLoader-textOut {
+  to { opacity: 0; transform: translateY(6px); }
+}
+
+@keyframes PageLoader-haloBurst {
+  0% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+
+@keyframes PageLoader-pearlPop {
+  0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  45% { transform: translate(-50%, -50%) scale(2.4); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+}
+
+@keyframes PageLoader-ripple {
+  0% { transform: scale(1); opacity: 0.7; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+
+@keyframes PageLoader-spark {
+  0% {
+    opacity: 1;
+    transform: rotate(calc(var(--i) * 45deg)) translateY(calc(var(--PageLoader-size) * -0.5)) scale(0.4);
+  }
+  60% { opacity: 1; }
+  100% {
+    opacity: 0;
+    transform: rotate(calc(var(--i) * 45deg)) translateY(calc(var(--PageLoader-size) * -0.85)) scale(1.1);
+  }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 480px) {
+  .PageLoader-pearl { width: 9px; height: 9px; }
+  .PageLoader-spark { width: 6px; height: 6px; margin: -3px 0 0 -3px; }
+  .PageLoader-wrap { gap: 10px; }
+}
+
+@media (min-width: 1200px) {
+  .PageLoader-circle { --PageLoader-size: 200px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .PageLoader-bgGlow,
+  .PageLoader-halo { animation: none; }
+}

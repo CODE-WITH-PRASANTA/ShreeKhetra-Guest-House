@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import offerImage from "../../assets/image-2.webp";
 import "./HomepageSixth.css";
 
 const HomepageSixth = () => {
@@ -40,12 +41,14 @@ const HomepageSixth = () => {
               <span>✦</span>
             </div>
 
-            <p className="offers-subtitle">EXCLUSIVE HOTEL OFFERS</p>
+            <p className="offers-subtitle">
+              PURI GUEST HOUSE LOW PRICE &amp; EXCLUSIVE OFFERS
+            </p>
 
             <h2>
-              Uncover unbeatable deals,
+              Budget-Friendly Puri Stays
               <br />
-              curated packages
+              Near Temple &amp; Sea Beach
             </h2>
           </div>
 
@@ -60,23 +63,25 @@ const HomepageSixth = () => {
           {/* LEFT OFFER CONTENT */}
           <div className="offers-left">
             <p className="offers-description">
-              Get 1 night free when you book 3 nights or more.
-              Includes welcome drink &amp; pool access.
+              Enjoy low-price Puri guest house rooms, budget stays under 1000
+              near the sea beach, and family packages near Jagannath Temple.
             </p>
 
             {/* OFFER COUPON */}
             <div className="offer-coupon">
               <div className="offer-details">
-                <p className="offer-discount">30% off</p>
+                <p className="offer-discount">30% OFF · LOW PRICE DEAL</p>
 
-                <h3>Standard rooms</h3>
+                <h3>Family &amp; Beach Guest Rooms</h3>
 
                 <div className="offer-price">
-                  <span>₹2,900</span>
-                  <em>/ night</em>
+                  <span>₹999</span>
+                  <em>/ night starting</em>
                 </div>
 
-                <small className="offer-expiry">Valid till 31 Dec</small>
+                <small className="offer-expiry">
+                  Guest house booking in Puri · Valid till 31 Dec
+                </small>
 
                 <a href="/booking" className="book-offer-button">
                   <span className="btn-text">BOOK NOW</span>
@@ -131,20 +136,20 @@ const HomepageSixth = () => {
           <div className="offers-image-wrapper">
             <div className="offers-image">
               <img
-                src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1800&q=90"
-                alt="Luxury hotel lounge and interior"
+                src={offerImage}
+                alt="Best guest house in Puri near sea beach and Jagannath Temple special stay offer"
                 loading="lazy"
               />
 
               <div className="offers-image-overlay"></div>
 
               <div className="image-caption">
-                <span>YOUR PERFECT GETAWAY</span>
-                <h3>Luxury, Comfort &amp; Memories</h3>
+                <span>TOP &amp; LUXURY STAYS NEAR SEA BEACH</span>
+                <h3>Comfort, Family Care &amp; Low Price</h3>
               </div>
 
               <div className="image-floating-badge">
-                <span>EXCLUSIVE</span>
+                <span>SAVE UP TO</span>
                 <strong>30%</strong>
                 <small>OFF</small>
               </div>

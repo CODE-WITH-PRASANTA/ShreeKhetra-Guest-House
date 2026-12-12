@@ -29,7 +29,7 @@ import {
 } from "lucide-react";
 import heroImg from "../../assets/hero.png";
 import loginImg from "../../assets/login.png";
-import residencyImg from "../../assets/SriKshetra Residency 03.png";
+import residencyImg from "../../assets/SriKshetra Residency 03.webp";
 import { API_BASE } from "../../config/api";
 import "./DailyBooking.css";
 

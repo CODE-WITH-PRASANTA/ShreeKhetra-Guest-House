@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import bgTourImage from "../../assets/image-3.webp";
 import "./HomepageTenth.css";
 
 // Paste your YouTube / Vimeo EMBED link here, for example:
@@ -6,9 +7,9 @@ import "./HomepageTenth.css";
 const VIDEO_URL = "";
 
 const stats = [
-  { value: "30+", label: "Years of Hospitality" },
-  { value: "4k+", label: "Happy Guests" },
-  { value: "100%", label: "Pure-Veg Stay" },
+  { value: "30+", label: "Years in Puri Hospitality" },
+  { value: "4k+", label: "Happy Family & Pilgrim Guests" },
+  { value: "₹999", label: "Low Price Stays Near Beach" },
 ];
 
 const HomepageTenth = () => {
@@ -61,8 +62,8 @@ const HomepageTenth = () => {
       {/* Background Image with Overlay */}
       <div className="hero-tenth-bg">
         <img
-          src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=2000&q=90"
-          alt="Luxury hotel bedroom interior"
+          src={bgTourImage}
+          alt="Best guest house in Puri near Jagannath Temple and sea beach virtual tour"
           loading="lazy"
         />
         <div className="hero-tenth-overlay"></div>
@@ -81,19 +82,21 @@ const HomepageTenth = () => {
           </div>
 
           <h1 className="hero-tenth-title">
-            An excellent destination for <br />
-            <span>your vacation</span>
+            Best Guest House in Puri <br />
+            <span>Near Temple &amp; Sea Beach</span>
           </h1>
 
           <p className="hero-tenth-description">
-            With the motto of diversifying customer experience is passion,
-            our and customers’ requirements are the driving force for us to
-            have the best service quality.
+            Experience a peaceful and affordable stay near Jagannath Temple at
+            Srikshetra Residency. From low-price Puri guest house rooms and
+            stays under 1000 near the sea beach to family rooms near Puri beach
+            and luxury sea beach options, enjoy effortless guest house booking in
+            Puri.
           </p>
 
           <div className="hero-tenth-actions">
-            <a href="/booking" className="hero-tenth-btn">
-              <span className="hero-btn-text">BOOK NOW</span>
+            <a href="/contact" className="hero-tenth-btn">
+              <span className="hero-btn-text">BOOK YOUR STAY</span>
               <span className="hero-btn-arrow">→</span>
             </a>
           </div>
@@ -114,7 +117,7 @@ const HomepageTenth = () => {
           <button
             className="hero-tenth-play-btn"
             onClick={() => setIsPlaying(true)}
-            aria-label="Play resort tour video"
+            aria-label="Watch Srikshetra Residency Puri tour video"
           >
             <span className="play-pulse-ring"></span>
             <span className="play-pulse-ring-two"></span>
@@ -124,7 +127,7 @@ const HomepageTenth = () => {
               </svg>
             </span>
           </button>
-          <span className="hero-play-label">Watch Resort Tour</span>
+          <span className="hero-play-label">Watch Stay Tour</span>
         </div>
       </div>
 
@@ -135,7 +138,7 @@ const HomepageTenth = () => {
           onClick={() => setIsPlaying(false)}
           role="dialog"
           aria-modal="true"
-          aria-label="Resort tour video"
+          aria-label="Srikshetra Residency Puri tour video"
         >
           <button
             className="hero-modal-close"
@@ -152,13 +155,13 @@ const HomepageTenth = () => {
             {VIDEO_URL ? (
               <iframe
                 src={`${VIDEO_URL}${VIDEO_URL.includes("?") ? "&" : "?"}autoplay=1`}
-                title="Resort tour video"
+                title="Srikshetra Residency Puri tour video"
                 allow="autoplay; encrypted-media; picture-in-picture"
                 allowFullScreen
               />
             ) : (
               <div className="hero-modal-empty">
-                <h3>Resort tour coming soon</h3>
+                <h3>Puri Stay Tour Coming Soon</h3>
                 <p>Add your video embed link in VIDEO_URL to play it here.</p>
               </div>
             )}

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import logo from "../../assets/SriKshetra Residency 03.png"; // adjust path if your assets folder differs
+import logo from "../../assets/SriKshetra Residency 03.webp"; // adjust path if your assets folder differs
 import "./Footer.css";
 
 /* ---------- Footer data (same sections as the navbar) ---------- */
@@ -20,13 +20,19 @@ const USEFUL_LINKS = [
   { label: 'News', href: '/news' },
 ];
 
+const ADDRESS_TEXT = 'Plot No:- 001, Hati Sala, Near Asha Kalyani Mandap, Puri, 752001';
+const GOOGLE_MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+  `SriKshetra Residency, ${ADDRESS_TEXT}`
+)}`;
+
 const CONTACTS = [
   {
     key: 'phone',
     label: 'Call us anytime',
-    value: '+91 98765 43210',
-    href: 'tel:+919876543210',
+    value: '+91 77356 82314',
+    href: 'tel:+917735682314',
     icon: 'phone',
+    external: false,
   },
   {
     key: 'mail',
@@ -34,13 +40,15 @@ const CONTACTS = [
     value: 'info@srikshetraresidency.com',
     href: 'mailto:info@srikshetraresidency.com',
     icon: 'mail',
+    external: false,
   },
   {
     key: 'address',
-    label: 'Address',
-    value: 'Near Jagannath Temple, Puri, Odisha',
-    href: '#',
+    label: 'Address (Open in Maps)',
+    value: ADDRESS_TEXT,
+    href: GOOGLE_MAPS_URL,
     icon: 'pin',
+    external: true,
   },
 ];
 
@@ -48,7 +56,7 @@ const SOCIALS = [
   { key: 'facebook', label: 'Facebook', href: '#' },
   { key: 'instagram', label: 'Instagram', href: '#' },
   { key: 'youtube', label: 'YouTube', href: '#' },
-  { key: 'whatsapp', label: 'WhatsApp', href: '#' },
+  { key: 'whatsapp', label: 'WhatsApp', href: 'https://wa.me/917735682314' },
 ];
 
 /* ---------- Icons ---------- */
@@ -190,7 +198,13 @@ const FooterBrand = () => {
         <ul className="footer__socials">
           {SOCIALS.map((s) => (
             <li key={s.key}>
-              <a href={s.href} className="footer__social" aria-label={s.label}>
+              <a
+                href={s.href}
+                className="footer__social"
+                aria-label={s.label}
+                target={s.href.startsWith('http') ? '_blank' : undefined}
+                rel={s.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+              >
                 <Icon name={s.key} />
               </a>
             </li>
@@ -223,14 +237,20 @@ const FooterLinks = ({ title, links }) => (
   </nav>
 );
 
-/* ---------- Section: contact column (replaces Recent Posts) ---------- */
+/* ---------- Section: contact column ---------- */
 const FooterContact = () => (
   <div className="footer__col footer__col--contact">
     <h3 className="footer__title">Contact Us</h3>
     <ul className="footer__contact-list">
       {CONTACTS.map((c) => (
         <li key={c.key}>
-          <a href={c.href} className="footer__contact-card">
+          <a
+            href={c.href}
+            className="footer__contact-card"
+            target={c.external ? '_blank' : undefined}
+            rel={c.external ? 'noopener noreferrer' : undefined}
+            aria-label={c.external ? `${c.label}: ${c.value} (opens in Google Maps)` : `${c.label}: ${c.value}`}
+          >
             <span className="footer__contact-icon">
               <Icon name={c.icon} />
             </span>

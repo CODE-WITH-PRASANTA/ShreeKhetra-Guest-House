@@ -2,9 +2,9 @@ import React, { useEffect, useRef, useState } from "react";
 import "./AboutFirst.css";
 
 const highlights = [
-  { value: "1989", label: "Redefining hospitality since" },
-  { value: "5★", label: "Luxury rooms, suites & dining" },
-  { value: "24/7", label: "Warm, personalized service" },
+  { value: "30+", label: "Years of Puri Hospitality" },
+  { value: "4.9★", label: "Rated Best Guest House in Puri" },
+  { value: "24/7", label: "Temple & Sea Beach Guest Care" },
 ];
 
 const AboutFirst = () => {
@@ -45,12 +45,12 @@ const AboutFirst = () => {
 
         {/* Small Heading */}
         <p className="about-first__subtitle about-first__reveal">
-          WELCOME TO OUR LUXIVO HOTEL
+          ABOUT OUR GUEST HOUSE – YOUR HOME AWAY FROM HOME IN PURI
         </p>
 
         {/* Main Heading */}
         <h1 className="about-first__heading about-first__reveal">
-          We always care about your experience
+          Experience Warm Hospitality and Comfortable Accommodation in Puri
         </h1>
 
         {/* Description card */}
@@ -60,24 +60,25 @@ const AboutFirst = () => {
           </span>
 
           <p className="about-first__lead">
-            Welcome to Luxivo, your sanctuary of elegance, comfort, and
-            unforgettable experiences. Nestled between turquoise waters and
-            lush tropical landscapes, our resort offers more than just a
-            stay — it’s a journey into relaxation, indulgence, and discovery.
+            Making Every Guest&apos;s Stay Special with Quality Hospitality —
+            welcome to Srikshetra Residency, your peaceful guest house in Puri
+            near Jagannath Temple and Puri Sea Beach.
           </p>
 
           <p>
-            Since 1989, we have been dedicated to redefining hospitality,
-            blending world-class amenities with warm, personalized service.
-            From our luxurious rooms and suites to our award-winning dining,
-            private beach, and rejuvenating spa, every detail is designed
-            to make your time with us truly exceptional.
+            Recognized among travelers seeking the best guest house in Puri,
+            we bring together cleanliness, genuine Odia warmth, and modern
+            convenience. Whether you are searching for a Puri guest house at a
+            low price, a Puri hotel near sea beach under 1000, or spacious
+            Puri hotels near beach for family stays, our rooms are thoughtfully
+            prepared for every kind of traveler.
           </p>
 
           <p>
-            Whether you’re here for a romantic escape, a family getaway,
-            or a wellness retreat, Luxivo is where cherished memories
-            are made and dreams come to life.
+            From quick darshan visits to relaxed coastal holidays, we make
+            guest house booking in Puri effortless—offering value-driven comfort
+            alongside the welcoming standards guests look for in top hotels in
+            Puri near sea beach and luxury hotels in Puri near sea beach.
           </p>
         </div>
 
@@ -95,13 +96,13 @@ const AboutFirst = () => {
           ))}
         </div>
 
-        {/* Manager Signature */}
+        {/* Hospitality Signature */}
         <div className="about-first__signature about-first__reveal">
-          <div className="about-first__signature-name">Samantha</div>
+          <div className="about-first__signature-name">Srikshetra Residency</div>
 
           <p className="about-first__manager">
-            Dave Bautista
-            <span>General Manager, Luxivo Hotel</span>
+            Hospitality &amp; Guest Care Team
+            <span>Srikshetra Residency, Puri, Odisha</span>
           </p>
         </div>
       </div>

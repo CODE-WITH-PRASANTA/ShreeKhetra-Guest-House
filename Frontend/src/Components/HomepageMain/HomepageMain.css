@@ -359,7 +359,6 @@ body.booking-open [class*="FloatingContact"] {
 
 /* =========================================================
    BOOKING SECTION
-   (no overflow:hidden anywhere here, so menus can open freely)
 ========================================================= */
 
 .booking-section {
@@ -376,7 +375,6 @@ body.booking-open [class*="FloatingContact"] {
   max-width: 1800px;
   margin: 0 auto;
   padding: 32px 34px 34px;
-  /* tri-colour top line is a background layer, so it follows the rounded corners */
   background:
     linear-gradient(90deg, var(--hp-teal), var(--hp-gold-light), var(--hp-orange)) top left / 100% 4px no-repeat,
     linear-gradient(135deg, #ffffff 0%, var(--hp-ivory) 100%);
@@ -424,7 +422,6 @@ body.booking-open [class*="FloatingContact"] {
   min-width: 0;
 }
 
-/* the field with an open menu sits above its neighbours */
 .booking-field.is-open {
   z-index: 120;
 }
@@ -480,7 +477,7 @@ body.booking-open [class*="FloatingContact"] {
 }
 
 /* =========================================================
-   PREMIUM DROPDOWN (Rooms / Adults / Children)
+   PREMIUM DROPDOWN
 ========================================================= */
 
 .hp-select,
@@ -490,7 +487,6 @@ body.booking-open [class*="FloatingContact"] {
   height: 100%;
 }
 
-/* trigger button shared by dropdowns and date fields */
 .hp-trigger {
   display: flex;
   align-items: center;
@@ -534,7 +530,6 @@ body.booking-open [class*="FloatingContact"] {
   transform: rotate(180deg);
 }
 
-/* ---------- Menu ---------- */
 .hp-menu {
   position: absolute;
   top: calc(100% + 10px);
@@ -552,7 +547,6 @@ body.booking-open [class*="FloatingContact"] {
     0 4px 12px rgba(7, 31, 47, 0.08),
     inset 0 1px 0 #ffffff;
 
-  /* closed state (kept mounted so it can animate out smoothly) */
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -575,7 +569,6 @@ body.booking-open [class*="FloatingContact"] {
     visibility 0s;
 }
 
-/* guests: two dropdowns share one box, so each menu sits under its own select */
 .booking-guests .hp-select {
   position: relative;
 }
@@ -598,7 +591,6 @@ body.booking-open [class*="FloatingContact"] {
   background: rgba(185, 122, 28, 0.35);
 }
 
-/* options fade in one after another */
 .hp-select.is-open .hp-option {
   animation: hpOptionIn 0.4s var(--hp-ease) backwards;
   animation-delay: calc(var(--i, 0) * 35ms);
@@ -690,7 +682,6 @@ body.booking-open [class*="FloatingContact"] {
     inset 0 -3px 8px rgba(185, 122, 28, 0.14);
 }
 
-/* raised title bar */
 .hp-cal-title {
   display: flex;
   align-items: center;
@@ -741,7 +732,6 @@ body.booking-open [class*="FloatingContact"] {
   font-size: 19px;
 }
 
-/* embossed arrow buttons */
 .hp-cal-arrow {
   width: 34px;
   height: 34px;
@@ -793,7 +783,6 @@ body.booking-open [class*="FloatingContact"] {
   letter-spacing: 0.04em;
 }
 
-/* raised (embossed) day tile */
 .hp-day {
   aspect-ratio: 1 / 1;
   display: flex;
@@ -829,7 +818,6 @@ body.booking-open [class*="FloatingContact"] {
     -3px -3px 7px rgba(255, 255, 255, 0.95);
 }
 
-/* days between check-in and check-out: pressed in */
 .hp-day.is-range {
   color: var(--hp-navy);
   background: #efdfb8;
@@ -838,7 +826,6 @@ body.booking-open [class*="FloatingContact"] {
     inset -2px -2px 5px rgba(255, 255, 255, 0.85);
 }
 
-/* selected day: raised teal with a gold ring */
 .hp-day.is-selected {
   color: #ffffff;
   font-weight: 800;
@@ -856,7 +843,6 @@ body.booking-open [class*="FloatingContact"] {
   cursor: not-allowed;
 }
 
-/* recessed footer pill */
 .hp-cal-foot {
   display: flex;
   align-items: center;
@@ -1018,7 +1004,6 @@ body.booking-open [class*="FloatingContact"] {
   transform: rotate(90deg);
 }
 
-/* ---------- Top band ---------- */
 .hp-success-top {
   position: relative;
   padding: 18px 24px 16px;
@@ -1040,7 +1025,6 @@ body.booking-open [class*="FloatingContact"] {
   background: linear-gradient(90deg, var(--hp-teal), var(--hp-gold-light), var(--hp-orange));
 }
 
-/* gold sparkles */
 .hp-spark {
   position: absolute;
   width: 8px;
@@ -1060,7 +1044,6 @@ body.booking-open [class*="FloatingContact"] {
   50%      { opacity: 0.95; transform: translateY(-6px) scale(1); }
 }
 
-/* animated tick badge */
 .hp-success-badge {
   position: relative;
   width: 48px;
@@ -1254,7 +1237,6 @@ body.booking-open [class*="FloatingContact"] {
   letter-spacing: 0.12em;
 }
 
-/* ---------- Body ---------- */
 .hp-success-body {
   padding: 16px 22px 18px;
 }
@@ -1432,7 +1414,6 @@ body.booking-open [class*="FloatingContact"] {
   }
 }
 
-/* Tablet */
 @media (max-width: 992px) {
   .homepage-hero {
     min-height: 600px;
@@ -1457,7 +1438,6 @@ body.booking-open [class*="FloatingContact"] {
     gap: 20px;
   }
 
-  /* the right-hand calendar opens leftwards so it never leaves the screen */
   .hp-pop--out {
     left: auto;
     right: 0;
@@ -1465,7 +1445,6 @@ body.booking-open [class*="FloatingContact"] {
   }
 }
 
-/* Mobile */
 @media (max-width: 768px) {
   .homepage-main {
     --hp-safe-right: 24px;
@@ -1628,7 +1607,6 @@ body.booking-open [class*="FloatingContact"] {
   }
 }
 
-/* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .homepage-main *,
   .homepage-main *::before,

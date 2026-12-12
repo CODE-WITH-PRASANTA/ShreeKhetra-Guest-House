@@ -1,5 +1,7 @@
-
 import React, { useEffect, useRef, useState } from "react";
+import homeAbout1 from "../../assets/image-5.webp";
+import homeAbout2 from "../../assets/image-6.webp";
+import serviceImage from "../../assets/image-2.webp";
 import "./ServiceFirst.css";
 
 /* =========================================
@@ -8,12 +10,12 @@ import "./ServiceFirst.css";
 
 const FacilityIcon = ({ type }) => {
   const common = {
-    width: 54,
-    height: 54,
+    width: 42,
+    height: 42,
     viewBox: "0 0 64 64",
     fill: "none",
     stroke: "currentColor",
-    strokeWidth: 1.7,
+    strokeWidth: 1.8,
     strokeLinecap: "round",
     strokeLinejoin: "round",
     "aria-hidden": true,
@@ -81,12 +83,36 @@ const FacilityIcon = ({ type }) => {
 ========================================= */
 
 const facilities = [
-  { icon: "air", title: "Air Conditioning", subtitle: "Perfect climate, always" },
-  { icon: "wifi", title: "High-Speed Wi-Fi", subtitle: "Stay effortlessly connected" },
-  { icon: "lock", title: "Smart Room Access", subtitle: "Seamless & secure entry" },
-  { icon: "gym", title: "Fitness Centre", subtitle: "Wellness at your pace" },
-  { icon: "food", title: "Fine Dining", subtitle: "A taste of something special" },
-  { icon: "pool", title: "Swimming Pool", subtitle: "A refreshing escape" },
+  {
+    icon: "air",
+    title: "Temple & Beach Access",
+    subtitle: "Near Jagannath Temple & sea beach",
+  },
+  {
+    icon: "wifi",
+    title: "Low Price & Under 1000",
+    subtitle: "Puri guest house low price options",
+  },
+  {
+    icon: "lock",
+    title: "Safe Family Stays",
+    subtitle: "Puri hotels near beach for family",
+  },
+  {
+    icon: "gym",
+    title: "Easy Puri Booking",
+    subtitle: "Hassle-free guest house booking in Puri",
+  },
+  {
+    icon: "food",
+    title: "Comfortable Rooms",
+    subtitle: "Welcome to your stay in Puri, Odisha",
+  },
+  {
+    icon: "pool",
+    title: "Top & Luxury Comfort",
+    subtitle: "Top & luxury hotels near sea beach",
+  },
 ];
 
 /* =========================================
@@ -96,57 +122,57 @@ const facilities = [
 const detailedFacilities = [
   {
     number: "01",
-    category: "SWIMMING & RELAXATION",
-    title: "An Oasis of Calm, Above the Ordinary",
+    category: "GUEST HOUSE NEAR JAGANNATH TEMPLE",
+    title: "Experience a Peaceful and Affordable Stay Near Jagannath Temple",
     description:
-      "Step into a world of pure relaxation at our beautifully designed indoor swimming pool. Surrounded by elegant architecture, soothing ambient lighting and tranquil views, it is the perfect place to unwind, refresh your senses and enjoy a peaceful escape.",
-    image:
-      "https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?auto=format&fit=crop&w=1400&q=85",
-    imageAlt: "Luxury hotel swimming pool with elegant surroundings",
+      "At Srikshetra Residency, recognized among choices for the best guest house in Puri, enjoy calm rooms and warm hospitality close to Shree Jagannath Temple. Ideal for families and pilgrims seeking a Puri guest house at a low price or a Puri hotel near sea beach under 1000.",
+    image: homeAbout1,
+    imageAlt:
+      "Best guest house in Puri near Jagannath Temple at Srikshetra Residency",
     features: [
-      "Beautifully maintained indoor swimming pool",
-      "Comfortable poolside relaxation loungers",
-      "Peaceful ambience with elegant lighting",
-      "A refreshing experience for every guest",
+      "Convenient guest house in Puri near Jagannath Temple",
+      "Puri guest house low price & budget stays under 1000",
+      "Clean, quiet rooms for restful darshan mornings",
+      "Quick and direct guest house booking in Puri",
     ],
     imagePosition: "left",
-    tag: "RELAX & RECHARGE",
+    tag: "PEACEFUL & AFFORDABLE",
   },
   {
     number: "02",
-    category: "FITNESS & WELLNESS",
-    title: "Your Personal Space for Strength & Balance",
+    category: "FAMILY STAYS NEAR SEA BEACH",
+    title: "Your Perfect Family Guest House in the Heart of Puri",
     description:
-      "Maintain your wellness routine in our thoughtfully equipped fitness centre. Featuring modern training equipment, spacious workout areas and a welcoming atmosphere, our gym makes it easy to stay active and energized throughout your stay.",
-    image:
-      "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1400&q=85",
-    imageAlt: "Premium modern hotel fitness centre with gym equipment",
+      "Plan your coastal trip with confidence at Srikshetra Residency, offering welcoming options for Puri hotels near beach low price for family and Puri hotels near beach for family. Enjoy comfortable space, friendly care, and easy reach to Puri Sea Beach.",
+    image: homeAbout2,
+    imageAlt:
+      "Puri hotels near beach low price for family and comfortable rooms in Puri, Odisha",
     features: [
-      "Modern cardio and strength equipment",
-      "Spacious and comfortable workout areas",
-      "A clean and refreshing fitness environment",
-      "Designed for beginners and fitness enthusiasts",
+      "Puri hotels near beach low price for family trips",
+      "Spacious family rooms near Puri Sea Beach",
+      "Caring support for elders and children",
+      "Transparent rates for budget-friendly accommodation",
     ],
     imagePosition: "right",
-    tag: "MOVE WITH PURPOSE",
+    tag: "FAMILY & BEACH READY",
   },
   {
     number: "03",
-    category: "DINING EXPERIENCE",
-    title: "Exceptional Dining, Beautifully Served",
+    category: "TOP & LUXURY SEA BEACH COMFORT",
+    title: "Enjoy Comfort, Convenience and Hospitality in Puri",
     description:
-      "Discover the pleasure of memorable dining in an inviting and sophisticated setting. From relaxed morning breakfasts to delightful meals throughout the day, our restaurant brings together delicious flavours, warm hospitality and an atmosphere worth returning to.",
-    image:
-      "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1400&q=85",
-    imageAlt: "Elegant luxury hotel restaurant with fine dining tables",
+      "Whether comparing top hotels in Puri near sea beach, exploring luxury hotels in Puri near sea beach, or booking your budget-friendly accommodation in Puri today, Srikshetra Residency delivers dependable service and memorable stays in Puri, Odisha.",
+    image: serviceImage,
+    imageAlt:
+      "Top hotels in Puri near sea beach and luxury hotels in Puri near sea beach comfort",
     features: [
-      "Delicious breakfast and dining selections",
-      "Elegant and comfortable dining atmosphere",
-      "Warm, attentive hospitality",
-      "Memorable meals for every occasion",
+      "Hospitality inspired by top hotels in Puri near sea beach",
+      "Refined comfort for guests seeking luxury sea beach stays",
+      "24/7 front desk and guest assistance in Puri",
+      "Book your budget-friendly accommodation in Puri today",
     ],
     imagePosition: "left",
-    tag: "SAVOUR THE MOMENT",
+    tag: "SRIKSHETRA HOSPITALITY",
   },
 ];
 
@@ -163,9 +189,7 @@ const ServiceFirst = () => {
 
     if (!element) return;
 
-    if (
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setVisible(true);
       return;
     }
@@ -179,7 +203,7 @@ const ServiceFirst = () => {
       },
       {
         threshold: 0.08,
-        rootMargin: "0px 0px -50px 0px",
+        rootMargin: "0px 0px -40px 0px",
       }
     );
 
@@ -198,7 +222,6 @@ const ServiceFirst = () => {
       ================================= */}
 
       <div className="service-first__overview">
-
         <div className="service-first__heading">
           <div className="service-first__ornament">
             <span />
@@ -207,18 +230,19 @@ const ServiceFirst = () => {
           </div>
 
           <p className="service-first__eyebrow">
-            HOTEL FACILITIES
+            SRIKSHETRA RESIDENCY · BEST GUEST HOUSE IN PURI
           </p>
 
           <h2>
-            Comfort and Convenience
+            Welcome to Your Comfortable Stay
             <br />
-            <span>You’ll Love</span>
+            <span>in Puri, Odisha</span>
           </h2>
 
           <p className="service-first__intro">
-            Thoughtfully curated spaces and exceptional amenities,
-            designed to make every moment of your stay unforgettable.
+            Discover a peaceful and affordable stay near Jagannath Temple,
+            low-price Puri guest house rooms, budget options under 1000 near the
+            sea beach, and family-friendly stays across Puri.
           </p>
         </div>
 
@@ -227,7 +251,7 @@ const ServiceFirst = () => {
             <div
               className="service-first__facility-card"
               key={item.title}
-              style={{ "--card-delay": `${index * 100}ms` }}
+              style={{ "--card-delay": `${index * 90}ms` }}
             >
               <div className="service-first__facility-icon">
                 <FacilityIcon type={item.icon} />
@@ -242,12 +266,11 @@ const ServiceFirst = () => {
               <p>{item.subtitle}</p>
 
               <div className="service-first__card-bottom">
-                <span>DISCOVER COMFORT</span>
+                <span>PURI GUEST HOUSE</span>
               </div>
             </div>
           ))}
         </div>
-
       </div>
 
       {/* =================================
@@ -255,19 +278,19 @@ const ServiceFirst = () => {
       ================================= */}
 
       <div className="service-first__details">
-
         <div className="service-first__details-heading">
-          <span>EXPERIENCE MORE</span>
+          <span>GUEST HOUSE BOOKING IN PURI</span>
 
           <h2>
-            Every Detail, Designed
+            Your Perfect Family Guest House
             <br />
-            <em>Around You.</em>
+            <em>in the Heart of Puri.</em>
           </h2>
 
           <p>
-            From moments of relaxation to experiences that energize,
-            discover the thoughtful facilities that make your stay special.
+            Enjoy comfort, convenience and hospitality in Puri—and book your
+            budget-friendly accommodation in Puri today near Jagannath Temple and
+            Puri Sea Beach.
           </p>
 
           <div className="service-first__heading-line" />
@@ -281,9 +304,8 @@ const ServiceFirst = () => {
                 : ""
             }`}
             key={item.number}
-            style={{ "--row-delay": `${index * 150}ms` }}
+            style={{ "--row-delay": `${index * 130}ms` }}
           >
-
             {/* IMAGE */}
 
             <div className="service-first__image-wrap">
@@ -297,7 +319,7 @@ const ServiceFirst = () => {
                 <div className="service-first__image-overlay" />
 
                 <div className="service-first__image-caption">
-                  <span>THE ART OF HOSPITALITY</span>
+                  <span>SRIKSHETRA RESIDENCY · PURI</span>
                   <span>{item.number} / 03</span>
                 </div>
               </div>
@@ -308,22 +330,17 @@ const ServiceFirst = () => {
             {/* CONTENT */}
 
             <div className="service-first__detail-content">
-
-              <div className="service-first__number">
-                {item.number}
-              </div>
+              <div className="service-first__number">{item.number}</div>
 
               <div className="service-first__detail-top">
-                <span className="service-first__category">
-                  {item.category}
-                </span>
+                <span className="service-first__category">{item.category}</span>
 
                 <span className="service-first__category-line" />
               </div>
 
               <div className="service-first__detail-title">
                 <span className="service-first__small-label">
-                  EXPERIENCE {item.number}
+                  HIGHLIGHT {item.number}
                 </span>
 
                 <h3>{item.title}</h3>
@@ -333,66 +350,44 @@ const ServiceFirst = () => {
                 <span />
               </div>
 
-              <p className="service-first__description">
-                {item.description}
-              </p>
+              <p className="service-first__description">{item.description}</p>
 
               <div className="service-first__features">
                 {item.features.map((feature, featureIndex) => (
-                  <div
-                    className="service-first__feature"
-                    key={featureIndex}
-                  >
-                    <span className="service-first__feature-check">
-                      ✓
-                    </span>
+                  <div className="service-first__feature" key={featureIndex}>
+                    <span className="service-first__feature-check">✓</span>
                     <span>{feature}</span>
                   </div>
                 ))}
               </div>
 
               <div className="service-first__detail-bottom">
-                <span className="service-first__detail-tag">
-                  {item.tag}
-                </span>
+                <span className="service-first__detail-tag">{item.tag}</span>
 
-                <button
-                  type="button"
+                <a
+                  href="/booking"
                   className="service-first__arrow-button"
-                  aria-label={`Discover ${item.category}`}
-                  onClick={() => {
-                    const target = document.querySelector(
-                      ".service-first__details-heading"
-                    );
-                    target?.scrollIntoView({
-                      behavior: "smooth",
-                      block: "center",
-                    });
-                  }}
+                  aria-label={`Book stay for ${item.category}`}
                 >
                   <svg
                     viewBox="0 0 24 24"
-                    width="21"
-                    height="21"
+                    width="18"
+                    height="18"
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth="1.5"
+                    strokeWidth="1.8"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     aria-hidden="true"
                   >
                     <path d="M5 12h14M13 5l7 7-7 7" />
                   </svg>
-                </button>
+                </a>
               </div>
-
             </div>
-
           </article>
         ))}
-
       </div>
-
     </section>
   );
 };

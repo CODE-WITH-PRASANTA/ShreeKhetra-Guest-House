@@ -1,6 +1,6 @@
 
 import React, { useEffect, useRef, useState } from "react";
-import FooterImg from "../../assets/Footerphoto.jpg";
+import FooterImg from "../../assets/room.webp";
 import "./RoomandSuitsFourth.css";
 
 const OfferIcon = ({ type }) => {
