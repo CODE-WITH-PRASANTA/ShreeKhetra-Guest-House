@@ -10,8 +10,8 @@ import "./ServiceFirst.css";
 
 const FacilityIcon = ({ type }) => {
   const common = {
-    width: 42,
-    height: 42,
+    width: 44,
+    height: 44,
     viewBox: "0 0 64 64",
     fill: "none",
     stroke: "currentColor",
@@ -86,32 +86,32 @@ const facilities = [
   {
     icon: "air",
     title: "Temple & Beach Access",
-    subtitle: "Near Jagannath Temple & sea beach",
+    subtitle: "Guest house in Puri near Jagannath Temple & Puri Beach",
   },
   {
     icon: "wifi",
     title: "Low Price & Under 1000",
-    subtitle: "Puri guest house low price options",
+    subtitle: "Puri guest house low price & hotel under 1000",
   },
   {
     icon: "lock",
-    title: "Safe Family Stays",
-    subtitle: "Puri hotels near beach for family",
+    title: "Family-Friendly Stays",
+    subtitle: "Puri hotels near beach low price for family",
   },
   {
     icon: "gym",
     title: "Easy Puri Booking",
-    subtitle: "Hassle-free guest house booking in Puri",
+    subtitle: "Book your Puri guest house online with ease",
   },
   {
     icon: "food",
-    title: "Comfortable Rooms",
-    subtitle: "Welcome to your stay in Puri, Odisha",
+    title: "Clean & Hygienic Rooms",
+    subtitle: "Clean and hygienic rooms for a peaceful stay",
   },
   {
     icon: "pool",
     title: "Top & Luxury Comfort",
-    subtitle: "Top & luxury hotels near sea beach",
+    subtitle: "Top & luxury hotels in Puri near sea beach",
   },
 ];
 
@@ -122,57 +122,57 @@ const facilities = [
 const detailedFacilities = [
   {
     number: "01",
-    category: "GUEST HOUSE NEAR JAGANNATH TEMPLE",
+    category: "ROOMS NEAR JAGANNATH TEMPLE",
     title: "Experience a Peaceful and Affordable Stay Near Jagannath Temple",
     description:
-      "At Srikshetra Residency, recognized among choices for the best guest house in Puri, enjoy calm rooms and warm hospitality close to Shree Jagannath Temple. Ideal for families and pilgrims seeking a Puri guest house at a low price or a Puri hotel near sea beach under 1000.",
+      "Plan your spiritual journey to Jagannath Dham at our guest house, trusted among choices for the best guest house in Puri. Enjoy affordable rooms near Jagannath Temple, a peaceful stay in Jagannath Dham, and budget options for pilgrims and families.",
     image: homeAbout1,
     imageAlt:
-      "Best guest house in Puri near Jagannath Temple at Srikshetra Residency",
+      "Affordable rooms near Jagannath Temple and best guest house in Puri",
     features: [
-      "Convenient guest house in Puri near Jagannath Temple",
-      "Puri guest house low price & budget stays under 1000",
-      "Clean, quiet rooms for restful darshan mornings",
-      "Quick and direct guest house booking in Puri",
+      "Affordable rooms near Jagannath Temple & Jagannath Dham",
+      "Puri guest house low price & hotel near sea beach under 1000",
+      "Clean and hygienic rooms for a peaceful stay",
+      "Simple and direct guest house booking in Puri",
     ],
     imagePosition: "left",
     tag: "PEACEFUL & AFFORDABLE",
   },
   {
     number: "02",
-    category: "FAMILY STAYS NEAR SEA BEACH",
+    category: "FAMILY GUEST HOUSE PURI",
     title: "Your Perfect Family Guest House in the Heart of Puri",
     description:
-      "Plan your coastal trip with confidence at Srikshetra Residency, offering welcoming options for Puri hotels near beach low price for family and Puri hotels near beach for family. Enjoy comfortable space, friendly care, and easy reach to Puri Sea Beach.",
+      "A best budget guest house in Puri for families and a family-friendly guest house in Puri, Odisha. Choose from Puri hotels near beach low price for family, Puri hotels near beach for family, and affordable accommodation for group travellers.",
     image: homeAbout2,
     imageAlt:
-      "Puri hotels near beach low price for family and comfortable rooms in Puri, Odisha",
+      "Family-friendly guest house in Puri Odisha and Puri hotels near beach for family",
     features: [
-      "Puri hotels near beach low price for family trips",
-      "Spacious family rooms near Puri Sea Beach",
-      "Caring support for elders and children",
-      "Transparent rates for budget-friendly accommodation",
+      "Best budget guest house in Puri for families",
+      "Puri hotels near beach low price for family & group stay Puri",
+      "Comfortable stay near Puri Sea Beach & popular destinations",
+      "Welcoming care for families, elders, and pilgrims",
     ],
     imagePosition: "right",
-    tag: "FAMILY & BEACH READY",
+    tag: "FAMILY & GROUP READY",
   },
   {
     number: "03",
-    category: "TOP & LUXURY SEA BEACH COMFORT",
+    category: "PURI GUEST HOUSE BOOKING",
     title: "Enjoy Comfort, Convenience and Hospitality in Puri",
     description:
-      "Whether comparing top hotels in Puri near sea beach, exploring luxury hotels in Puri near sea beach, or booking your budget-friendly accommodation in Puri today, Srikshetra Residency delivers dependable service and memorable stays in Puri, Odisha.",
+      "Book your budget-friendly accommodation in Puri today and explore top hotels in Puri near sea beach, luxury hotels in Puri near sea beach, and famous tourist attractions near our guest house with effortless online guest house booking in Puri.",
     image: serviceImage,
     imageAlt:
-      "Top hotels in Puri near sea beach and luxury hotels in Puri near sea beach comfort",
+      "Top and luxury hotels in Puri near sea beach and tourist attractions near Puri Beach",
     features: [
-      "Hospitality inspired by top hotels in Puri near sea beach",
-      "Refined comfort for guests seeking luxury sea beach stays",
-      "24/7 front desk and guest assistance in Puri",
-      "Book your budget-friendly accommodation in Puri today",
+      "Book your Puri guest house online with instant clarity",
+      "Top hotels in Puri near sea beach & luxury sea beach comfort",
+      "Stay close to Jagannath Temple, Puri Beach & attractions",
+      "Dedicated guest support throughout your Puri trip",
     ],
     imagePosition: "left",
-    tag: "SRIKSHETRA HOSPITALITY",
+    tag: "COMFORT & CONVENIENCE",
   },
 ];
 
@@ -230,7 +230,7 @@ const ServiceFirst = () => {
           </div>
 
           <p className="service-first__eyebrow">
-            SRIKSHETRA RESIDENCY · BEST GUEST HOUSE IN PURI
+            BEST GUEST HOUSE IN PURI · ACCOMMODATION IN PURI
           </p>
 
           <h2>
@@ -240,9 +240,9 @@ const ServiceFirst = () => {
           </h2>
 
           <p className="service-first__intro">
-            Discover a peaceful and affordable stay near Jagannath Temple,
-            low-price Puri guest house rooms, budget options under 1000 near the
-            sea beach, and family-friendly stays across Puri.
+            Stay close to Jagannath Temple, Puri Beach, and popular
+            destinations—and explore our guest house rooms, facilities, and
+            memories across Puri, Odisha.
           </p>
         </div>
 
@@ -279,18 +279,18 @@ const ServiceFirst = () => {
 
       <div className="service-first__details">
         <div className="service-first__details-heading">
-          <span>GUEST HOUSE BOOKING IN PURI</span>
+          <span>EXPLORE THE FAMOUS TOURIST ATTRACTIONS NEAR OUR GUEST HOUSE</span>
 
           <h2>
-            Your Perfect Family Guest House
+            Book Your Budget-Friendly Accommodation
             <br />
-            <em>in the Heart of Puri.</em>
+            <em>in Puri Today.</em>
           </h2>
 
           <p>
-            Enjoy comfort, convenience and hospitality in Puri—and book your
-            budget-friendly accommodation in Puri today near Jagannath Temple and
-            Puri Sea Beach.
+            Stay close to Jagannath Temple, Puri Beach, and popular
+            destinations—with clean rooms in Puri for families, pilgrims, and
+            group travellers.
           </p>
 
           <div className="service-first__heading-line" />
@@ -319,7 +319,7 @@ const ServiceFirst = () => {
                 <div className="service-first__image-overlay" />
 
                 <div className="service-first__image-caption">
-                  <span>SRIKSHETRA RESIDENCY · PURI</span>
+                  <span>PURI, ODISHA · TEMPLE &amp; SEA BEACH</span>
                   <span>{item.number} / 03</span>
                 </div>
               </div>
@@ -375,7 +375,7 @@ const ServiceFirst = () => {
                     height="18"
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth="1.8"
+                    strokeWidth="2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     aria-hidden="true"

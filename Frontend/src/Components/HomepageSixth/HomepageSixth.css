@@ -276,6 +276,7 @@
 .offer-details {
   position: relative;
   z-index: 2;
+  max-width: 285px;
 }
 
 .offer-discount {
@@ -292,7 +293,7 @@
 }
 
 .offer-details h3 {
-  margin: 0 0 8px;
+  margin: 0 0 10px;
   color: var(--ink);
   font-family: "Cormorant Garamond", Georgia, serif;
   font-size: 26px;
@@ -300,32 +301,11 @@
   line-height: 1.15;
 }
 
-.offer-price {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  margin-bottom: 4px;
-}
-
-.offer-price span {
-  color: var(--teal);
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 34px;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.offer-price em {
+.offer-copy {
+  margin: 0 0 22px;
   color: var(--muted);
-  font-size: 13px;
-  font-style: normal;
-}
-
-.offer-expiry {
-  display: block;
-  margin-bottom: 20px;
-  color: var(--muted);
-  font-size: 12.5px;
+  font-size: 13.5px;
+  line-height: 1.65;
 }
 
 .book-offer-button {
@@ -532,12 +512,12 @@
     border-radius: 20px;
   }
 
-  .offer-details h3 {
-    font-size: 23px;
+  .offer-details {
+    max-width: 260px;
   }
 
-  .offer-price span {
-    font-size: 30px;
+  .offer-details h3 {
+    font-size: 23px;
   }
 
   .offer-tag {
@@ -612,6 +592,10 @@
     max-width: 440px;
   }
 
+  .offer-details {
+    max-width: 300px;
+  }
+
   .offers-image {
     height: 300px;
     border-radius: 22px;
@@ -661,12 +645,17 @@
     border-radius: 20px;
   }
 
+  .offer-details {
+    max-width: 235px;
+  }
+
   .offer-details h3 {
     font-size: 21px;
   }
 
-  .offer-price span {
-    font-size: 28px;
+  .offer-copy {
+    font-size: 13px;
+    margin-bottom: 18px;
   }
 
   .book-offer-button {

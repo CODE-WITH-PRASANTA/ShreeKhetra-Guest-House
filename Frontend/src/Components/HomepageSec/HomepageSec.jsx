@@ -47,12 +47,12 @@ const HomepageSec = () => {
       const progress = Math.min((timestamp - startTime) / duration, 1);
       const easedProgress = 1 - Math.pow(1 - progress, 4);
 
-      setExperience(Math.floor(easedProgress * 30));
+      setExperience(Math.floor(easedProgress * 3));
 
       if (progress < 1) {
         animationFrame = requestAnimationFrame(animateCounter);
       } else {
-        setExperience(30);
+        setExperience(3);
       }
     };
 
@@ -93,7 +93,7 @@ const HomepageSec = () => {
             <div className="image-shine"></div>
           </div>
 
-          {/* 30 Years Experience Badge */}
+          {/* 3 Years Experience Badge */}
           <div className="experience-badge">
             <span className="experience-number">{experience}+</span>
             <span className="experience-years">years</span>
@@ -109,21 +109,6 @@ const HomepageSec = () => {
             />
             <div className="image-overlay"></div>
             <div className="image-shine"></div>
-          </div>
-
-          {/* Guest Rating Card */}
-          <div className="about-review">
-            <div className="review-score">
-              <span className="review-score-number">4.9</span>
-              <span className="review-score-out">/ 5</span>
-            </div>
-
-            <div className="review-divider"></div>
-
-            <div className="review-info">
-              <div className="review-stars">★★★★★</div>
-              <p>100k+ Guest Reviews</p>
-            </div>
           </div>
 
           {/* Decorative Background Circle */}
@@ -242,8 +227,7 @@ const HomepageSec = () => {
             ))}
           </div>
 
-          {/* Discover Rooms Button */}
-        {/* Book Room Button */}
+          {/* Book Room Button */}
           <a href="#booking" className="about-discover-button reveal-item">
             <span>Book Room</span>
             <span className="discover-arrow">→</span>

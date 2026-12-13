@@ -1,82 +1,62 @@
-
 import React, { useEffect, useRef, useState } from "react";
-import FooterImg from "../../assets/room.webp";
+import { Link } from "react-router-dom";
+import RoomShowcaseImg from "../../assets/room.webp";
 import "./RoomandSuitsFourth.css";
 
-const OfferIcon = ({ type }) => {
+const FeatureIcon = ({ type }) => {
   const common = {
-    width: 52,
-    height: 52,
+    width: 48,
+    height: 48,
     viewBox: "0 0 64 64",
     fill: "none",
     stroke: "currentColor",
-    strokeWidth: 1.8,
+    strokeWidth: 1.9,
     strokeLinecap: "round",
     strokeLinejoin: "round",
   };
 
   switch (type) {
-    case "airport":
+    case "traveller":
       return (
         <svg {...common}>
-          <rect x="5" y="29" width="52" height="22" rx="5" />
-          <path d="M10 29v-7a4 4 0 0 1 4-4h24l8 11" />
-          <path d="M15 18h18" />
-          <rect x="10" y="34" width="8" height="7" rx="1" />
-          <rect x="22" y="34" width="8" height="7" rx="1" />
-          <rect x="34" y="34" width="8" height="7" rx="1" />
-          <path d="M47 35h5v6h-5z" />
-          <circle cx="17" cy="53" r="4" fill="white" />
-          <circle cx="46" cy="53" r="4" fill="white" />
-          <path d="M8 46h48" />
-          <path d="m37 8 17 9-3 3-12-4-7 6-3-2 5-8-5-3z" />
-          <path d="m36 12-5-5 2-2 7 4" />
+          <path d="M10 46V26a6 6 0 0 1 6-6h32a6 6 0 0 1 6 6v20" />
+          <path d="M6 46h52" />
+          <path d="M12 46v6M52 46v6" />
+          <rect x="16" y="25" width="13" height="8" rx="2" />
+          <rect x="35" y="25" width="13" height="8" rx="2" />
+          <path d="M10 36h44" />
         </svg>
       );
 
-    case "frontdesk":
+    case "budget":
       return (
         <svg {...common}>
-          <rect x="12" y="5" width="39" height="53" rx="5" />
-          <rect x="24" y="13" width="27" height="11" rx="5" />
-          <circle cx="38" cy="18.5" r="3.5" />
-          <path d="M25 30h13v20H25z" />
-          <path d="M42 29v21" />
-          <path d="M46 30c5 3 5 7 0 10" />
-          <path d="M50 28c7 4 7 11 0 15" />
-          <rect x="5" y="39" width="26" height="12" rx="2" />
-          <circle cx="11" cy="45" r="2" />
-          <path d="M15 45h9" />
+          <path d="M14 52h36" />
+          <path d="M22 52V20l10-8 10 8v32" />
+          <path d="M14 52V32h8M42 32h8v20" />
+          <path d="M29 28h6M29 36h6" />
+          <path d="M28 52v-9a4 4 0 0 1 8 0v9" />
         </svg>
       );
 
-    case "smart":
+    case "family":
       return (
         <svg {...common}>
-          <rect x="11" y="6" width="39" height="53" rx="5" />
-          <rect x="23" y="14" width="27" height="11" rx="5" />
-          <circle cx="37" cy="19.5" r="3.5" />
-          <rect x="24" y="31" width="13" height="19" rx="1" />
-          <path d="M42 31v19" />
-          <rect x="5" y="38" width="28" height="14" rx="2" />
-          <circle cx="12" cy="45" r="2" />
-          <path d="M17 45h10" />
-          <path d="M52 34c5 3 5 8 0 11" />
-          <path d="M56 30c7 5 7 14 0 19" />
+          <circle cx="22" cy="18" r="5" />
+          <circle cx="42" cy="18" r="5" />
+          <circle cx="32" cy="25" r="4" />
+          <path d="M12 46c0-7 5-12 10-12s10 5 10 12" />
+          <path d="M32 46c0-7 5-12 10-12s10 5 10 12" />
+          <path d="M23 50c0-5 4-9 9-9s9 4 9 9" />
         </svg>
       );
 
-    case "service":
+    case "modern":
       return (
         <svg {...common}>
-          <path d="M9 27h46" />
-          <path d="M12 27c0-12 8-19 20-19s20 7 20 19" />
-          <path d="M16 27v5h32v-5" />
-          <path d="M25 37c-2 7-9 10-13 15l-4 4 4 4 6-1 5-6c7-5 10-11 11-16" />
-          <path d="M37 36c-1 5-4 10-9 13" />
-          <path d="M40 36c-1 4-3 7-5 9" />
-          <path d="M19 19h26" />
-          <circle cx="32" cy="5" r="2" />
+          <path d="M32 10l4 8 9 1-6 6 2 9-9-4-9 4 2-9-6-6 9-1 4-8z" />
+          <path d="M14 44c5-3 10-3 15 0s10 3 15 0 8-3 10-1" />
+          <path d="M14 51c5-3 10-3 15 0s10 3 15 0 8-3 10-1" />
         </svg>
       );
 
@@ -85,37 +65,41 @@ const OfferIcon = ({ type }) => {
   }
 };
 
-const offers = [
+const roomHighlights = [
   {
     id: 1,
-    type: "airport",
-    title: "Airport Transfer",
+    type: "traveller",
+    tag: "CLEAN ROOMS IN PURI",
+    title: "Comfortable and Well-Maintained Rooms for Every Traveller",
     description:
-      "Hassle-free pick-up and drop-off services for a smooth travel experience, and round-the-clock monitoring to ensure.",
+      "Clean and hygienic rooms for a peaceful stay—ideal for solo guests, couples, and group travellers seeking reliable accommodation in Puri.",
     side: "left",
   },
   {
     id: 2,
-    type: "frontdesk",
-    title: "24/7 Front Desk Assistance",
+    type: "budget",
+    tag: "BUDGET GUEST HOUSE PURI",
+    title: "Affordable Family Rooms and Budget Accommodation in Puri",
     description:
-      "Our friendly staff is available around the clock to assist you with check-ins, concierge services, bookings, and inquiries.",
+      "Best budget guest house in Puri for families with affordable rooms near Jagannath Temple and easy access to Jagannath Dham.",
     side: "right",
   },
   {
     id: 3,
-    type: "smart",
-    title: "Smart Room Access",
+    type: "family",
+    tag: "FAMILY GUEST HOUSE PURI",
+    title: "Find the Perfect Room for Your Family Vacation in Puri",
     description:
-      "Experience keyless entry and smart controls for lights, temperature, and entertainment, all at your fingertips.",
+      "Family-friendly guest house in Puri, Odisha offering spacious bedding, warm hospitality, and a comfortable stay near Puri Sea Beach.",
     side: "left",
   },
   {
     id: 4,
-    type: "service",
-    title: "Room Service",
+    type: "modern",
+    tag: "BEST GUEST HOUSE PURI",
+    title: "Enjoy a Relaxing Stay with Modern Room Facilities",
     description:
-      "Relax and dine in the comfort of your room with our 24/7 room service offering a variety of dishes and beverages.",
+      "Experience AC and non-AC comfort, spotless washrooms, high-speed Wi-Fi, and 24/7 pilgrim support when you book your Puri guest house online.",
     side: "right",
   },
 ];
@@ -143,10 +127,10 @@ const RoomandSuitsFourth = () => {
     return () => observer.disconnect();
   }, []);
 
-  const leftOffers = offers.filter((item) => item.side === "left");
-  const rightOffers = offers.filter((item) => item.side === "right");
+  const leftItems = roomHighlights.filter((item) => item.side === "left");
+  const rightItems = roomHighlights.filter((item) => item.side === "right");
 
-  const renderOffer = (item, index) => (
+  const renderCard = (item, index) => (
     <article
       className={`RoomFourth__offer RoomFourth__offer--${item.side} ${
         visible ? "RoomFourth__offer--visible" : ""
@@ -155,9 +139,10 @@ const RoomandSuitsFourth = () => {
       style={{ "--offer-delay": `${index * 180}ms` }}
     >
       <div className="RoomFourth__icon">
-        <OfferIcon type={item.type} />
+        <FeatureIcon type={item.type} />
       </div>
 
+      <span className="RoomFourth__tag">{item.tag}</span>
       <h3>{item.title}</h3>
       <p>{item.description}</p>
     </article>
@@ -169,29 +154,68 @@ const RoomandSuitsFourth = () => {
       ref={sectionRef}
     >
       <div className="RoomFourth__container">
-        <div className="RoomFourth__heading">
-          <span>Improving Your Visit With</span>
-          <span>Special Offers</span>
+        {/* SECTION HEADER */}
+        <div className="RoomFourth__header">
+          <div className="RoomFourth__ornament">
+            <span>✦</span>
+            <i></i>
+            <span>❧</span>
+            <i></i>
+            <span>✦</span>
+          </div>
+
+          <p className="RoomFourth__subtitle">
+            BEST BUDGET GUEST HOUSE IN PURI FOR FAMILIES &amp; PILGRIMS
+          </p>
+
+          <h2 className="RoomFourth__heading">
+            Why Choose Our Guest House
+            <br />
+            for Your Puri Trip?
+          </h2>
+
+          <p className="RoomFourth__lead">
+            Plan your spiritual journey to Jagannath Dham with affordable rooms
+            near Jagannath Temple and a comfortable stay near Puri Sea Beach.
+          </p>
         </div>
 
+        {/* 3-COLUMN ARCHED SHOWCASE */}
         <div className="RoomFourth__content">
           <div className="RoomFourth__column RoomFourth__column--left">
-            {leftOffers.map((item, index) => renderOffer(item, index))}
+            {leftItems.map((item, index) => renderCard(item, index))}
           </div>
 
           <div className="RoomFourth__image-wrapper">
             <div className="RoomFourth__image-frame">
               <img
-                src={FooterImg}
-                alt="Beautiful New York City skyline featuring the Empire State Building"
+                src={RoomShowcaseImg}
+                alt="Clean and hygienic family guest house rooms in Puri near Jagannath Temple and Puri Sea Beach"
+                loading="lazy"
               />
+              <div className="RoomFourth__image-overlay"></div>
               <div className="RoomFourth__image-shine"></div>
+
+              <div className="RoomFourth__image-badge">
+                <span>STAY IN JAGANNATH DHAM</span>
+                <strong>Near Temple &amp; Beach</strong>
+              </div>
             </div>
           </div>
 
           <div className="RoomFourth__column RoomFourth__column--right">
-            {rightOffers.map((item, index) => renderOffer(item, index))}
+            {rightItems.map((item, index) => renderCard(item, index))}
           </div>
+        </div>
+
+        {/* BOTTOM CTA BAR */}
+        <div className="RoomFourth__cta">
+          <Link to="/booking" className="RoomFourth__button">
+            <span className="RoomFourth__btn-text">
+              BOOK YOUR PURI GUEST HOUSE ONLINE
+            </span>
+            <span className="RoomFourth__btn-arrow">→</span>
+          </Link>
         </div>
       </div>
     </section>
