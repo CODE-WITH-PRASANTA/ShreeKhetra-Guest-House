@@ -23,6 +23,7 @@ import {
   Tags,
   FolderTree,
   Users,
+  Quote,
 } from "lucide-react";
 
 import logo from "../../assets/SriKshetra Residency 03.png";
@@ -115,6 +116,11 @@ const NAV_ITEMS = [
     label: "Team Management",
     icon: Users,
     path: "/admin/team",
+  },
+  {
+    label: "Testimonial",
+    icon: Quote,
+    path: "/admin/testimonials",
   },
   {
     label: "Booking Management",

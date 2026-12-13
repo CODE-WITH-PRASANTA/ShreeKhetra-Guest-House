@@ -92,6 +92,7 @@ const galleryUploader = createUploader("gallery", "photo");
 const reviewUploader = createUploader("reviews", "review");
 const roomUploader = createUploader("rooms", "room");
 const teamUploader = createUploader("team", "member");
+const testimonialUploader = createUploader("testimonials", "testimonial");
 
 export const uploadBlogImage = blogUploader.singleUpload;
 export const processBlogImage = blogUploader.processImage;
@@ -109,6 +110,9 @@ export const processRoomImages = roomUploader.processImages;
 
 export const uploadTeamImage = teamUploader.singleUpload;
 export const processTeamImage = teamUploader.processImage;
+
+export const uploadTestimonialImage = testimonialUploader.singleUpload;
+export const processTestimonialImage = testimonialUploader.processImage;
 
 export const removeUploadedFile = (relativePath) => {
   if (!relativePath || !relativePath.startsWith("/uploads/")) return;

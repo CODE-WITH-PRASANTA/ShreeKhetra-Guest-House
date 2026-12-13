@@ -518,6 +518,11 @@ const RoomDetails = () => {
 
                   <div className="RoomDetails-inlineHighlights">
                     <span className="RoomDetails-inlineChip">
+                      <BedDouble size={14} />
+                      <strong>{room.totalRooms || 1}</strong>{" "}
+                      {(room.totalRooms || 1) === 1 ? "Room" : "Rooms"} Available
+                    </span>
+                    <span className="RoomDetails-inlineChip">
                       <Users size={14} />
                       Max <strong>{room.maxPersons || 2}</strong> Guests
                     </span>

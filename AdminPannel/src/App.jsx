@@ -35,6 +35,7 @@ import BookingManagement from "./Components/BookingManagement/BookingManagement"
 import Profile from "./Components/Profile/profile";
 import Settings from "./Components/Settings/Settings";
 import TeamManagement from "./Components/TeamManagement/TeamManagement";
+import TestimonialManagement from "./Components/TestimonialManagement/TestimonialManagement";
 
 // =================================================
 // APP ROUTES
@@ -60,6 +61,7 @@ const App = () => {
             <Route path="enquiry" element={<Enquiry />} />
             <Route path="gallery" element={<Gallery />} />
             <Route path="team" element={<TeamManagement />} />
+            <Route path="testimonials" element={<TestimonialManagement />} />
             <Route path="rooms/add" element={<AddRooms />} />
             <Route path="rooms/manage" element={<ManageRoom />} />
             <Route path="rooms/reviews" element={<RoomReviews />} />
