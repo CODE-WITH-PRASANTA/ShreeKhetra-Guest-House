@@ -31,7 +31,7 @@ const Contact = () => {
           email: form.email,
           phone: form.phone,
           message: form.message,
-          package: "Contact Enquiry",
+          package: "Puri Stay & Booking Enquiry",
           source: "Contact Page",
         }),
       });
@@ -40,7 +40,7 @@ const Contact = () => {
 
       setFeedback({
         type: "success",
-        text: "Your message has been submitted successfully!",
+        text: "Your message has been submitted successfully! Our Srikshetra Residency team will contact you shortly.",
       });
       setForm({ name: "", email: "", phone: "", message: "" });
     } catch (err) {
@@ -55,46 +55,59 @@ const Contact = () => {
 
   return (
     <div className="contact-page">
-
       {/* Heading Section */}
       <div className="contact-heading">
+        <span className="contact-eyebrow">
+          SRIKSHETRA RESIDENCY · BEST GUEST HOUSE IN PURI
+        </span>
+
         <h1>
-          Need help with your online booking, have a question or need
+          Guest House Booking in Puri Near
           <br />
-          more information? Just drop us a line!
+          Jagannath Temple &amp; Sea Beach
         </h1>
 
         <p>
-          After the model, myocardinate cross-platform intellectual capital
-          quickly. After maintenance, appropriately build interactive
-          infrastructures.
-          <br />
-          Holistically support independent
+          Welcome to your comfortable stay in Puri, Odisha. Whether you are
+          looking for a Puri guest house at a low price, a Puri hotel near sea
+          beach under 1000, Puri hotels near beach for family, or top and
+          luxury sea beach stays, reach out to us today.
         </p>
       </div>
 
       {/* Contact Content */}
       <div className="contact-container">
-
         {/* Left Contact Information */}
         <div className="contact-info">
           <div className="contact-info-inner">
-
             <div className="info-block">
               <h2>LOCATION:</h2>
               <p>
-                3949 State 38B Rte
+                Srikshetra Residency
                 <br />
-                Newark Valley, New York(NY), 139
+                Grand Road &amp; Sea Beach Road Area
+                <br />
+                Puri, Odisha – 752001, India
               </p>
             </div>
 
             <div className="info-block">
               <h2>CONTACT:</h2>
               <p>
-                +99 (0) 432 505 8236
+                <a href="tel:+917735682314">+91 77356 82314</a>
                 <br />
-                luxivo456@gmail.com
+                <a href="mailto:srikshetraresidency.puri@gmail.com">
+                  srikshetraresidency.puri@gmail.com
+                </a>
+              </p>
+            </div>
+
+            <div className="info-block">
+              <h2>NEARBY &amp; STAY HOURS:</h2>
+              <p>
+                Near Shree Jagannath Temple &amp; Puri Sea Beach
+                <br />
+                24/7 Check-In &amp; Guest Support
               </p>
             </div>
 
@@ -102,20 +115,40 @@ const Contact = () => {
               <h2>SOCIAL:</h2>
 
               <div className="social-links">
-                <a href="https://facebook.com" target="_blank" rel="noreferrer">
+                <a
+                  href="https://facebook.com"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Facebook"
+                >
                   f
                 </a>
 
-                <a href="https://x.com" target="_blank" rel="noreferrer">
+                <a
+                  href="https://x.com"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="X"
+                >
                   X
                 </a>
 
-                <a href="https://linkedin.com" target="_blank" rel="noreferrer">
-                  in
+                <a
+                  href="https://instagram.com"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Instagram"
+                >
+                  ig
                 </a>
 
-                <a href="https://pinterest.com" target="_blank" rel="noreferrer">
-                  p
+                <a
+                  href="https://linkedin.com"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="LinkedIn"
+                >
+                  in
                 </a>
 
                 <a
@@ -136,17 +169,14 @@ const Contact = () => {
                 </a>
               </div>
             </div>
-
           </div>
         </div>
 
         {/* Right Contact Form */}
         <div className="contact-form-section">
-
-          <h2>Fill up the form if you have any question</h2>
+          <h2>Book Your Budget-Friendly Accommodation in Puri Today</h2>
 
           <form onSubmit={handleSubmit}>
-
             <input
               type="text"
               name="name"
@@ -170,7 +200,7 @@ const Contact = () => {
               name="phone"
               value={form.phone}
               onChange={handleChange}
-              placeholder="Your Phone*"
+              placeholder="Your Mobile Number (+91)*"
               required
             />
 
@@ -178,19 +208,19 @@ const Contact = () => {
               name="message"
               value={form.message}
               onChange={handleChange}
-              placeholder="Your Message*"
+              placeholder="Tell us your check-in dates, family size, or room preference (low price, under 1000 near beach, or near Jagannath Temple)*"
               rows="5"
               required
             ></textarea>
 
             {feedback.text && (
               <p
-                style={{
-                  margin: "6px 0 12px",
-                  fontSize: "14px",
-                  fontWeight: 600,
-                  color: feedback.type === "error" ? "#dc2626" : "#15803d",
-                }}
+                className={`contact-feedback ${
+                  feedback.type === "error"
+                    ? "contact-feedback--error"
+                    : "contact-feedback--success"
+                }`}
+                role="alert"
               >
                 {feedback.text}
               </p>
@@ -199,17 +229,15 @@ const Contact = () => {
             <button type="submit" disabled={submitting}>
               {submitting ? "SENDING..." : "SEND A MESSAGE"} <span>→</span>
             </button>
-
           </form>
         </div>
-
       </div>
 
       {/* Google Map */}
       <div className="contact-map">
         <iframe
-          title="Google Map"
-          src="https://maps.google.com/maps?q=New%20York%20City&t=&z=12&ie=UTF8&iwloc=&output=embed"
+          title="Srikshetra Residency Puri Odisha Location Map"
+          src="https://maps.google.com/maps?q=Puri%2C%20Odisha%20752001&t=&z=14&ie=UTF8&iwloc=&output=embed"
           width="100%"
           height="450"
           style={{ border: 0 }}
@@ -218,7 +246,6 @@ const Contact = () => {
           referrerPolicy="no-referrer-when-downgrade"
         ></iframe>
       </div>
-
     </div>
   );
 };

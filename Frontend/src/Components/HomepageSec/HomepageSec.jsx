@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
+import homeAbout1 from "../../assets/homeabout-1.webp";
+import homeAbout2 from "../../assets/homeabout-2.webp";
 import "./HomepageSec.css";
 
 const HomepageSec = () => {
@@ -64,10 +66,10 @@ const HomepageSec = () => {
   // =====================================
 
   const features = [
-    "Exclusive Deals & Discounts",
-    "Instant Online Booking System",
-    "Pure-Veg Kitchen & Stay",
-    "Minutes from Jagannath Temple",
+    "Puri Guest House Low Price & Under 1000 Options",
+    "Instant Guest House Booking in Puri",
+    "Puri Hotels Near Beach Low Price for Family",
+    "Guest House in Puri Near Jagannath Temple",
   ];
 
   return (
@@ -81,11 +83,11 @@ const HomepageSec = () => {
         ====================================== */}
 
         <div className="about-visual">
-          {/* Main Hotel Image */}
+          {/* Main Guest House Image */}
           <div className="about-main-image">
             <img
-              src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=90"
-              alt="Luxury hotel bedroom"
+              src={homeAbout1}
+              alt="Best guest house in Puri near Jagannath Temple comfortable room"
             />
             <div className="image-overlay"></div>
             <div className="image-shine"></div>
@@ -99,17 +101,17 @@ const HomepageSec = () => {
             <div className="badge-decoration"></div>
           </div>
 
-          {/* Second Resort Image */}
+          {/* Second Coastal Stay Image */}
           <div className="about-secondary-image">
             <img
-              src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1200&q=90"
-              alt="Luxury resort swimming pool"
+              src={homeAbout2}
+              alt="Top and luxury hotels in Puri near sea beach for family stay"
             />
             <div className="image-overlay"></div>
             <div className="image-shine"></div>
           </div>
 
-          {/* Guest Rating Card (avatars removed) */}
+          {/* Guest Rating Card */}
           <div className="about-review">
             <div className="review-score">
               <span className="review-score-number">4.9</span>
@@ -141,23 +143,27 @@ const HomepageSec = () => {
           </div>
 
           {/* About Label */}
-          <span className="about-label reveal-item">ABOUT US</span>
+          <span className="about-label reveal-item">
+            BEST GUEST HOUSE IN PURI · NEAR JAGANNATH TEMPLE
+          </span>
 
           {/* Heading */}
           <h2 className="about-heading reveal-item">
-            Effortlessly Simplifying
+            Your Perfect Family Guest
             <br className="desktop-break" />
-            Your Stays in Luxurious
+            House in the Heart
             <br className="desktop-break" />
-            Resort
+            of Puri
           </h2>
 
           {/* Description */}
           <p className="about-description reveal-item">
-            Immerse yourself in luxury and freshness with stunning
-            ocean views and beach just a few steps away. Enjoy the
-            sweet breath of the sea with elegant and luxurious rooms,
-            opposite the beach voted by Forbes magazine.
+            Enjoy comfort, convenience and hospitality in Puri with peaceful,
+            affordable stays near Jagannath Temple and Puri Sea Beach. Whether
+            you are looking for a Puri guest house at a low price, a Puri hotel
+            near sea beach under 1000, family rooms near the beach, or top and
+            luxury hotels in Puri near sea beach, book your budget-friendly
+            accommodation in Puri today with ease.
           </p>
 
           {/* Service Cards */}
@@ -176,9 +182,9 @@ const HomepageSec = () => {
               </div>
 
               <span>
-                Luxury
+                Temple &amp; Beach
                 <br />
-                Services
+                Convenience
               </span>
             </div>
 
@@ -215,7 +221,7 @@ const HomepageSec = () => {
               </div>
 
               <span>
-                Trusted
+                Family &amp; Pilgrim
                 <br />
                 Care
               </span>
@@ -237,8 +243,9 @@ const HomepageSec = () => {
           </div>
 
           {/* Discover Rooms Button */}
+        {/* Book Room Button */}
           <a href="#booking" className="about-discover-button reveal-item">
-            <span>Discover Rooms</span>
+            <span>Book Room</span>
             <span className="discover-arrow">→</span>
             <span className="button-shine"></span>
           </a>

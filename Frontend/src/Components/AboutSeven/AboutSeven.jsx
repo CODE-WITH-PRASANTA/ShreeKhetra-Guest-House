@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import aboutSevenImg from "../../assets/image-5.webp";
 import "./AboutSeven.css";
 
 /* ---------- Icons ---------- */
@@ -295,8 +296,9 @@ const AboutSeven = () => {
       {/* ================= LEFT IMAGE ================= */}
       <div className="about-seven-image">
         <img
-          src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1800&q=90"
-          alt="Premium luxury hotel bedroom"
+          src={aboutSevenImg}
+          alt="Srikshetra Residency - Best guest house in Puri near Jagannath Temple and sea beach"
+          loading="lazy"
         />
 
         <div className="about-seven-image-overlay"></div>
@@ -318,9 +320,9 @@ const AboutSeven = () => {
             </svg>
           </span>
 
-          <p>Call us for any inquiry</p>
+          <p>Guest house booking in Puri</p>
 
-          <a href="tel:98276581673">98276581673</a>
+          <a href="tel:+917735682314">+91 77356 82314</a>
 
           <div className="about-seven-decoration" aria-hidden="true">
             <span></span>
@@ -335,20 +337,22 @@ const AboutSeven = () => {
         <div className="about-seven-form-card">
           <span className="about-seven-subtitle">
             <span className="about-seven-subtitle-dot" aria-hidden="true"></span>
-            CONTACT US
+            SRIKSHETRA RESIDENCY · PURI
           </span>
 
           <h2>
-            We’re Here to Make Your
+            Guest House Booking in Puri
             <br />
-            Stay Unforgettable
+            Near Temple &amp; Sea Beach
           </h2>
 
           <span className="about-seven-title-line" aria-hidden="true"></span>
 
           <p className="about-seven-description">
-            Have questions, need help with a reservation, or want to plan a
-            custom experience? Our team is just a message away.
+            Looking for the best guest house in Puri, a Puri guest house at a
+            low price, a Puri hotel near sea beach under 1000, family stays near
+            Puri beach, or top and luxury sea beach hotels? Send an inquiry for
+            your comfortable stay in Puri, Odisha.
           </p>
 
           {submitted ? (
@@ -358,8 +362,8 @@ const AboutSeven = () => {
               <h3>Thank You!</h3>
 
               <p>
-                Your inquiry has been submitted successfully. Our team will
-                contact you soon.
+                Your Puri stay inquiry has been submitted. Our Srikshetra
+                Residency team will reach out shortly.
               </p>
 
               <button type="button" onClick={() => setSubmitted(false)}>
@@ -432,7 +436,7 @@ const AboutSeven = () => {
                   <textarea
                     id="about-seven-message"
                     name="message"
-                    placeholder="Write Message"
+                    placeholder="Share room preference (low price, under 1000, family stay near beach or Jagannath Temple)..."
                     value={formData.message}
                     onChange={handleChange}
                     rows="3"

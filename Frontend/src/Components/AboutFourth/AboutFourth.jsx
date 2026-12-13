@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from "react";
+import aboutFourthImg from "../../assets/image-6.webp";
 import "./AboutFourth.css";
 
 const hotelBenefits = [
-  "Courtesy of the house",
-  "Complimentary breakfast",
-  "High speed internet",
-  "Deliveries & shipping",
+  "Guest House in Puri Near Jagannath Temple",
+  "Puri Guest House Low Price & Under 1000 Options",
+  "Puri Hotels Near Beach Low Price for Family",
+  "Instant Guest House Booking in Puri",
 ];
 
 const AboutFourth = () => {
@@ -47,20 +48,24 @@ const AboutFourth = () => {
             <span></span>
           </div>
 
-          <p className="about-fourth__eyebrow">WHY CHOOSE US</p>
+          <p className="about-fourth__eyebrow">
+            ABOUT OUR GUEST HOUSE – YOUR HOME AWAY FROM HOME IN PURI
+          </p>
 
           <h2 className="about-fourth__heading">
-            Luxury &amp; Comfort Our
+            Making Every Guest&apos;s Stay Special
             <br className="about-fourth__desktop-break" />
-            service always satisfaction
+            with Quality Hospitality in Puri
           </h2>
 
           <p className="about-fourth__description">
-            The details of the bathroom set will be stacked in a tray
-            placed on the stone table or next to the washbasin in the
-            bathroom. Wrapping each detail will be a plastic bag,
-            ensuring every guest experiences exceptional comfort
-            and thoughtful hospitality.
+            Welcome to your comfortable stay in Puri, Odisha at Srikshetra
+            Residency—recognized among travelers looking for the best guest
+            house in Puri. Experience a peaceful and affordable stay near
+            Jagannath Temple and Puri Sea Beach, whether you need a Puri guest
+            house at a low price, a Puri hotel near sea beach under 1000, Puri
+            hotels near beach for family stays, or the comfort expected from top
+            and luxury hotels in Puri near sea beach.
           </p>
 
           {/* Benefits */}
@@ -78,9 +83,9 @@ const AboutFourth = () => {
             ))}
           </div>
 
-          {/* Read More Button */}
-          <a href="/about" className="about-fourth__button">
-            <span className="about-fourth__button-text">READ MORE</span>
+          {/* Book Now Button */}
+          <a href="/rooms" className="about-fourth__button">
+            <span className="about-fourth__button-text">BOOK YOUR STAY</span>
 
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M4 12H19M13 6L19 12L13 18" />
@@ -92,8 +97,8 @@ const AboutFourth = () => {
         <div className="about-fourth__visual">
           <div className="about-fourth__image-frame">
             <img
-              src="https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=1400&q=90"
-              alt="Elegant luxury hotel lobby and reception"
+              src={aboutFourthImg}
+              alt="Srikshetra Residency - Best guest house in Puri near Jagannath Temple and sea beach"
               className="about-fourth__image"
               loading="lazy"
             />
@@ -101,8 +106,8 @@ const AboutFourth = () => {
             <div className="about-fourth__image-overlay"></div>
 
             <div className="about-fourth__image-caption">
-              <span>THE LUXURY EXPERIENCE</span>
-              <p>Where comfort meets elegance.</p>
+              <span>SRIKSHETRA RESIDENCY · PURI, ODISHA</span>
+              <p>Your Perfect Family Guest House in the Heart of Puri.</p>
               <i className="about-fourth__caption-line"></i>
             </div>
           </div>

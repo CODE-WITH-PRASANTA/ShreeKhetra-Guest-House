@@ -1,58 +1,58 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { API_BASE } from "../../config/api";
+import heroImage1 from "../../assets/image-5.webp";
+import heroImage2 from "../../assets/image-2.webp";
+import heroImage3 from "../../assets/image-3.webp";
+import heroImage4 from "../../assets/image-4.webp";
+import heroImage5 from "../../assets/image-1.webp";
+import heroImage6 from "../../assets/image-6.webp";
 import "./HomepageMain.css";
 
 const SLIDE_MS = 4000; // keep in sync with --slide-ms in the CSS
 
 const slides = [
   {
-    image:
-      "https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=2000&q=90",
-    subtitle: "Unique Palace & Luxury Hotel",
-    title: "Discover Your Next Luxurious Hotel",
+    image: heroImage1,
+    subtitle: "Best Guest House in Puri · Near Jagannath Temple",
+    title: "Welcome to Your Comfortable Stay in Puri, Odisha",
     description:
-      "Experience extraordinary comfort, elegant spaces and unforgettable moments with us.",
+      "Experience a peaceful and affordable stay near Jagannath Temple with warm hospitality, clean rooms, and easy guest house booking in Puri.",
   },
   {
-    image:
-      "https://images.unsplash.com/photo-1578683010236-d716f9a3f461?auto=format&fit=crop&w=2000&q=90",
-    subtitle: "Experience Pure Elegance",
-    title: "A Beautiful Stay Beyond Expectations",
+    image: heroImage2,
+    subtitle: "Puri Guest House Low Price · Budget & Family Friendly",
+    title: "Your Perfect Family Guest House in the Heart of Puri",
     description:
-      "Relax in beautifully designed rooms where every detail is made for your comfort.",
+      "Enjoy comfort, convenience and hospitality in Puri with spacious family rooms, low-price sea beach stays, and value options under 1000.",
   },
   {
-    image:
-      "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=2000&q=90",
-    subtitle: "Luxury Meets Nature",
-    title: "Escape Into Your Dream Destination",
+    image: heroImage3,
+    subtitle: "Top Hotels in Puri Near Sea Beach · Low Price for Family",
+    title: "Enjoy Comfort, Convenience and Hospitality in Puri",
     description:
-      "Discover peaceful surroundings, exceptional hospitality and beautiful experiences.",
+      "Book your budget-friendly accommodation in Puri today and stay close to the sacred temple, calm mornings, and Puri Sea Beach.",
   },
   {
-    image:
-      "https://images.unsplash.com/photo-1575429198097-0414ec08e8cd?auto=format&fit=crop&w=2000&q=90",
-    subtitle: "Unforgettable Hospitality",
-    title: "Your Perfect Holiday Begins Here",
+    image: heroImage4,
+    subtitle: "Guest House in Puri Near Jagannath Temple",
+    title: "Experience a Peaceful and Affordable Stay Near Jagannath Temple",
     description:
-      "Make every moment special with premium amenities and personalized service.",
+      "Designed for families, pilgrims, and travelers seeking the best guest house in Puri at honest, low prices with seamless booking.",
   },
   {
-    image:
-      "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=2000&q=90",
-    subtitle: "The Art Of Luxury Living",
-    title: "Indulge In Comfort And Sophistication",
+    image: heroImage5,
+    subtitle: "Puri Hotel Near Sea Beach Low Price Under 1000 & Family Stays",
+    title: "Your Perfect Family Guest House in the Heart of Puri",
     description:
-      "Enjoy a perfect blend of modern luxury, relaxation and timeless hospitality.",
+      "From budget rooms under 1000 near the sea beach to comfortable family stays, enjoy dependable care throughout your Puri trip.",
   },
   {
-    image:
-      "https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=2000&q=90",
-    subtitle: "Your Home Away From Home",
-    title: "Create Memories That Last Forever",
+    image: heroImage6,
+    subtitle: "Top & Luxury Hotels in Puri Near Sea Beach",
+    title: "Book Your Budget-Friendly Accommodation in Puri Today",
     description:
-      "From peaceful mornings to beautiful evenings, experience something extraordinary.",
+      "Whether exploring top and luxury hotels in Puri near sea beach or booking a calm guest house stay, plan your visit with ease.",
   },
 ];
 
@@ -252,7 +252,6 @@ const Calendar = ({ open, title, value, min, rangeStart, rangeEnd, onSelect, onC
 
   const [view, setView] = useState(seed);
 
-  // Every time the calendar opens, jump to the relevant month
   useEffect(() => {
     if (open) setView(seed());
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -470,10 +469,10 @@ const HomepageMain = () => {
     setAdults((prev) => String(Math.min(Math.max(1, Number(prev) || 1), maxGuests)));
   }, [maxGuests]);
 
-  const [openMenu, setOpenMenu] = useState(null); // checkIn | checkOut | rooms | adults | children | null
+  const [openMenu, setOpenMenu] = useState(null);
   const [error, setError] = useState("");
-  const [booking, setBooking] = useState(null); // stay details + modal state
-  const [bookingStep, setBookingStep] = useState("form"); // "form" | "success"
+  const [booking, setBooking] = useState(null);
+  const [bookingStep, setBookingStep] = useState("form");
   const [guestForm, setGuestForm] = useState({ name: "", phone: "", email: "" });
   const [guestError, setGuestError] = useState("");
   const [submittingGuest, setSubmittingGuest] = useState(false);
@@ -533,7 +532,7 @@ const HomepageMain = () => {
     setCheckIn(iso);
     if (checkOut && iso >= checkOut) setCheckOut("");
     setError("");
-    setOpenMenu("checkOut"); // jump straight to check-out
+    setOpenMenu("checkOut");
   };
 
   const handleCheckOutSelect = (iso) => {
@@ -656,7 +655,6 @@ const HomepageMain = () => {
     }
   };
 
-  /* ---------- Success popup text ---------- */
   const roomsText = booking
     ? `${booking.rooms} ${Number(booking.rooms) === 1 ? "Room" : "Rooms"}`
     : "";
@@ -730,8 +728,10 @@ const HomepageMain = () => {
       <section className="booking-section" id="booking">
         <form className="booking-container" onSubmit={handleBooking} noValidate>
           <div className="booking-head">
-            <span className="booking-eyebrow">Check Availability</span>
-            <p>Select your dates and guests to find the perfect room.</p>
+            <span className="booking-eyebrow">Guest House Booking in Puri</span>
+            <p>
+              Book your budget-friendly accommodation in Puri today — near Jagannath Temple &amp; Sea Beach for families.
+            </p>
           </div>
 
           <div className="booking-grid">

@@ -20,10 +20,10 @@ const RoomCard = ({ room }) => {
     Array.isArray(room.amenities) && room.amenities.length > 0
       ? room.amenities.slice(0, 4)
       : [
-          `Max ${room.maxPersons || 2} Guests`,
-          room.checkIn ? `Check-In: ${room.checkIn}` : "Flexible Check-In",
-          room.location || "Srikhetra Guest House",
-          "Verified Stay",
+          `Max ${room.maxPersons || 2} Guests · Family Stay`,
+          room.checkIn ? `Check-In: ${room.checkIn}` : "Near Jagannath Temple",
+          room.location || "Puri Sea Beach & Guest House",
+          "Low Price & Verified Stay",
         ];
 
   return (
@@ -33,7 +33,7 @@ const RoomCard = ({ room }) => {
         {imgSrc && (
           <img
             src={imgSrc}
-            alt={room.title}
+            alt={`${room.title} - Best guest house in Puri near Jagannath Temple and sea beach`}
             className="room-image"
             loading="lazy"
           />
@@ -42,7 +42,7 @@ const RoomCard = ({ room }) => {
         <div className="room-image-overlay"></div>
 
         <span className="room-image-tag">
-          {room.featured ? "Featured Stay" : "Luxury Stay"}
+          {room.featured ? "Best Guest House in Puri" : "Family & Temple Stay"}
         </span>
 
         {/* Price badge on the image */}
@@ -53,7 +53,11 @@ const RoomCard = ({ room }) => {
           <span className="price-duration">/ night</span>
         </div>
 
-        <Link to={`/rooms/${roomSlug(room.title)}`} state={{ room }} className="room-image-link">
+        <Link
+          to={`/rooms/${roomSlug(room.title)}`}
+          state={{ room }}
+          className="room-image-link"
+        >
           View Room <span>↗</span>
         </Link>
       </div>
@@ -77,7 +81,11 @@ const RoomCard = ({ room }) => {
           ))}
         </div>
 
-        <Link to={`/rooms/${roomSlug(room.title)}`} state={{ room }} className="room-book-button">
+        <Link
+          to={`/rooms/${roomSlug(room.title)}`}
+          state={{ room }}
+          className="room-book-button"
+        >
           <span>Book Now</span>
           <span className="room-book-arrow">→</span>
         </Link>
@@ -156,24 +164,23 @@ const HomepageThrd = () => {
           <span></span>
         </div>
 
-        <span className="rooms-subtitle">COME AND ENJOY</span>
+        <span className="rooms-subtitle">
+          BEST GUEST HOUSE IN PURI · NEAR JAGANNATH TEMPLE &amp; SEA BEACH
+        </span>
 
-        <h2>Choose Your Perfect Room &amp; Suites</h2>
+        <h2>Choose Your Rooms &amp; Family Stays in Puri</h2>
 
         <p>
-          Discover exceptional comfort, elegant interiors
-          and unforgettable luxury experiences.
+          Discover low-price Puri guest house options, stays under 1000 near the
+          sea beach, family rooms near Puri beach, and top or luxury stays for
+          easy guest house booking in Puri.
         </p>
       </div>
 
       {loading ? (
-        <p style={{ textAlign: "center", color: "#64748b", padding: "24px 0" }}>
-          Loading rooms...
-        </p>
+        <p className="rooms-status">Loading Puri rooms...</p>
       ) : rooms.length === 0 ? (
-        <p style={{ textAlign: "center", color: "#64748b", padding: "24px 0" }}>
-          No rooms available right now.
-        </p>
+        <p className="rooms-status">No rooms available right now.</p>
       ) : (
         <div className="rooms-grid">
           {rooms.map((room, index) => (
