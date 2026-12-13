@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import faqImage from "../../assets/image.webp";
-import "./FaqFirst.css";
+import "./FaQFirst.css";
 
 const faqItems = [
   {

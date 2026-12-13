@@ -9,7 +9,7 @@ import HomepageSec from "../../Components/HomepageSec/HomepageSec"
 import HomepageSeventh from "../../Components/HomepageSeventh/HomepageSeventh"
 import HomepageSixth from "../../Components/HomepageSixth/HomepageSixth"
 import HomepageTenth from "../../Components/HomepageTenth/HomepageTenth"
-import HomepageThrd from "../../Components/Homepagethrd/Homepagethrd"
+import HomepageThrd from "../../Components/HomepageThrd/HomepageThrd"
 
 
 
