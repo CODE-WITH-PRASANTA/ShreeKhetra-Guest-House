@@ -365,7 +365,7 @@ const ServiceFirst = () => {
                 <span className="service-first__detail-tag">{item.tag}</span>
 
                 <a
-                  href="/booking"
+                  href="/rooms"
                   className="service-first__arrow-button"
                   aria-label={`Book stay for ${item.category}`}
                 >
