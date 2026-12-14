@@ -1,58 +1,6 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { API_BASE } from "../../config/api";
 import "./AboutEight.css";
-
-const testimonials = [
-  {
-    id: 1,
-    name: "Brooklyn Simmons",
-    role: "Luxury Guest",
-    image:
-      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&q=85",
-    rating: 5,
-    message:
-      "An absolutely unforgettable experience. The rooms were elegant, the atmosphere was peaceful, and every detail felt thoughtfully designed. The hospitality made our stay truly special.",
-  },
-  {
-    id: 2,
-    name: "Sarah Taylor",
-    role: "Resort Guest",
-    image:
-      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=85",
-    rating: 5,
-    message:
-      "A beautiful escape from everyday life. The luxurious interiors, warm welcome, and exceptional service made our vacation feel like a dream. We cannot wait to return.",
-  },
-  {
-    id: 3,
-    name: "James Anderson",
-    role: "Business Traveler",
-    image:
-      "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=120&q=85",
-    rating: 5,
-    message:
-      "Perfectly located and beautifully maintained. Everything was comfortable, peaceful, and exceptionally clean. The team made our business trip feel effortless.",
-  },
-  {
-    id: 4,
-    name: "Emily Wilson",
-    role: "Vacation Guest",
-    image:
-      "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=120&q=85",
-    rating: 5,
-    message:
-      "The most relaxing stay we have had in years. The beautiful surroundings, thoughtful service, and comfortable rooms created the perfect luxury getaway.",
-  },
-  {
-    id: 5,
-    name: "Michael Roberts",
-    role: "Premium Guest",
-    image:
-      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&q=85",
-    rating: 5,
-    message:
-      "Exceptional hospitality from beginning to end. Every corner feels sophisticated, and the staff genuinely care about making guests feel welcome. Highly recommended.",
-  },
-];
 
 /* ---------- Icons ---------- */
 const StarIcon = () => (
@@ -124,6 +72,39 @@ const TestimonialCard = ({ testimonial }) => {
 
 /* ---------- Section ---------- */
 const AboutEight = () => {
+  const [testimonials, setTestimonials] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    const loadTestimonials = async () => {
+      try {
+        const res = await fetch(`${API_BASE}/api/testimonials?active=true`);
+        const data = await res.json();
+        if (active && res.ok && Array.isArray(data.testimonials)) {
+          setTestimonials(
+            data.testimonials.map((t) => ({
+              id: t._id,
+              name: t.name,
+              role: t.role,
+              message: t.message,
+              rating: Math.min(5, Math.max(1, Number(t.rating) || 5)),
+              image: t.image?.startsWith("http") ? t.image : `${API_BASE}${t.image}`,
+            }))
+          );
+        }
+      } catch {
+        if (active) setTestimonials([]);
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+    loadTestimonials();
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <section className="about-eight-section">
       {/* Decorative background */}
@@ -148,26 +129,41 @@ const AboutEight = () => {
       </div>
 
       {/* Infinite Testimonial Slider */}
-      <div className="about-eight-slider" aria-label="Guest testimonials">
-        <div className="about-eight-track">
-          {/* First group */}
-          <div className="about-eight-group">
-            {testimonials.map((testimonial) => (
-              <TestimonialCard key={testimonial.id} testimonial={testimonial} />
-            ))}
-          </div>
+      {loading ? (
+        <p className="about-eight-heading-description" style={{ textAlign: "center" }}>
+          Loading client feedback...
+        </p>
+      ) : testimonials.length === 0 ? (
+        <p className="about-eight-heading-description" style={{ textAlign: "center" }}>
+          No client testimonials available yet.
+        </p>
+      ) : (
+        <div
+          className={`about-eight-slider ${testimonials.length < 3 ? "about-eight-slider--static" : ""}`}
+          aria-label="Guest testimonials"
+        >
+          <div className="about-eight-track">
+            {/* First group */}
+            <div className="about-eight-group">
+              {testimonials.map((testimonial) => (
+                <TestimonialCard key={testimonial.id} testimonial={testimonial} />
+              ))}
+            </div>
 
-          {/* Duplicate group for seamless infinite scrolling */}
-          <div className="about-eight-group" aria-hidden="true">
-            {testimonials.map((testimonial) => (
-              <TestimonialCard
-                key={`duplicate-${testimonial.id}`}
-                testimonial={testimonial}
-              />
-            ))}
+            {/* Duplicate group only for seamless infinite scrolling when 3+ items */}
+            {testimonials.length >= 3 && (
+              <div className="about-eight-group" aria-hidden="true">
+                {testimonials.map((testimonial) => (
+                  <TestimonialCard
+                    key={`duplicate-${testimonial.id}`}
+                    testimonial={testimonial}
+                  />
+                ))}
+              </div>
+            )}
           </div>
         </div>
-      </div>
+      )}
     </section>
   );
 };

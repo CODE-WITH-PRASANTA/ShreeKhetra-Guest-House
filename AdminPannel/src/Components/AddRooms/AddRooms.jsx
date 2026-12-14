@@ -118,6 +118,7 @@ const INITIAL_FORM = {
   checkIn: "12:00",
   checkOut: "11:00",
   maxPersons: "2",
+  totalRooms: "1",
   price: "",
   discountPrice: "",
   amenities: [],
@@ -166,6 +167,7 @@ const AddRooms = ({ onSave }) => {
           checkIn: r.checkIn || "12:00",
           checkOut: r.checkOut || "11:00",
           maxPersons: r.maxPersons ?? "2",
+          totalRooms: r.totalRooms ?? "1",
           price: r.price ?? "",
           discountPrice: r.discountPrice ?? "",
           amenities: Array.isArray(r.amenities) ? r.amenities : [],
@@ -371,6 +373,7 @@ const AddRooms = ({ onSave }) => {
     fd.append("checkIn", form.checkIn || "12:00");
     fd.append("checkOut", form.checkOut || "11:00");
     fd.append("maxPersons", String(Number(form.maxPersons)));
+    fd.append("totalRooms", String(Math.max(1, Number(form.totalRooms) || 1)));
     fd.append("price", String(Number(form.price)));
     fd.append("discountPrice", String(Number(form.discountPrice || 0)));
     fd.append("finalPrice", String(finalPrice));
@@ -455,7 +458,7 @@ const AddRooms = ({ onSave }) => {
             </div>
           </div>
 
-          <div className="add-room-grid add-room-grid-three add-room-date-row">
+          <div className="add-room-grid add-room-grid-two add-room-date-row">
             <div className="add-room-field">
               <label htmlFor="room-checkin"><Clock /> Check In Time</label>
               <div className="add-room-input-wrap">
@@ -470,6 +473,9 @@ const AddRooms = ({ onSave }) => {
                 <input id="room-checkout" type="time" name="checkOut" value={form.checkOut} onChange={updateField} />
               </div>
             </div>
+          </div>
+
+          <div className="add-room-grid add-room-grid-two add-room-time-row">
             <div className="add-room-field">
               <label htmlFor="room-max-persons"><Users /> Max Persons Allowed <b>*</b></label>
               <div className="add-room-input-wrap">
@@ -484,6 +490,24 @@ const AddRooms = ({ onSave }) => {
                   value={form.maxPersons}
                   onChange={updateField}
                   placeholder="e.g. 2"
+                  required
+                />
+              </div>
+            </div>
+            <div className="add-room-field">
+              <label htmlFor="room-total-rooms"><BedDouble /> Room Count (Available Rooms) <b>*</b></label>
+              <div className="add-room-input-wrap">
+                <BedDouble className="add-room-input-icon" size={19} />
+                <input
+                  id="room-total-rooms"
+                  type="number"
+                  name="totalRooms"
+                  min="1"
+                  max="500"
+                  step="1"
+                  value={form.totalRooms}
+                  onChange={updateField}
+                  placeholder="e.g. 5"
                   required
                 />
               </div>

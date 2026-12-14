@@ -111,6 +111,7 @@ export const createRoom = async (req, res) => {
       checkIn = "12:00",
       checkOut = "11:00",
       maxPersons = 2,
+      totalRooms = 1,
       price,
       discountPrice = 0,
       amenities,
@@ -133,6 +134,7 @@ export const createRoom = async (req, res) => {
     }
 
     const parsedMaxPersons = Math.min(20, Math.max(1, Number(maxPersons) || 2));
+    const parsedTotalRooms = Math.min(500, Math.max(1, Number(totalRooms) || 1));
     const finalPrice = Math.max(0, numericPrice - numericDiscount);
 
     const room = await Room.create({
@@ -143,6 +145,7 @@ export const createRoom = async (req, res) => {
       checkIn: checkIn || "12:00",
       checkOut: checkOut || "11:00",
       maxPersons: parsedMaxPersons,
+      totalRooms: parsedTotalRooms,
       price: numericPrice,
       discountPrice: numericDiscount,
       finalPrice,
@@ -182,6 +185,7 @@ export const updateRoom = async (req, res) => {
       checkIn,
       checkOut,
       maxPersons,
+      totalRooms,
       price,
       discountPrice,
       amenities,
@@ -207,6 +211,9 @@ export const updateRoom = async (req, res) => {
     if (checkOut !== undefined) room.checkOut = checkOut;
     if (maxPersons !== undefined) {
       room.maxPersons = Math.min(20, Math.max(1, Number(maxPersons) || 2));
+    }
+    if (totalRooms !== undefined) {
+      room.totalRooms = Math.min(500, Math.max(1, Number(totalRooms) || 1));
     }
     if (price !== undefined) room.price = Math.max(0, Number(price) || 0);
     if (discountPrice !== undefined) {

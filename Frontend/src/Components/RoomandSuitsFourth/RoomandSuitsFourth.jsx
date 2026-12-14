@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import RoomShowcaseImg from "../../assets/room.webp";
+import RoomShowcaseImg from "../../assets/home-4.webp";
 import "./RoomandSuitsFourth.css";
 
 const FeatureIcon = ({ type }) => {
