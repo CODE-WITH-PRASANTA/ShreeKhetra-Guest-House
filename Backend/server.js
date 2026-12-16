@@ -17,6 +17,7 @@ import couponRoutes from "./routes/couponRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import paymentRoutes from "./routes/paymentRoutes.js";
 import teamRoutes from "./routes/teamRoutes.js";
+import testimonialRoutes from "./routes/testimonialRoutes.js";
 
 dotenv.config();
 
@@ -52,6 +53,7 @@ app.use("/api/coupons", couponRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use("/api/team", teamRoutes);
+app.use("/api/testimonials", testimonialRoutes);
 
 app.use("/api", (_req, res) => {
   res.status(404).json({ message: "API endpoint not found." });

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import {
   MapPin,
   Users,
+  BedDouble,
   Clock,
   ArrowRight,
   Sparkles,
@@ -159,6 +160,10 @@ const RoomandSuitsSecond = () => {
                     </p>
 
                     <div className="RoomandSuitsSecond-metaRow">
+                      <span>
+                        <BedDouble size={14} /> {room.totalRooms || 1}{" "}
+                        {(room.totalRooms || 1) === 1 ? "Room" : "Rooms"}
+                      </span>
                       <span>
                         <Users size={14} /> Max {room.maxPersons || 2} Guests
                       </span>

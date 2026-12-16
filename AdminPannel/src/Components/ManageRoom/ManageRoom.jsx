@@ -254,6 +254,7 @@ const ManageRoom = () => {
               <th>Description</th>
               <th>Location</th>
               <th>Check-In / Out</th>
+              <th>Room Count</th>
               <th>Price (₹)</th>
               <th>Discount (₹)</th>
               <th>Final Price (₹)</th>
@@ -268,7 +269,7 @@ const ManageRoom = () => {
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan="13" className="ManageRoom__empty">
+                <td colSpan="14" className="ManageRoom__empty">
                   <BedDouble size={22} />
                   <span>Loading rooms...</span>
                 </td>
@@ -303,6 +304,10 @@ const ManageRoom = () => {
                       <span><Clock size={12} /> In: {formatTime12h(room.checkIn)}</span>
                       <span><Clock size={12} /> Out: {formatTime12h(room.checkOut)}</span>
                     </div>
+                  </td>
+
+                  <td data-label="Room Count" className="ManageRoom__priceCell">
+                    {room.totalRooms || 1} {(room.totalRooms || 1) === 1 ? "Room" : "Rooms"}
                   </td>
 
                   <td data-label="Price" className="ManageRoom__priceCell">
@@ -399,7 +404,7 @@ const ManageRoom = () => {
               ))
             ) : (
               <tr>
-                <td colSpan="13" className="ManageRoom__empty">
+                <td colSpan="14" className="ManageRoom__empty">
                   <AlertCircle size={22} />
                   <span>No rooms found</span>
                 </td>

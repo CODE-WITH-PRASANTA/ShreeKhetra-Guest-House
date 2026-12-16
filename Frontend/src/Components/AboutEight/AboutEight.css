@@ -192,6 +192,24 @@
   padding-right: 30px;
 }
 
+.about-eight-slider--static {
+  -webkit-mask-image: none;
+  mask-image: none;
+  padding: 18px 20px 30px;
+}
+
+.about-eight-slider--static .about-eight-track {
+  width: 100%;
+  justify-content: center;
+  animation: none;
+}
+
+.about-eight-slider--static .about-eight-group {
+  padding-right: 0;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
 /* =========================================================
    TESTIMONIAL CARD
 ========================================================= */

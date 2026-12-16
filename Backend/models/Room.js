@@ -48,6 +48,12 @@ const roomSchema = new mongoose.Schema(
       min: 1,
       max: 20,
     },
+    totalRooms: {
+      type: Number,
+      default: 1,
+      min: 1,
+      max: 500,
+    },
     price: {
       type: Number,
       required: [true, "Room price is required"],
