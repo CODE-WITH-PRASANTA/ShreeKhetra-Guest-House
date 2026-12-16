@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import homeAbout1 from "../../assets/homeabout-1.webp";
-import homeAbout2 from "../../assets/homeabout-2.webp";
+import homeAbout1 from "../../assets/jagannath-6.webp";
+import homeAbout2 from "../../assets/jagannath-1.webp";
 import "./HomepageSec.css";
 
 const HomepageSec = () => {

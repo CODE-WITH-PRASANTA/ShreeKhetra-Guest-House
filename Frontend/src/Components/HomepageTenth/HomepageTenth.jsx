@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import bgTourImage from "../../assets/image-3.webp";
+import bgTourImage from "../../assets/jagannath-2.webp";
 import "./HomepageTenth.css";
 
 // Paste your YouTube / Vimeo EMBED link here, for example:

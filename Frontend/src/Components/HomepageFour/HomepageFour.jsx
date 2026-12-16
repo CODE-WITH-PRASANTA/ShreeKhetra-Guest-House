@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import whyChoose1 from "../../assets/whychoose-1.webp";
-import whyChoose2 from "../../assets/whychoose-2.webp";
+import whyChoose1 from "../../assets/jagannath-3.webp";
+import whyChoose2 from "../../assets/jagannath-6.webp";
 import "./HomepageFour.css";
 
 const HomepageFour = () => {

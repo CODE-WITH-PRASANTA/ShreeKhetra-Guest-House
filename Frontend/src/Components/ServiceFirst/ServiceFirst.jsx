@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import homeAbout1 from "../../assets/image-5.webp";
-import homeAbout2 from "../../assets/image-6.webp";
+import homeAbout1 from "../../assets/jagannath-5.webp";
+import homeAbout2 from "../../assets/jagannath-2.webp";
 import serviceImage from "../../assets/image-2.webp";
 import "./ServiceFirst.css";
 

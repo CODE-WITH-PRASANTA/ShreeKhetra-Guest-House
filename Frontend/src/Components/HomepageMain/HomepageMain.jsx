@@ -1,12 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { API_BASE } from "../../config/api";
-import heroImage1 from "../../assets/image-5.webp";
-import heroImage2 from "../../assets/image-2.webp";
-import heroImage3 from "../../assets/image-3.webp";
-import heroImage4 from "../../assets/image-4.webp";
-import heroImage5 from "../../assets/image-1.webp";
-import heroImage6 from "../../assets/image-6.webp";
+import heroImage1 from "../../assets/jagannath-1.webp";
+import heroImage2 from "../../assets/jagannath-2.webp";
+import heroImage3 from "../../assets/jagannath-3.webp";
+import heroImage4 from "../../assets/jagannath-4.webp";
+import heroImage5 from "../../assets/jagannath-5.webp";
+import heroImage6 from "../../assets/jagannath-6.webp";
 import "./HomepageMain.css";
 
 const SLIDE_MS = 4000; // keep in sync with --slide-ms in the CSS

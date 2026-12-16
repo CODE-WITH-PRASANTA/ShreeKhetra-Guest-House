@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import faqImage from "../../assets/image.webp";
+import faqImage from "../../assets/jagannath-3.webp";
 import "./FaQFirst.css";
 
 const faqItems = [
