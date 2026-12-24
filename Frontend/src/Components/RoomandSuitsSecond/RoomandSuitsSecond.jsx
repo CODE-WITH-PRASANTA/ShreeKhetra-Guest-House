@@ -10,7 +10,7 @@ import {
   Tag,
   Images,
 } from "lucide-react";
-import { API_BASE } from "../../config/api";
+import { API_BASE, resolveMediaUrl } from "../../config/api";
 import { roomSlug, stripHtml, formatTime12h } from "../../utils/roomUtils";
 import "./RoomandSuitsSecond.css";
 
@@ -98,7 +98,7 @@ const RoomandSuitsSecond = () => {
                   ].filter(Boolean)
                 )
               );
-              const coverUrl = allImgs[0] ? `${API_BASE}${allImgs[0]}` : "";
+              const coverUrl = resolveMediaUrl(allImgs[0]);
               const slug = roomSlug(room.title);
               const detailUrl = `/rooms/${slug}`;
               const amenities = Array.isArray(room.amenities) ? room.amenities : [];

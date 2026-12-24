@@ -12,7 +12,7 @@ import {
   Star,
   Eye,
 } from "lucide-react";
-import { API_BASE } from "../../config/api";
+import { API_BASE, resolveMediaUrl } from "../../config/api";
 import "./TestimonialManagement.css";
 
 const EMPTY_FORM = {
@@ -115,7 +115,7 @@ const TestimonialManagement = () => {
       rating: Number(item.rating) || 5,
       isActive: item.isActive !== false,
       imageFile: null,
-      imagePreview: item.image ? `${API_BASE}${item.image}` : "",
+      imagePreview: resolveMediaUrl(item.image),
     });
     setModalOpen(true);
   };
@@ -364,7 +364,7 @@ const TestimonialManagement = () => {
                     <td>
                       <div className="tsm-clientCell">
                         <img
-                          src={`${API_BASE}${item.image}`}
+                          src={resolveMediaUrl(item.image)}
                           alt={item.name}
                           className="tsm-avatar"
                         />

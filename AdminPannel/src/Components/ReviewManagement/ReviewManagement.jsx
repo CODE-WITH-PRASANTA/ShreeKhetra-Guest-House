@@ -26,7 +26,7 @@ import {
   CheckCheck,
   Plus,
 } from "lucide-react";
-import { API_BASE } from "../../config/api";
+import { API_BASE, resolveMediaUrl } from "../../config/api";
 import "./ReviewManagement.css";
 
 const STATUS = { pending: "Pending", approved: "Approved", hidden: "Hidden" };
@@ -300,7 +300,7 @@ const ReviewCard = ({ r, index, onStatus, onFeature, onReply, onDelete }) => {
             </button>
           )}
         </div>
-        {r.photo && <img className="rv-photo" src={`${API_BASE}${r.photo}`} alt="Guest photo" loading="lazy" />}
+        {r.photo && <img className="rv-photo" src={resolveMediaUrl(r.photo)} alt="Guest photo" loading="lazy" />}
       </div>
 
       {r.reply && (

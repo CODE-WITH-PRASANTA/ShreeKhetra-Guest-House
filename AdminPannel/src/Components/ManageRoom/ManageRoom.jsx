@@ -20,7 +20,7 @@ import {
   Clock,
 } from "lucide-react";
 
-import { API_BASE } from "../../config/api";
+import { API_BASE, resolveMediaUrl } from "../../config/api";
 import "./ManageRoom.css";
 
 const stripHtml = (html = "") =>
@@ -335,7 +335,7 @@ const ManageRoom = () => {
                     {room.image ? (
                       <img
                         className="ManageRoom__roomImage"
-                        src={`${API_BASE}${room.image}`}
+                        src={resolveMediaUrl(room.image)}
                         alt={room.title}
                       />
                     ) : (

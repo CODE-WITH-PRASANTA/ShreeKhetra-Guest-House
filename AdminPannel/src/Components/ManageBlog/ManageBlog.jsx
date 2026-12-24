@@ -24,7 +24,7 @@ import {
   ChevronDown,
   Check,
 } from "lucide-react";
-import { API_BASE } from "../../config/api";
+import { API_BASE, resolveMediaUrl } from "../../config/api";
 import "./ManageBlog.css";
 
 const PAGE_SIZE = 6;
@@ -49,7 +49,7 @@ const StatCard = ({ icon: Icon, label, value, tone, index }) => (
 );
 
 const BlogCard = ({ blog, index, onEdit, onDelete, onToggle }) => {
-  const coverUrl = blog.coverImage ? `${API_BASE}${blog.coverImage}` : "";
+  const coverUrl = resolveMediaUrl(blog.coverImage);
   return (
     <article className="mb-item" style={{ "--i": index }}>
       <div className="mb-item-media">

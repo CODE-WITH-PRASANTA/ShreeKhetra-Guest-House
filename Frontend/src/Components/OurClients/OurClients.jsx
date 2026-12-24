@@ -10,7 +10,7 @@ import {
   Quote,
   MessageSquareHeart,
 } from "lucide-react";
-import { API_BASE } from "../../config/api";
+import { API_BASE, resolveMediaUrl } from "../../config/api";
 import "./OurClients.css";
 
 const RATING_LABELS = {
@@ -197,7 +197,7 @@ const OurClients = ({ showWriteForm = false }) => {
                           <div className="oc-avatar">
                             {client.photo ? (
                               <img
-                                src={`${API_BASE}${client.photo}`}
+                                src={resolveMediaUrl(client.photo)}
                                 alt={client.name}
                                 loading="lazy"
                               />

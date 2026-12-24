@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
-import { API_BASE } from "../../config/api";
+import { API_BASE, resolveMediaUrl } from "../../config/api";
 import "./Gallery.css";
 
 const categories = [
@@ -178,7 +178,7 @@ const Gallery = ({ onSave }) => {
     setTitle(photo.title);
     setCategory(photo.category);
     setLocation(photo.location);
-    setImage(photo.image ? `${API_BASE}${photo.image}` : "");
+    setImage(resolveMediaUrl(photo.image));
     setImageFile(null);
     setImageName("Previously uploaded image");
     setMessage("");
@@ -643,7 +643,7 @@ const Gallery = ({ onSave }) => {
                     <td>
                       <div className="gallery__thumbnail">
                         <img
-                          src={photo.image ? `${API_BASE}${photo.image}` : ""}
+                          src={resolveMediaUrl(photo.image)}
                           alt={photo.title}
                           loading="lazy"
                         />

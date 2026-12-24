@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { API_BASE } from "../../config/api";
+import { API_BASE, resolveMediaUrl } from "../../config/api";
 import "./HomepageEleventh.css";
 
 const formatDate = (d) =>
@@ -135,7 +135,7 @@ const HomepageEleventh = () => {
                 >
                   {featuredPost.coverImage && (
                     <img
-                      src={`${API_BASE}${featuredPost.coverImage}`}
+                      src={resolveMediaUrl(featuredPost.coverImage)}
                       alt={featuredPost.title}
                       loading="lazy"
                     />
@@ -182,7 +182,7 @@ const HomepageEleventh = () => {
                   >
                     {post.coverImage && (
                       <img
-                        src={`${API_BASE}${post.coverImage}`}
+                        src={resolveMediaUrl(post.coverImage)}
                         alt={post.title}
                         loading="lazy"
                       />

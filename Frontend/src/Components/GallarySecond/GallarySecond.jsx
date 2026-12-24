@@ -1,5 +1,5 @@
 import React from "react";
-import { API_BASE } from "../../config/api";
+import { resolveMediaUrl } from "../../config/api";
 import "./GallarySecond.css";
 
 const InstagramIcon = () => (
@@ -47,7 +47,7 @@ const GallarySecond = ({ photos = [] }) => {
               aria-label={`View ${item.title} on Instagram`}
             >
               <img
-                src={`${API_BASE}${item.image}`}
+                src={resolveMediaUrl(item.image)}
                 alt={item.title}
                 loading="lazy"
               />

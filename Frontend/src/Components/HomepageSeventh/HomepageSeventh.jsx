@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { API_BASE } from "../../config/api";
+import { API_BASE, resolveMediaUrl } from "../../config/api";
 import "./HomepageSeventh.css";
 
 const QuoteIcon = () => (
@@ -17,7 +17,7 @@ const QuoteIcon = () => (
 
 const TestimonialCard = ({ item }) => {
   const stars = "★".repeat(Math.max(1, Math.min(5, Math.round(item.rating || 5))));
-  const photoUrl = item.photo ? `${API_BASE}${item.photo}` : "";
+  const photoUrl = resolveMediaUrl(item.photo);
 
   return (
     <article className="testimonial-card">
