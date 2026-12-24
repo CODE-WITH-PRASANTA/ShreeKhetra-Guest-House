@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import aboutFourthImg from "../../assets/image-6.webp";
+import aboutFourthImg from "../../assets/jagannath-3.webp";
 import "./AboutFourth.css";
 
 const hotelBenefits = [

@@ -1,6 +1,13 @@
 import React from "react";
 import "./AboutNineth.css";
 
+import jagannath1 from "../../assets/jagannath-1.webp";
+import jagannath2 from "../../assets/jagannath-2.webp";
+import jagannath3 from "../../assets/jagannath-3.webp";
+import jagannath4 from "../../assets/jagannath-4.webp";
+import jagannath5 from "../../assets/jagannath-5.webp";
+import jagannath6 from "../../assets/jagannath-6.webp";
+
 /* =========================================
    CUSTOM INSTAGRAM SVG ICON
    No external icon package required
@@ -26,22 +33,6 @@ const InstagramIcon = ({ size = 24 }) => {
   );
 };
 
-const ArrowIcon = ({ size = 16 }) => (
-  <svg
-    width={size}
-    height={size}
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2.2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <path d="M5 12h14M13 6l6 6-6 6" />
-  </svg>
-);
-
 /* =========================================
    GALLERY IMAGES
 ========================================= */
@@ -49,39 +40,33 @@ const ArrowIcon = ({ size = 16 }) => (
 const galleryImages = [
   {
     id: 1,
-    image:
-      "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=900&q=85",
-    alt: "Luxury outdoor hotel terrace",
+    image: jagannath1,
+    alt: "Shree Jagannath Temple and sacred heritage view 1",
   },
   {
     id: 2,
-    image:
-      "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=900&q=85",
-    alt: "Elegant hotel bedroom",
+    image: jagannath2,
+    alt: "Shree Jagannath Temple and sacred heritage view 2",
   },
   {
     id: 3,
-    image:
-      "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=900&q=85",
-    alt: "Premium modern bedroom",
+    image: jagannath3,
+    alt: "Shree Jagannath Temple and sacred heritage view 3",
   },
   {
     id: 4,
-    image:
-      "https://images.unsplash.com/photo-1615874694520-474822394e73?auto=format&fit=crop&w=900&q=85",
-    alt: "Luxury contemporary hotel interior",
+    image: jagannath4,
+    alt: "Shree Jagannath Temple and sacred heritage view 4",
   },
   {
     id: 5,
-    image:
-      "https://images.unsplash.com/photo-1617104678098-de229db51175?auto=format&fit=crop&w=900&q=85",
-    alt: "Beautiful luxury bedroom",
+    image: jagannath5,
+    alt: "Shree Jagannath Temple and sacred heritage view 5",
   },
   {
     id: 6,
-    image:
-      "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=85",
-    alt: "Luxury hotel living space",
+    image: jagannath6,
+    alt: "Shree Jagannath Temple and sacred heritage view 6",
   },
 ];
 
@@ -108,6 +93,7 @@ const GalleryCard = ({ item, hidden = false }) => (
         width="340"
         height="240"
         loading={hidden ? "lazy" : "eager"}
+        decoding="async"
         draggable="false"
       />
 
@@ -138,8 +124,14 @@ const AboutNineth = () => {
     <section className="about-nineth">
       {/* Decorative background */}
       <div className="about-nineth-pattern" aria-hidden="true"></div>
-      <span className="about-nineth-glow about-nineth-glow--teal" aria-hidden="true"></span>
-      <span className="about-nineth-glow about-nineth-glow--gold" aria-hidden="true"></span>
+      <span
+        className="about-nineth-glow about-nineth-glow--teal"
+        aria-hidden="true"
+      ></span>
+      <span
+        className="about-nineth-glow about-nineth-glow--gold"
+        aria-hidden="true"
+      ></span>
 
       {/* =====================================
           HEADER
@@ -194,7 +186,7 @@ const AboutNineth = () => {
       </div>
 
       {/* =====================================
-          BOTTOM DETAIL + BUTTON
+          BOTTOM DETAIL
       ===================================== */}
 
       <div className="about-nineth-bottom">
@@ -206,8 +198,6 @@ const AboutNineth = () => {
 
         <span className="about-nineth-bottom-line" />
       </div>
-
-     
     </section>
   );
 };

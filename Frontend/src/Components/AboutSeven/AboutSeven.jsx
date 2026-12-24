@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import aboutSevenImg from "../../assets/image-5.webp";
+import aboutSevenImg from "../../assets/jagannath-5.webp";
 import "./AboutSeven.css";
 
 /* ---------- Icons ---------- */
