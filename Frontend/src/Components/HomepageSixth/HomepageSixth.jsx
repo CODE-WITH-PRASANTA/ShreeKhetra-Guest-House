@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import offerImage from "../../assets/image-2.webp";
 import "./HomepageSixth.css";
+
+const OFFER_IMAGE =
+  "https://pub-12eec17d75bd419bb184af852fe16042.r2.dev/assets/image-2.webp";
 
 const HomepageSixth = () => {
   const sectionRef = useRef(null);
@@ -133,7 +135,7 @@ const HomepageSixth = () => {
           <div className="offers-image-wrapper">
             <div className="offers-image">
               <img
-                src={offerImage}
+                src={OFFER_IMAGE}
                 alt="Best guest house in Puri near sea beach and Jagannath Temple special stay offer"
                 loading="lazy"
               />

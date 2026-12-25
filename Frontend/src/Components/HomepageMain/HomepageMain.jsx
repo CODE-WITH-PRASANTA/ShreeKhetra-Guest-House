@@ -1,54 +1,56 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { API_BASE } from "../../config/api";
-import heroImage1 from "../../assets/jagannath-1.webp";
-import heroImage2 from "../../assets/jagannath-2.webp";
-import heroImage3 from "../../assets/jagannath-3.webp";
-import heroImage4 from "../../assets/jagannath-4.webp";
-import heroImage5 from "../../assets/jagannath-5.webp";
-import heroImage6 from "../../assets/jagannath-6.webp";
 import "./HomepageMain.css";
+
+const R2_BASE = "https://pub-12eec17d75bd419bb184af852fe16042.r2.dev/assets";
+const HERO_IMAGE_1 = `${R2_BASE}/jagannath-1.webp`;
+const HERO_IMAGE_2 = `${R2_BASE}/jagannath-2.webp`;
+const HERO_IMAGE_3 = `${R2_BASE}/jagannath-3.webp`;
+const HERO_IMAGE_4 = `${R2_BASE}/jagannath-4.webp`;
+const HERO_IMAGE_5 = `${R2_BASE}/jagannath-5.webp`;
+const HERO_IMAGE_6 = `${R2_BASE}/jagannath-6.webp`;
 
 const SLIDE_MS = 4000; // keep in sync with --slide-ms in the CSS
 
 const slides = [
   {
-    image: heroImage1,
+    image: HERO_IMAGE_1,
     subtitle: "Best Guest House in Puri · Near Jagannath Temple",
     title: "Welcome to Your Comfortable Stay in Puri, Odisha",
     description:
       "Experience a peaceful and affordable stay near Jagannath Temple with warm hospitality, clean rooms, and easy guest house booking in Puri.",
   },
   {
-    image: heroImage2,
+    image: HERO_IMAGE_2,
     subtitle: "Puri Guest House Low Price · Budget & Family Friendly",
     title: "Your Perfect Family Guest House in the Heart of Puri",
     description:
       "Enjoy comfort, convenience and hospitality in Puri with spacious family rooms, low-price sea beach stays, and value options under 1000.",
   },
   {
-    image: heroImage3,
+    image: HERO_IMAGE_3,
     subtitle: "Top Hotels in Puri Near Sea Beach · Low Price for Family",
     title: "Enjoy Comfort, Convenience and Hospitality in Puri",
     description:
       "Book your budget-friendly accommodation in Puri today and stay close to the sacred temple, calm mornings, and Puri Sea Beach.",
   },
   {
-    image: heroImage4,
+    image: HERO_IMAGE_4,
     subtitle: "Guest House in Puri Near Jagannath Temple",
     title: "Experience a Peaceful and Affordable Stay Near Jagannath Temple",
     description:
       "Designed for families, pilgrims, and travelers seeking the best guest house in Puri at honest, low prices with seamless booking.",
   },
   {
-    image: heroImage5,
+    image: HERO_IMAGE_5,
     subtitle: "Puri Hotel Near Sea Beach Low Price Under 1000 & Family Stays",
     title: "Your Perfect Family Guest House in the Heart of Puri",
     description:
       "From budget rooms under 1000 near the sea beach to comfortable family stays, enjoy dependable care throughout your Puri trip.",
   },
   {
-    image: heroImage6,
+    image: HERO_IMAGE_6,
     subtitle: "Top & Luxury Hotels in Puri Near Sea Beach",
     title: "Book Your Budget-Friendly Accommodation in Puri Today",
     description:

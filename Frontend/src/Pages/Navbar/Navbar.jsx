@@ -1,8 +1,9 @@
-
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import logo from "../../assets/SriKshetra Residency 03.webp";
 import "./Navbar.css";
+
+const LOGO_IMG =
+  "https://pub-12eec17d75bd419bb184af852fe16042.r2.dev/assets/SriKshetra%20Residency%2003.webp";
 
 /* ---------- Menu data ---------- */
 const NAV_ITEMS = [
@@ -162,7 +163,7 @@ const Navbar = () => {
           >
             <span className="navbar__logo">
               <img
-                src={logo}
+                src={LOGO_IMG}
                 alt="SriKshetra Residency Puri"
                 className="navbar__logo-img"
                 draggable="false"
@@ -263,7 +264,7 @@ const Navbar = () => {
 
           <span className="navbar__drawer-logo">
             <img
-              src={logo}
+              src={LOGO_IMG}
               alt="SriKshetra Residency"
               className="navbar__drawer-logo-img"
             />

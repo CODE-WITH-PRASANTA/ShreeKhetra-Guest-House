@@ -1,7 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
-import whyChoose1 from "../../assets/jagannath-3.webp";
-import whyChoose2 from "../../assets/jagannath-6.webp";
 import "./HomepageFour.css";
+
+const WHY_CHOOSE_1 =
+  "https://pub-12eec17d75bd419bb184af852fe16042.r2.dev/assets/jagannath-3.webp";
+const WHY_CHOOSE_2 =
+  "https://pub-12eec17d75bd419bb184af852fe16042.r2.dev/assets/jagannath-6.webp";
 
 const HomepageFour = () => {
   const sectionRef = useRef(null);
@@ -115,14 +118,14 @@ const HomepageFour = () => {
 
           <div className="why-image-card why-image-one">
             <img
-              src={whyChoose1}
+              src={WHY_CHOOSE_1}
               alt="Srikshetra Residency guest house booking in Puri dining and hospitality"
             />
           </div>
 
           <div className="why-image-card why-image-two">
             <img
-              src={whyChoose2}
+              src={WHY_CHOOSE_2}
               alt="Top and luxury hotels in Puri near sea beach at Srikshetra Residency"
             />
           </div>

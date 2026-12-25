@@ -1,7 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
-import homeAbout1 from "../../assets/jagannath-6.webp";
-import homeAbout2 from "../../assets/jagannath-1.webp";
 import "./HomepageSec.css";
+
+const HOME_ABOUT_1 =
+  "https://pub-12eec17d75bd419bb184af852fe16042.r2.dev/assets/jagannath-6.webp";
+const HOME_ABOUT_2 =
+  "https://pub-12eec17d75bd419bb184af852fe16042.r2.dev/assets/jagannath-1.webp";
 
 const HomepageSec = () => {
   const sectionRef = useRef(null);
@@ -86,7 +89,7 @@ const HomepageSec = () => {
           {/* Main Guest House Image */}
           <div className="about-main-image">
             <img
-              src={homeAbout1}
+              src={HOME_ABOUT_1}
               alt="Best guest house in Puri near Jagannath Temple comfortable room"
             />
             <div className="image-overlay"></div>
@@ -104,7 +107,7 @@ const HomepageSec = () => {
           {/* Second Coastal Stay Image */}
           <div className="about-secondary-image">
             <img
-              src={homeAbout2}
+              src={HOME_ABOUT_2}
               alt="Top and luxury hotels in Puri near sea beach for family stay"
             />
             <div className="image-overlay"></div>

@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
-import faqImage from "../../assets/jagannath-3.webp";
 import "./FaQFirst.css";
+
+const FAQ_IMAGE =
+  "https://pub-12eec17d75bd419bb184af852fe16042.r2.dev/assets/jagannath-3.webp";
 
 const faqItems = [
   {
@@ -58,7 +60,7 @@ const FaqFirst = () => {
         <div className="faq-first-visual">
           <div className="faq-first-image">
             <img
-              src={faqImage}
+              src={FAQ_IMAGE}
               alt="Srikshetra Residency - Best guest house in Puri near Jagannath Temple and sea beach"
               loading="lazy"
             />

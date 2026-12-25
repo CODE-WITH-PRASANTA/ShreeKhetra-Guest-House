@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react'
 import './PageLoader.css'
-import logo from '../../assets/SriKshetra Residency 03.webp'
+
+const LOGO_IMG =
+  'https://pub-12eec17d75bd419bb184af852fe16042.r2.dev/assets/SriKshetra%20Residency%2003.webp'
 
 const LOAD_TIME = 1500 // loading time = 1.5 sec
 const EXIT_TIME = 1200 // smooth pearl + iris ending
@@ -87,7 +89,7 @@ const PageLoader = ({ onFinish }) => {
           </div>
 
           <div className="PageLoader-inner">
-            <img className="PageLoader-logo" src={logo} alt="SriKshetra Residency" />
+            <img className="PageLoader-logo" src={LOGO_IMG} alt="SriKshetra Residency" />
             <span className="PageLoader-shine" />
           </div>
         </div>
