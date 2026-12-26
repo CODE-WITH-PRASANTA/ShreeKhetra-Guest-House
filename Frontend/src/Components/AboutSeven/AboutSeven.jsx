@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
-import aboutSevenImg from "../../assets/jagannath-5.webp";
 import "./AboutSeven.css";
+
+const ABOUT_SEVEN_IMG =
+  "https://pub-12eec17d75bd419bb184af852fe16042.r2.dev/assets/jagannath-5.webp";
 
 /* ---------- Icons ---------- */
 const Icon = ({ name, size = 18 }) => {
@@ -296,7 +298,7 @@ const AboutSeven = () => {
       {/* ================= LEFT IMAGE ================= */}
       <div className="about-seven-image">
         <img
-          src={aboutSevenImg}
+          src={ABOUT_SEVEN_IMG}
           alt="Srikshetra Residency - Best guest house in Puri near Jagannath Temple and sea beach"
           loading="lazy"
         />

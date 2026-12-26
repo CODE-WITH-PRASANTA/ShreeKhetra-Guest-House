@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { API_BASE } from "../../config/api";
+import { API_BASE, resolveMediaUrl } from "../../config/api";
 import { roomSlug } from "../../utils/roomUtils";
 import "./AboutFifth.css";
 
@@ -133,7 +133,7 @@ const AboutFifth = () => {
           <div className="about-fifth__grid">
             {featuredRooms.map((room, index) => {
               const imgPath = room.image || room.images?.[0] || "";
-              const imgSrc = imgPath ? `${API_BASE}${imgPath}` : "";
+              const imgSrc = resolveMediaUrl(imgPath);
               const finalPrice =
                 room.finalPrice !== undefined
                   ? room.finalPrice

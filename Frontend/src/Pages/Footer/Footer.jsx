@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import logo from "../../assets/SriKshetra Residency 03.webp"; // adjust path if your assets folder differs
 import "./Footer.css";
+
+const LOGO_IMG =
+  "https://pub-12eec17d75bd419bb184af852fe16042.r2.dev/assets/SriKshetra%20Residency%2003.webp";
 
 /* ---------- Footer data (same sections as the navbar) ---------- */
 const QUICK_LINKS = [
@@ -158,7 +160,7 @@ const FooterBrand = () => {
   return (
     <div className="footer__brand">
       <Link to="/" className="footer__logo" aria-label="SriKshetra Residency, Puri - Home">
-        <img src={logo} alt="SriKshetra Residency Puri" className="footer__logo-img" draggable="false" />
+        <img src={LOGO_IMG} alt="SriKshetra Residency Puri" className="footer__logo-img" draggable="false" />
       </Link>
 
       <p className="footer__about">

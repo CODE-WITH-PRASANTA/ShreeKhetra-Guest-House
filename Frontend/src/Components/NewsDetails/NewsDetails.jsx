@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { API_BASE } from "../../config/api";
+import { resolveMediaUrl } from "../../config/api";
 import "./NewsDetails.css";
 
 const formatDate = (d) =>
@@ -116,9 +116,7 @@ const NewsDetails = ({ blogs = [], selectedBlog = null, onSelectBlog }) => {
     2,
     "0"
   );
-  const coverUrl = selectedBlog.coverImage
-    ? `${API_BASE}${selectedBlog.coverImage}`
-    : "";
+  const coverUrl = resolveMediaUrl(selectedBlog.coverImage);
 
   return (
     <section className="news-details-page" id="news-article" ref={pageRef}>
@@ -321,7 +319,7 @@ const NewsDetails = ({ blogs = [], selectedBlog = null, onSelectBlog }) => {
                     {post.coverImage && (
                       <div className="news-recent-image">
                         <img
-                          src={`${API_BASE}${post.coverImage}`}
+                          src={resolveMediaUrl(post.coverImage)}
                           alt={post.title}
                         />
                       </div>

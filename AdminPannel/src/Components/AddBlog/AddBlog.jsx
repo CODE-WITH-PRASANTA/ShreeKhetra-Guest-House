@@ -31,7 +31,7 @@ import "tinymce/plugins/table";
 import "tinymce/plugins/help";
 import "tinymce/plugins/wordcount";
 
-import { API_BASE } from "../../config/api";
+import { API_BASE, resolveMediaUrl } from "../../config/api";
 import "./AddBlog.css";
 
 const INITIAL = {
@@ -193,7 +193,7 @@ const AddBlog = () => {
         setRemovedExistingImage(false);
         setImage(
           b.coverImage
-            ? { file: null, url: `${API_BASE}${b.coverImage}`, existing: true }
+            ? { file: null, url: resolveMediaUrl(b.coverImage), existing: true }
             : null
         );
       } catch (err) {

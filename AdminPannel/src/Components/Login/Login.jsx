@@ -15,10 +15,11 @@ import {
 import { FaUser } from "react-icons/fa";
 
 import "./Login.css";
-import cultureImage from "../../assets/login.png";
 import { API_BASE } from "../../config/api";
 import { getToken, setAuthSession, clearAuthSession } from "../../utils/auth";
 
+const CULTURE_IMAGE =
+  "https://pub-12eec17d75bd419bb184af852fe16042.r2.dev/assets/login%20(1).webp";
 const BRAND_NAME = "Shreekhetra Guest House";
 
 const Login = () => {
@@ -149,7 +150,7 @@ const Login = () => {
         <div
           className="Login-brand-section"
           style={{
-            backgroundImage: `linear-gradient(180deg, rgba(7, 18, 52, 0.78) 0%, rgba(8, 26, 77, 0.93) 100%), url(${cultureImage})`,
+            backgroundImage: `linear-gradient(180deg, rgba(7, 18, 52, 0.78) 0%, rgba(8, 26, 77, 0.93) 100%), url(${CULTURE_IMAGE})`,
           }}
         >
           <div className="Login-brand-header">

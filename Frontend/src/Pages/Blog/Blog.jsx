@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import Breadcrumb from "../../Components/Breadcrumb/Breadcrumb";
 import NewsDetailsComment from "../../Components/NewsDetailsComment/NewsDetailsComment";
-import { API_BASE } from "../../config/api";
+import { API_BASE, resolveMediaUrl } from "../../config/api";
 import "./Blog.css";
 
 const formatDate = (d) =>
@@ -120,7 +120,7 @@ const Blog = () => {
     );
   }
 
-  const coverUrl = blog.coverImage ? `${API_BASE}${blog.coverImage}` : "";
+  const coverUrl = resolveMediaUrl(blog.coverImage);
   const isHtml = /<[a-z][\s\S]*>/i.test(blog.content || "");
 
   return (
@@ -311,7 +311,7 @@ const Blog = () => {
                       >
                         {item.coverImage && (
                           <img
-                            src={`${API_BASE}${item.coverImage}`}
+                            src={resolveMediaUrl(item.coverImage)}
                             alt={item.title}
                             loading="lazy"
                           />

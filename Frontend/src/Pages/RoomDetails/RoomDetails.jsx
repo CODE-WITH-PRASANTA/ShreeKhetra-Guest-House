@@ -43,7 +43,7 @@ import {
   BedDouble,
 } from "lucide-react";
 import Breadcrumb from "../../Components/Breadcrumb/Breadcrumb";
-import { API_BASE } from "../../config/api";
+import { API_BASE, resolveMediaUrl } from "../../config/api";
 import { formatTime12h } from "../../utils/roomUtils";
 import "./RoomDetails.css";
 
@@ -313,7 +313,7 @@ const RoomDetails = () => {
         ].filter(Boolean)
       )
     );
-    return paths.map((p) => `${API_BASE}${p}`);
+    return paths.map((p) => resolveMediaUrl(p));
   }, [room]);
 
   const finalPrice = useMemo(() => {

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { API_BASE } from "../../config/api";
+import { API_BASE, resolveMediaUrl } from "../../config/api";
 import "./HomepageEighth.css";
 
 const SLOT_CLASSES = [
@@ -34,7 +34,7 @@ const HomepageEighth = () => {
           setGalleryImages(
             photos.slice(0, 6).map((p, index) => ({
               id: p._id || index,
-              image: p.image ? `${API_BASE}${p.image}` : "",
+              image: resolveMediaUrl(p.image),
               title: p.title || "Gallery Photo",
               category: p.category || "Gallery",
               className: SLOT_CLASSES[index % SLOT_CLASSES.length],

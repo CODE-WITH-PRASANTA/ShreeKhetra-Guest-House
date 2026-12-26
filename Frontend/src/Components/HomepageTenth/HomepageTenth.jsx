@@ -1,6 +1,8 @@
-import React, { useEffect, useRef, useState } from "react";
-import bgTourImage from "../../assets/jagannath-2.webp";
+  import React, { useEffect, useRef, useState } from "react";
 import "./HomepageTenth.css";
+
+const BG_TOUR_IMAGE =
+  "https://pub-12eec17d75bd419bb184af852fe16042.r2.dev/assets/jagannath-2.webp";
 
 // Paste your YouTube / Vimeo EMBED link here, for example:
 // "https://www.youtube.com/embed/YOUR_VIDEO_ID"
@@ -62,7 +64,7 @@ const HomepageTenth = () => {
       {/* Background Image with Overlay */}
       <div className="hero-tenth-bg">
         <img
-          src={bgTourImage}
+          src={BG_TOUR_IMAGE}
           alt="Best guest house in Puri near Jagannath Temple and sea beach virtual tour"
           loading="lazy"
         />

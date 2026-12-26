@@ -27,22 +27,24 @@ import {
   Filter,
   ClipboardList,
 } from "lucide-react";
-import heroImg from "../../assets/hero.png";
-import loginImg from "../../assets/login.png";
-import residencyImg from "../../assets/SriKshetra Residency 03.png";
 import { API_BASE } from "../../config/api";
 import "./DailyBooking.css";
 
+const R2_BASE = "https://pub-12eec17d75bd419bb184af852fe16042.r2.dev/assets";
+const HERO_IMG = `${R2_BASE}/hero%20(1).webp`;
+const LOGIN_IMG = `${R2_BASE}/login%20(1).webp`;
+const RESIDENCY_IMG = `${R2_BASE}/SriKshetra%20Residency%2003.webp`;
+
 const ROOMS = [
-  { name: "Deluxe AC Double Room", rate: 2500, img: residencyImg },
-  { name: "Sea View Room", rate: 3200, img: heroImg },
-  { name: "Family Suite", rate: 3800, img: loginImg },
-  { name: "Standard Non-AC Room", rate: 1500, img: residencyImg },
-  { name: "Standard Room", rate: 1500, img: residencyImg },
-  { name: "Deluxe Room", rate: 2500, img: residencyImg },
-  { name: "Premium Room", rate: 3200, img: heroImg },
-  { name: "Family Room", rate: 3800, img: loginImg },
-  { name: "Suite Room", rate: 4500, img: heroImg },
+  { name: "Deluxe AC Double Room", rate: 2500, img: RESIDENCY_IMG },
+  { name: "Sea View Room", rate: 3200, img: HERO_IMG },
+  { name: "Family Suite", rate: 3800, img: LOGIN_IMG },
+  { name: "Standard Non-AC Room", rate: 1500, img: RESIDENCY_IMG },
+  { name: "Standard Room", rate: 1500, img: RESIDENCY_IMG },
+  { name: "Deluxe Room", rate: 2500, img: RESIDENCY_IMG },
+  { name: "Premium Room", rate: 3200, img: HERO_IMG },
+  { name: "Family Room", rate: 3800, img: LOGIN_IMG },
+  { name: "Suite Room", rate: 4500, img: HERO_IMG },
 ];
 const roomOf = (name) => ROOMS.find((r) => r.name === name) || ROOMS[0];
 
@@ -799,7 +801,7 @@ const DailyBooking = () => {
               <button
                 type="button"
                 className="db-btn db-btn--primary"
-                onClick={() => changeStatus(detail.id, NEXT_ACTION[detail.status].to)}
+                onClick={() => changeStatus(detail._id, NEXT_ACTION[detail.status].to)}
               >
                 {React.createElement(NEXT_ACTION[detail.status].icon, { size: 16 })}
                 {NEXT_ACTION[detail.status].label}

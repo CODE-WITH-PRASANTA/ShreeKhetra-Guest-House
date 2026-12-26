@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import RoomShowcaseImg from "../../assets/home-4.webp";
 import "./RoomandSuitsFourth.css";
+
+const ROOM_SHOWCASE_IMG =
+  "https://pub-12eec17d75bd419bb184af852fe16042.r2.dev/assets/home-4.webp";
 
 const FeatureIcon = ({ type }) => {
   const common = {
@@ -189,7 +191,7 @@ const RoomandSuitsFourth = () => {
           <div className="RoomFourth__image-wrapper">
             <div className="RoomFourth__image-frame">
               <img
-                src={RoomShowcaseImg}
+                src={ROOM_SHOWCASE_IMG}
                 alt="Clean and hygienic family guest house rooms in Puri near Jagannath Temple and Puri Sea Beach"
                 loading="lazy"
               />

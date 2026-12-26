@@ -26,8 +26,10 @@ import {
   Quote,
 } from "lucide-react";
 
-import logo from "../../assets/SriKshetra Residency 03.png";
 import "./Sidebar.css";
+
+const LOGO_IMG =
+  "https://pub-12eec17d75bd419bb184af852fe16042.r2.dev/assets/SriKshetra%20Residency%2003.webp";
 
 const NAV_ITEMS = [
   {
@@ -222,7 +224,7 @@ const Sidebar = ({
           <div className="HealthySidebar-brand">
             <div className="HealthySidebar-logo-ring">
               <img
-                src={logo}
+                src={LOGO_IMG}
                 alt={`${brandName} Logo`}
                 className="HealthySidebar-logo"
               />

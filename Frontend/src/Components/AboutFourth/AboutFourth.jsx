@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
-import aboutFourthImg from "../../assets/jagannath-3.webp";
 import "./AboutFourth.css";
+
+const ABOUT_FOURTH_IMG =
+  "https://pub-12eec17d75bd419bb184af852fe16042.r2.dev/assets/jagannath-3.webp";
 
 const hotelBenefits = [
   "Guest House in Puri Near Jagannath Temple",
@@ -97,7 +99,7 @@ const AboutFourth = () => {
         <div className="about-fourth__visual">
           <div className="about-fourth__image-frame">
             <img
-              src={aboutFourthImg}
+              src={ABOUT_FOURTH_IMG}
               alt="Srikshetra Residency - Best guest house in Puri near Jagannath Temple and sea beach"
               className="about-fourth__image"
               loading="lazy"

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { API_BASE } from "../../config/api";
+import { API_BASE, resolveMediaUrl } from "../../config/api";
 import "./HomepageNineth.css";
 
 const SocialIcon = ({ type }) => {
@@ -57,7 +57,7 @@ const HomepageNineth = () => {
     id: m._id,
     name: m.name,
     role: m.role,
-    image: m.image?.startsWith("http") ? m.image : `${API_BASE}${m.image}`,
+    image: resolveMediaUrl(m.image),
     social: m.social || {},
   }));
 

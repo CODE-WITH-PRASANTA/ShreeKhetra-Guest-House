@@ -1,8 +1,12 @@
 import React, { useEffect, useRef, useState } from "react";
-import homeAbout1 from "../../assets/jagannath-5.webp";
-import homeAbout2 from "../../assets/jagannath-2.webp";
-import serviceImage from "../../assets/image-2.webp";
 import "./ServiceFirst.css";
+
+const HOME_ABOUT_1 =
+  "https://pub-12eec17d75bd419bb184af852fe16042.r2.dev/assets/jagannath-3.webp";
+const HOME_ABOUT_2 =
+  "https://pub-12eec17d75bd419bb184af852fe16042.r2.dev/assets/jagannath-2.webp";
+const SERVICE_IMAGE =
+  "https://pub-12eec17d75bd419bb184af852fe16042.r2.dev/assets/image-2.webp";
 
 /* =========================================
    FACILITY ICONS
@@ -126,7 +130,7 @@ const detailedFacilities = [
     title: "Experience a Peaceful and Affordable Stay Near Jagannath Temple",
     description:
       "Plan your spiritual journey to Jagannath Dham at our guest house, trusted among choices for the best guest house in Puri. Enjoy affordable rooms near Jagannath Temple, a peaceful stay in Jagannath Dham, and budget options for pilgrims and families.",
-    image: homeAbout1,
+    image: HOME_ABOUT_1,
     imageAlt:
       "Affordable rooms near Jagannath Temple and best guest house in Puri",
     features: [
@@ -144,7 +148,7 @@ const detailedFacilities = [
     title: "Your Perfect Family Guest House in the Heart of Puri",
     description:
       "A best budget guest house in Puri for families and a family-friendly guest house in Puri, Odisha. Choose from Puri hotels near beach low price for family, Puri hotels near beach for family, and affordable accommodation for group travellers.",
-    image: homeAbout2,
+    image: HOME_ABOUT_2,
     imageAlt:
       "Family-friendly guest house in Puri Odisha and Puri hotels near beach for family",
     features: [
@@ -162,7 +166,7 @@ const detailedFacilities = [
     title: "Enjoy Comfort, Convenience and Hospitality in Puri",
     description:
       "Book your budget-friendly accommodation in Puri today and explore top hotels in Puri near sea beach, luxury hotels in Puri near sea beach, and famous tourist attractions near our guest house with effortless online guest house booking in Puri.",
-    image: serviceImage,
+    image: SERVICE_IMAGE,
     imageAlt:
       "Top and luxury hotels in Puri near sea beach and tourist attractions near Puri Beach",
     features: [

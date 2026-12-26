@@ -13,7 +13,7 @@ import {
   UserX,
   Globe,
 } from "lucide-react";
-import { API_BASE } from "../../config/api";
+import { API_BASE, resolveMediaUrl } from "../../config/api";
 import "./TeamManagement.css";
 
 const EMPTY_FORM = {
@@ -111,7 +111,7 @@ const TeamManagement = () => {
       instagram: member.social?.instagram || "",
       isActive: member.isActive !== false,
       imageFile: null,
-      imagePreview: member.image ? `${API_BASE}${member.image}` : "",
+      imagePreview: resolveMediaUrl(member.image),
     });
     setModalOpen(true);
   };
@@ -364,7 +364,7 @@ const TeamManagement = () => {
                     <td>
                       <div className="tm-memberCell">
                         <img
-                          src={`${API_BASE}${m.image}`}
+                          src={resolveMediaUrl(m.image)}
                           alt={m.name}
                           className="tm-avatar"
                         />

@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { API_BASE } from "../../config/api";
+import { resolveMediaUrl } from "../../config/api";
 import "./NewsSidebar.css";
 
 const NewsSidebar = ({ blogs = [], loading = false }) => {
@@ -16,9 +16,7 @@ const NewsSidebar = ({ blogs = [], loading = false }) => {
             </div>
           ) : blogs.length > 0 ? (
             blogs.map((post, index) => {
-              const imageUrl = post.coverImage
-                ? `${API_BASE}${post.coverImage}`
-                : "";
+              const imageUrl = resolveMediaUrl(post.coverImage);
               const publishedCount = (post.comments || []).filter(
                 (c) => c.status === "published"
               ).length;

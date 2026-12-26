@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { API_BASE } from "../../config/api";
+import { API_BASE, resolveMediaUrl } from "../../config/api";
 import "./AboutEight.css";
 
 /* ---------- Icons ---------- */
@@ -89,7 +89,7 @@ const AboutEight = () => {
               role: t.role,
               message: t.message,
               rating: Math.min(5, Math.max(1, Number(t.rating) || 5)),
-              image: t.image?.startsWith("http") ? t.image : `${API_BASE}${t.image}`,
+              image: resolveMediaUrl(t.image),
             }))
           );
         }

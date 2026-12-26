@@ -1,12 +1,13 @@
 import React from "react";
 import "./AboutNineth.css";
 
-import jagannath1 from "../../assets/jagannath-1.webp";
-import jagannath2 from "../../assets/jagannath-2.webp";
-import jagannath3 from "../../assets/jagannath-3.webp";
-import jagannath4 from "../../assets/jagannath-4.webp";
-import jagannath5 from "../../assets/jagannath-5.webp";
-import jagannath6 from "../../assets/jagannath-6.webp";
+const R2_BASE = "https://pub-12eec17d75bd419bb184af852fe16042.r2.dev/assets";
+const JAGANNATH_1 = `${R2_BASE}/jagannath-1.webp`;
+const JAGANNATH_2 = `${R2_BASE}/jagannath-2.webp`;
+const JAGANNATH_3 = `${R2_BASE}/jagannath-3.webp`;
+const JAGANNATH_4 = `${R2_BASE}/jagannath-4.webp`;
+const JAGANNATH_5 = `${R2_BASE}/jagannath-5.webp`;
+const JAGANNATH_6 = `${R2_BASE}/jagannath-6.webp`;
 
 /* =========================================
    CUSTOM INSTAGRAM SVG ICON
@@ -40,32 +41,32 @@ const InstagramIcon = ({ size = 24 }) => {
 const galleryImages = [
   {
     id: 1,
-    image: jagannath1,
+    image: JAGANNATH_1,
     alt: "Shree Jagannath Temple and sacred heritage view 1",
   },
   {
     id: 2,
-    image: jagannath2,
+    image: JAGANNATH_2,
     alt: "Shree Jagannath Temple and sacred heritage view 2",
   },
   {
     id: 3,
-    image: jagannath3,
+    image: JAGANNATH_3,
     alt: "Shree Jagannath Temple and sacred heritage view 3",
   },
   {
     id: 4,
-    image: jagannath4,
+    image: JAGANNATH_4,
     alt: "Shree Jagannath Temple and sacred heritage view 4",
   },
   {
     id: 5,
-    image: jagannath5,
+    image: JAGANNATH_5,
     alt: "Shree Jagannath Temple and sacred heritage view 5",
   },
   {
     id: 6,
-    image: jagannath6,
+    image: JAGANNATH_6,
     alt: "Shree Jagannath Temple and sacred heritage view 6",
   },
 ];

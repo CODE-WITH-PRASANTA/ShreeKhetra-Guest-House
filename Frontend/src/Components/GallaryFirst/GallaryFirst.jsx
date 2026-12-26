@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { API_BASE } from "../../config/api";
+import { resolveMediaUrl } from "../../config/api";
 import "./GallaryFirst.css";
 
 const GallaryFirst = ({ photos = [], loading = false }) => {
@@ -73,7 +73,7 @@ const GallaryFirst = ({ photos = [], loading = false }) => {
                 style={{ "--delay": `${index * 120}ms` }}
               >
                 <img
-                  src={`${API_BASE}${item.image}`}
+                  src={resolveMediaUrl(item.image)}
                   alt={item.title}
                   loading="lazy"
                 />

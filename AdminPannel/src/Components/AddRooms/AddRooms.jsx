@@ -56,7 +56,7 @@ import {
   Sparkles,
   Droplets,
 } from "lucide-react";
-import { API_BASE } from "../../config/api";
+import { API_BASE, resolveMediaUrl } from "../../config/api";
 import "./AddRooms.css";
 
 const AMENITIES = [
@@ -193,7 +193,7 @@ const AddRooms = ({ onSave }) => {
         setGalleryItems(
           existingPaths.map((p, idx) => ({
             id: `existing-${idx}-${p}`,
-            url: `${API_BASE}${p}`,
+            url: resolveMediaUrl(p),
             existingPath: p,
             name: p.split("/").pop() || `Room photo ${idx + 1}`,
           }))

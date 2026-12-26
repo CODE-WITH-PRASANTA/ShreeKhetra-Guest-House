@@ -1,10 +1,11 @@
-
 import React from "react";
 import { Link } from "react-router-dom";
 import { FaHome, FaChevronRight } from "react-icons/fa";
 
 import "./Breadcrumb.css";
-import breadcrumbImage from "../../assets/breadcrumb.webp";
+
+const BREADCRUMB_IMAGE =
+  "https://pub-12eec17d75bd419bb184af852fe16042.r2.dev/assets/breadcrumb.webp";
 
 const Breadcrumb = ({
   title = "About Us",
@@ -22,7 +23,7 @@ const Breadcrumb = ({
     <section
       className="hotel-breadcrumb"
       style={{
-        backgroundImage: `url(${breadcrumbImage})`,
+        backgroundImage: `url(${BREADCRUMB_IMAGE})`,
       }}
     >
       {/* Dark Background Overlay */}
