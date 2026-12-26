@@ -17,7 +17,6 @@ import "tinymce/plugins/visualblocks";
 import "tinymce/plugins/code";
 import "tinymce/plugins/fullscreen";
 import "tinymce/plugins/table";
-import "tinymce/plugins/help";
 import "tinymce/plugins/wordcount";
 import {
   BedDouble,
@@ -86,6 +85,7 @@ const TINYMCE_INIT = {
   menubar: false,
   skin: false,
   content_css: false,
+
   plugins: [
     "advlist",
     "autolink",
@@ -98,11 +98,12 @@ const TINYMCE_INIT = {
     "code",
     "fullscreen",
     "table",
-    "help",
     "wordcount",
   ],
+
   toolbar:
     "undo redo | blocks | bold italic underline | alignleft aligncenter alignright | bullist numlist | link table | removeformat code",
+
   content_style:
     "body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 14px; color: #1e293b; }",
 };
