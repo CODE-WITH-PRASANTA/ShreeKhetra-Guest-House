@@ -31,7 +31,7 @@ import "tinymce/plugins/table";
 import "tinymce/plugins/help";
 import "tinymce/plugins/wordcount";
 
-import { API_BASE, resolveMediaUrl } from "../../config/api";
+import { API_BASE, resolveMediaUrl, isValidImageFile } from "../../config/api";
 import "./AddBlog.css";
 
 const INITIAL = {
@@ -249,7 +249,7 @@ const AddBlog = () => {
   const pickImage = (file) => {
     if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
+    if (!isValidImageFile(file)) {
       setToast({ type: "error", message: "Please choose a valid image." });
       return;
     }

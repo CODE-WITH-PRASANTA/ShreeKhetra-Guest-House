@@ -34,14 +34,21 @@ const getR2Config = () => {
 
 const storage = multer.memoryStorage();
 
+const IMAGE_EXT_RE =
+  /\.(jpe?g|png|webp|gif|bmp|svg|avif|heic|heif|tiff?|ico|jfif)$/i;
+
 const fileFilter = (_req, file, cb) => {
-  if (
-    file.mimetype &&
-    (file.mimetype.startsWith("image/") || file.mimetype === "application/pdf")
-  ) {
+  const isImage =
+    (file.mimetype && file.mimetype.startsWith("image/")) ||
+    IMAGE_EXT_RE.test(file.originalname || "");
+  const isPdf =
+    file.mimetype === "application/pdf" ||
+    /\.pdf$/i.test(file.originalname || "");
+
+  if (isImage || isPdf) {
     cb(null, true);
   } else {
-    cb(new Error("Only image files (JPG, PNG, WebP, GIF) and PDF documents are allowed."), false);
+    cb(new Error("Only image files and PDF documents are allowed."), false);
   }
 };
 
@@ -81,13 +88,22 @@ const createUploader = (folderName, defaultBase = "image") => {
       contentType = "application/pdf";
       filename = `${timestamp}-${safeBase}.pdf`;
     } else {
-      bodyBuffer = await sharp(file.buffer)
-        .rotate()
-        .resize({ width: 1600, withoutEnlargement: true })
-        .webp({ quality: 82 })
-        .toBuffer();
-      contentType = "image/webp";
-      filename = `${timestamp}-${safeBase}.webp`;
+      try {
+        bodyBuffer = await sharp(file.buffer)
+          .rotate()
+          .resize({ width: 1600, withoutEnlargement: true })
+          .webp({ quality: 82 })
+          .toBuffer();
+        contentType = "image/webp";
+        filename = `${timestamp}-${safeBase}.webp`;
+      } catch {
+        const origExt =
+          path.extname(file.originalname || "").toLowerCase().replace(/[^a-z0-9.]/g, "") ||
+          ".bin";
+        bodyBuffer = file.buffer;
+        contentType = file.mimetype || "application/octet-stream";
+        filename = `${timestamp}-${safeBase}${origExt}`;
+      }
     }
 
     const key = `uploads/${folderName}/${filename}`;

@@ -36,3 +36,12 @@ export const resolveMediaUrl = (url) => {
 
   return `${base}${trimmed.startsWith("/") ? "" : "/"}${trimmed}`;
 };
+
+const IMAGE_EXT_RE =
+  /\.(jpe?g|png|webp|gif|bmp|svg|avif|heic|heif|tiff?|ico|jfif)$/i;
+
+export const isValidImageFile = (file) => {
+  if (!file) return false;
+  if (file.type && file.type.startsWith("image/")) return true;
+  return IMAGE_EXT_RE.test(file.name || "");
+};

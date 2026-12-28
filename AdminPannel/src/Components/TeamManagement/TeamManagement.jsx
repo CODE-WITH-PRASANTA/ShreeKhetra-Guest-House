@@ -13,7 +13,7 @@ import {
   UserX,
   Globe,
 } from "lucide-react";
-import { API_BASE, resolveMediaUrl } from "../../config/api";
+import { API_BASE, resolveMediaUrl, isValidImageFile } from "../../config/api";
 import "./TeamManagement.css";
 
 const EMPTY_FORM = {
@@ -126,7 +126,7 @@ const TeamManagement = () => {
   const handleImageChange = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (!file.type.startsWith("image/")) {
+    if (!isValidImageFile(file)) {
       showToast("error", "Please select a valid image file.");
       return;
     }

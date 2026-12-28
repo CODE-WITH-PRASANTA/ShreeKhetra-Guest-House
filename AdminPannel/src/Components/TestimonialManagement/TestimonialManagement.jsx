@@ -12,7 +12,7 @@ import {
   Star,
   Eye,
 } from "lucide-react";
-import { API_BASE, resolveMediaUrl } from "../../config/api";
+import { API_BASE, resolveMediaUrl, isValidImageFile } from "../../config/api";
 import "./TestimonialManagement.css";
 
 const EMPTY_FORM = {
@@ -130,7 +130,7 @@ const TestimonialManagement = () => {
   const handleImageChange = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (!file.type.startsWith("image/")) {
+    if (!isValidImageFile(file)) {
       showToast("error", "Please select a valid image file.");
       return;
     }

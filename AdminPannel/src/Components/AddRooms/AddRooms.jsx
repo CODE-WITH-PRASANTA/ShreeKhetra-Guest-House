@@ -56,7 +56,7 @@ import {
   Sparkles,
   Droplets,
 } from "lucide-react";
-import { API_BASE, resolveMediaUrl } from "../../config/api";
+import { API_BASE, resolveMediaUrl, isValidImageFile } from "../../config/api";
 import "./AddRooms.css";
 
 const AMENITIES = [
@@ -264,16 +264,15 @@ const AddRooms = ({ onSave }) => {
     const files = Array.from(fileList || []);
     if (!files.length) return;
 
-    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
     const validNew = [];
 
     for (const file of files) {
-      if (!allowedTypes.includes(file.type)) {
-        setError("Only JPG, PNG, or WebP images are allowed.");
+      if (!isValidImageFile(file)) {
+        setError("Please select valid image files.");
         return;
       }
-      if (file.size > 5 * 1024 * 1024) {
-        setError(`"${file.name}" exceeds the 5MB limit.`);
+      if (file.size > 10 * 1024 * 1024) {
+        setError(`"${file.name}" exceeds the 10MB limit.`);
         return;
       }
       validNew.push({
@@ -579,7 +578,7 @@ const AddRooms = ({ onSave }) => {
                 className="add-room-file-input"
                 type="file"
                 multiple
-                accept="image/jpeg,image/png,image/webp"
+                accept="image/*"
                 onChange={handleFileChange}
               />
 
@@ -598,7 +597,7 @@ const AddRooms = ({ onSave }) => {
                     : "Click to upload multiple images"}
                 </strong>
                 <span>or drag and drop your room photos here</span>
-                <small>JPG, PNG or WebP · Max 5MB each · First image is cover photo</small>
+                <small>All image formats supported · Max 10MB each · Up to 10 photos · First image is cover photo</small>
               </button>
 
               {galleryItems.length > 0 && (

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
-import { API_BASE, resolveMediaUrl } from "../../config/api";
+import { API_BASE, resolveMediaUrl, isValidImageFile } from "../../config/api";
 import "./Gallery.css";
 
 const categories = [
@@ -136,19 +136,13 @@ const Gallery = ({ onSave }) => {
   const handleFile = (file) => {
     if (!file) return;
 
-    const allowedTypes = [
-      "image/jpeg",
-      "image/png",
-      "image/webp",
-    ];
-
-    if (!allowedTypes.includes(file.type)) {
-      showMessage("Please upload a JPG, PNG or WEBP image.", "error");
+    if (!isValidImageFile(file)) {
+      showMessage("Please upload a valid image file.", "error");
       return;
     }
 
-    if (file.size > 5 * 1024 * 1024) {
-      showMessage("Image size must not exceed 5 MB.", "error");
+    if (file.size > 10 * 1024 * 1024) {
+      showMessage("Image size must not exceed 10 MB.", "error");
       return;
     }
 
@@ -435,7 +429,7 @@ const Gallery = ({ onSave }) => {
               <input
                 ref={fileInputRef}
                 type="file"
-                accept="image/jpeg,image/png,image/webp"
+                accept="image/*"
                 onChange={(e) => handleFile(e.target.files?.[0])}
                 hidden
               />
