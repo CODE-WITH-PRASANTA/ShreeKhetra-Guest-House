@@ -1,5 +1,7 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { ChevronDown, LogIn, LogOut, Mail, Phone, ShieldCheck, User, CalendarCheck, KeyRound } from 'lucide-react';
+import { API_BASE, resolveMediaUrl } from '../../config/api';
 import "./Navbar.css";
 
 const LOGO_IMG =
@@ -57,11 +59,105 @@ const ArrowIcon = () => (
 /* ---------- Navbar Component ---------- */
 const Navbar = () => {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
 
   const [scrolled, setScrolled] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [avatarError, setAvatarError] = useState(false);
+  const [user, setUser] = useState(() => {
+    try {
+      const token = localStorage.getItem('userToken');
+      const raw = localStorage.getItem('userProfile');
+      return token && raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  });
 
   const navRef = useRef(null);
+  const userMenuRef = useRef(null);
+
+  const syncUser = useCallback(async () => {
+    const token = localStorage.getItem('userToken');
+    if (!token) {
+      setUser(null);
+      return;
+    }
+    try {
+      const raw = localStorage.getItem('userProfile');
+      if (raw) setUser(JSON.parse(raw));
+      const res = await fetch(`${API_BASE}/api/users/me`, {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: 'no-store',
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.user) {
+          setUser(data.user);
+          localStorage.setItem('userProfile', JSON.stringify(data.user));
+        }
+      } else if (res.status === 401 || res.status === 403) {
+        localStorage.removeItem('userToken');
+        localStorage.removeItem('userProfile');
+        setUser(null);
+      }
+    } catch {
+      // keep cached profile if backend temporarily unreachable
+    }
+  }, []);
+
+  useEffect(() => {
+    syncUser();
+  }, [pathname, syncUser]);
+
+  useEffect(() => {
+    const onAuthChange = () => syncUser();
+    window.addEventListener('userAuthChanged', onAuthChange);
+    window.addEventListener('storage', onAuthChange);
+    return () => {
+      window.removeEventListener('userAuthChanged', onAuthChange);
+      window.removeEventListener('storage', onAuthChange);
+    };
+  }, [syncUser]);
+
+  useEffect(() => {
+    if (!userMenuOpen) return;
+    const onDown = (e) => {
+      if (userMenuRef.current && !userMenuRef.current.contains(e.target)) {
+        setUserMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onDown);
+    return () => document.removeEventListener('mousedown', onDown);
+  }, [userMenuOpen]);
+
+  const handleLogout = () => {
+    localStorage.removeItem('userToken');
+    localStorage.removeItem('userProfile');
+    sessionStorage.removeItem('pendingBookingTraveller');
+    setUser(null);
+    setUserMenuOpen(false);
+    setDrawerOpen(false);
+    window.dispatchEvent(new Event('userAuthChanged'));
+    if (pathname === '/booking-review' || pathname.startsWith('/myprofile') || pathname.startsWith('/account')) {
+      navigate('/login');
+    }
+  };
+
+  const openAccountTab = (tab) => {
+    setUserMenuOpen(false);
+    setDrawerOpen(false);
+    navigate('/myprofile', { state: { tab } });
+  };
+
+  const userInitial = (user?.name || 'G').trim().charAt(0).toUpperCase();
+  const userFirstName = (user?.name || 'Guest').trim().split(/\s+/)[0];
+  const userAvatarUrl = user?.avatar ? resolveMediaUrl(user.avatar) : '';
+
+  useEffect(() => {
+    setAvatarError(false);
+  }, [userAvatarUrl]);
 
   /* ---------- Active Link ---------- */
   const isActive = (href) =>
@@ -72,6 +168,7 @@ const Navbar = () => {
   /* ---------- Page Change ---------- */
   useEffect(() => {
     setDrawerOpen(false);
+    setUserMenuOpen(false);
     window.scrollTo(0, 0);
   }, [pathname]);
 
@@ -203,6 +300,107 @@ const Navbar = () => {
           {/* Actions */}
           <div className="navbar__actions">
 
+            {/* Desktop User Profile / Login */}
+            {user ? (
+              <div className="navbar__userWrap" ref={userMenuRef}>
+                <button
+                  type="button"
+                  className={`navbar__userBtn ${userMenuOpen ? 'is-open' : ''}`}
+                  onClick={() => setUserMenuOpen((v) => !v)}
+                  aria-expanded={userMenuOpen}
+                >
+                  <span className="navbar__userAvatar">
+                    {userAvatarUrl && !avatarError ? (
+                      <img
+                        src={userAvatarUrl}
+                        alt={user.name}
+                        onError={() => setAvatarError(true)}
+                      />
+                    ) : (
+                      userInitial
+                    )}
+                  </span>
+                  <span className="navbar__userName">{userFirstName}</span>
+                  <ChevronDown size={15} className="navbar__userChevron" />
+                </button>
+
+                {userMenuOpen && (
+                  <div className="navbar__userMenu">
+                    <div className="navbar__userMenuHead">
+                      <span className="navbar__userAvatar is-lg">
+                        {userAvatarUrl && !avatarError ? (
+                          <img
+                            src={userAvatarUrl}
+                            alt={user.name}
+                            onError={() => setAvatarError(true)}
+                          />
+                        ) : (
+                          userInitial
+                        )}
+                      </span>
+                      <div className="navbar__userMenuInfo">
+                        <strong>{user.name}</strong>
+                        <span className="navbar__userBadge">
+                          <ShieldCheck size={12} /> Verified Guest
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="navbar__userMenuDetails">
+                      <div>
+                        <Mail size={14} />
+                        <span>{user.email}</span>
+                      </div>
+                      {user.phone && (
+                        <div>
+                          <Phone size={14} />
+                          <span>{user.phone}</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="navbar__userMenuActions">
+                      <button
+                        type="button"
+                        onClick={() => openAccountTab('profile')}
+                      >
+                        <User size={15} />
+                        <span>My Profile</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openAccountTab('bookings')}
+                      >
+                        <CalendarCheck size={15} />
+                        <span>My Booking</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openAccountTab('password')}
+                      >
+                        <KeyRound size={15} />
+                        <span>Reset Password</span>
+                      </button>
+                    </div>
+
+                    <button
+                      type="button"
+                      className="navbar__userLogout"
+                      onClick={handleLogout}
+                    >
+                      <LogOut size={15} />
+                      <span>Logout</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <Link to="/login" className="navbar__loginBtn">
+                <LogIn size={15} />
+                <span>Login</span>
+              </Link>
+            )}
+
             {/* Book Your Stay - Desktop */}
             <Link
               to="/contact"
@@ -313,6 +511,60 @@ const Navbar = () => {
 
         {/* Drawer Footer */}
         <div className="navbar__drawer-foot">
+
+          {user ? (
+            <div className="navbar__drawerUser">
+              <div className="navbar__drawerUserTop">
+                <span className="navbar__userAvatar">
+                  {userAvatarUrl && !avatarError ? (
+                    <img
+                      src={userAvatarUrl}
+                      alt={user.name}
+                      onError={() => setAvatarError(true)}
+                    />
+                  ) : (
+                    userInitial
+                  )}
+                </span>
+                <div className="navbar__drawerUserMeta">
+                  <strong>{user.name}</strong>
+                  <small>{user.email}</small>
+                  {user.phone && <small>{user.phone}</small>}
+                </div>
+              </div>
+              <div className="navbar__userMenuActions">
+                <button type="button" onClick={() => openAccountTab('profile')}>
+                  <User size={15} />
+                  <span>My Profile</span>
+                </button>
+                <button type="button" onClick={() => openAccountTab('bookings')}>
+                  <CalendarCheck size={15} />
+                  <span>My Booking</span>
+                </button>
+                <button type="button" onClick={() => openAccountTab('password')}>
+                  <KeyRound size={15} />
+                  <span>Reset Password</span>
+                </button>
+              </div>
+              <button
+                type="button"
+                className="navbar__userLogout"
+                onClick={handleLogout}
+              >
+                <LogOut size={15} />
+                <span>Logout</span>
+              </button>
+            </div>
+          ) : (
+            <Link
+              to="/login"
+              className="navbar__drawerLoginBtn"
+              onClick={closeDrawer}
+            >
+              <LogIn size={16} />
+              <span>Guest Login</span>
+            </Link>
+          )}
 
           {/* Book Your Stay - Mobile */}
           <Link

@@ -36,6 +36,7 @@ import Profile from "./Components/Profile/profile";
 import Settings from "./Components/Settings/Settings";
 import TeamManagement from "./Components/TeamManagement/TeamManagement";
 import TestimonialManagement from "./Components/TestimonialManagement/TestimonialManagement";
+import UserManagement from "./Components/UserManagement/UserManagement";
 
 // =================================================
 // APP ROUTES
@@ -75,6 +76,7 @@ const App = () => {
             <Route path="wallet" element={<Walletmanagement/>} />
             <Route path="discount-coupon" element={<DiscountCoupon/>} />
             <Route path="booking-management" element={<BookingManagement/>} />
+            <Route path="users" element={<UserManagement />} />
             <Route path="profile" element={<Profile/>} />
             <Route path="settings" element={<Settings/>} />
 

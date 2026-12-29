@@ -31,6 +31,8 @@ import Offer from "./Pages/Offer/Offer";
 import PageLoader from "./Components/PageLoader/PageLoader";
 import PrivacyPolicy from "./Components/PrivacyPolicy/PrivacyPolicy";
 import TermAndCondition from "./Components/TermAndCondition/TermAndCondition";
+import UserLogin from "./Pages/Auth/UserLogin";
+import AccountPage from "./Pages/Account/AccountPage";
 
 
 const AppContent = () => {
@@ -100,6 +102,12 @@ const AppContent = () => {
             <Route path="/privacy" element={<PrivacyPolicy/>} />
 
             <Route path="/terms" element={<TermAndCondition/>} />
+
+            <Route path="/login" element={<UserLogin />} />
+
+            <Route path="/myprofile" element={<AccountPage />} />
+
+            <Route path="/account" element={<AccountPage />} />
 
           </Routes>
 

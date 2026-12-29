@@ -1,0 +1,421 @@
+.AccountDrawer-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(8, 30, 44, 0.55);
+  backdrop-filter: blur(5px);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.AccountDrawer-panel {
+  width: min(100vw, 440px);
+  height: 100vh;
+  height: 100dvh;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -24px 0 60px rgba(11, 47, 69, 0.25);
+  border-left: 3px solid #d9a441;
+  animation: accountDrawerSlide 0.25s ease-out;
+}
+
+@keyframes accountDrawerSlide {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.AccountDrawer-head {
+  padding: 22px 22px 18px;
+  background: linear-gradient(135deg, #0b2f45 0%, #14839f 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.AccountDrawer-headUser {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+}
+
+.AccountDrawer-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f3cf82 0%, #d9a441 100%);
+  color: #0b2f45;
+  font-size: 19px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+}
+
+.AccountDrawer-headMeta {
+  min-width: 0;
+}
+
+.AccountDrawer-headMeta h3 {
+  margin: 0 0 2px;
+  font-family: "Times New Roman", Georgia, serif;
+  font-size: 20px;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.AccountDrawer-headMeta p {
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.82);
+  word-break: break-all;
+}
+
+.AccountDrawer-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fde68a;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.AccountDrawer-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.AccountDrawer-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 10px 14px;
+  background: #fffcf5;
+  border-bottom: 1px solid #f0e2c4;
+}
+
+.AccountDrawer-tabs button {
+  height: 40px;
+  padding: 0 8px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #475569;
+  font-size: 12.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.AccountDrawer-tabs button.is-active {
+  background: #0b2f45;
+  color: #ffffff;
+  box-shadow: 0 6px 14px rgba(11, 47, 69, 0.18);
+}
+
+.AccountDrawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+}
+
+.AccountDrawer-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.AccountDrawer-infoGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.AccountDrawer-infoTile {
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: #fffcf5;
+  border: 1px solid #f0e2c4;
+}
+
+.AccountDrawer-infoTile small {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.AccountDrawer-infoTile strong {
+  font-size: 14px;
+  color: #0b2f45;
+}
+
+.AccountDrawer-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.AccountDrawer-field span {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #0b2f45;
+}
+
+.AccountDrawer-inputWrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 13px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 11px;
+  background: #f8fafc;
+  color: #64748b;
+}
+
+.AccountDrawer-inputWrap:focus-within {
+  border-color: #14839f;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(20, 131, 159, 0.14);
+}
+
+.AccountDrawer-inputWrap.is-readonly {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.AccountDrawer-inputWrap input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: 13.5px;
+  color: #0b2f45;
+}
+
+.AccountDrawer-eye {
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+
+.AccountDrawer-msg {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.AccountDrawer-msg.is-success {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.AccountDrawer-msg.is-error {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.AccountDrawer-primaryBtn {
+  height: 44px;
+  border: none;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #0b2f45 0%, #14839f 100%);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0 18px;
+  box-shadow: 0 10px 20px rgba(20, 131, 159, 0.24);
+}
+
+.AccountDrawer-primaryBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.AccountDrawer-bookings {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.AccountDrawer-bookingCard {
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid #f0e2c4;
+  background: #fffdf8;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.AccountDrawer-bookingTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.AccountDrawer-bookingCode {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.AccountDrawer-status {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: capitalize;
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.AccountDrawer-status.is-confirmed,
+.AccountDrawer-status.is-checked-in {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.AccountDrawer-status.is-cancelled {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.AccountDrawer-bookingCard h4 {
+  margin: 0;
+  font-size: 15px;
+  color: #0b2f45;
+}
+
+.AccountDrawer-bookingMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12.5px;
+  color: #475569;
+}
+
+.AccountDrawer-bookingMeta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.AccountDrawer-bookingFoot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-top: 8px;
+  border-top: 1px dashed #e2d4b5;
+}
+
+.AccountDrawer-bookingFoot small {
+  display: block;
+  font-size: 11px;
+  color: #64748b;
+}
+
+.AccountDrawer-bookingFoot strong {
+  font-size: 15px;
+  color: #0b2f45;
+}
+
+.AccountDrawer-payId {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.AccountDrawer-empty {
+  text-align: center;
+  padding: 36px 16px;
+  color: #64748b;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.AccountDrawer-empty h4 {
+  margin: 4px 0 0;
+  color: #0b2f45;
+}
+
+.AccountDrawer-empty p {
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+
+.AccountDrawer-foot {
+  padding: 14px 20px;
+  border-top: 1px solid #f0e2c4;
+  background: #fffcf5;
+}
+
+.AccountDrawer-logoutBtn {
+  width: 100%;
+  height: 42px;
+  border-radius: 10px;
+  border: 1px solid #fecaca;
+  background: #fff5f5;
+  color: #dc2626;
+  font-size: 13.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.AccountDrawer-logoutBtn:hover {
+  background: #dc2626;
+  color: #ffffff;
+  border-color: #dc2626;
+}

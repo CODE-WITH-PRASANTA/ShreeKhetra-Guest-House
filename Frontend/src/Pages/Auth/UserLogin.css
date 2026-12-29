@@ -1,0 +1,418 @@
+.UserLogin-viewport {
+  min-height: calc(100vh - 80px);
+  padding: 36px 20px 56px;
+  background: radial-gradient(circle at top left, #e6f4f8 0%, #f8f3ea 52%, #f1e6d2 100%);
+  display: grid;
+  place-items: center;
+}
+
+.UserLogin-splitCard {
+  width: 100%;
+  max-width: 1020px;
+  min-height: 590px;
+  background: #ffffff;
+  border-radius: 26px;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1.02fr 1fr;
+  box-shadow: 0 30px 70px rgba(11, 47, 69, 0.16), 0 4px 16px rgba(185, 122, 28, 0.08);
+  border: 1px solid rgba(217, 164, 65, 0.25);
+}
+
+/* ---------- LEFT BRAND PANEL ---------- */
+.UserLogin-brandPanel {
+  position: relative;
+  overflow: hidden;
+  padding: 36px 36px 30px;
+  background: linear-gradient(150deg, #072233 0%, #0b2f45 48%, #146a82 100%);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 28px;
+}
+
+.UserLogin-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  pointer-events: none;
+}
+
+.UserLogin-ring--one {
+  width: 340px;
+  height: 340px;
+  top: -110px;
+  right: -120px;
+}
+
+.UserLogin-ring--two {
+  width: 240px;
+  height: 240px;
+  bottom: -90px;
+  left: -80px;
+}
+
+.UserLogin-brandTop {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.UserLogin-logoWrap {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #ffffff;
+  padding: 4px;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+  flex-shrink: 0;
+}
+
+.UserLogin-logoWrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 50%;
+}
+
+.UserLogin-brandTop h1 {
+  margin: 0;
+  font-family: "Times New Roman", Georgia, serif;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #ffffff;
+}
+
+.UserLogin-brandTop span {
+  display: block;
+  margin-top: 2px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #f3cf82;
+}
+
+.UserLogin-brandBody {
+  position: relative;
+  z-index: 1;
+}
+
+.UserLogin-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #fde68a;
+  margin-bottom: 18px;
+}
+
+.UserLogin-brandBody h2 {
+  margin: 0 0 14px;
+  font-family: "Times New Roman", Georgia, serif;
+  font-size: 36px;
+  line-height: 1.15;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.UserLogin-brandBody p {
+  margin: 0 0 24px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.84);
+  max-width: 390px;
+}
+
+.UserLogin-statRow {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.UserLogin-statBox {
+  padding: 12px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(6px);
+}
+
+.UserLogin-statBox strong {
+  display: block;
+  font-size: 18px;
+  font-weight: 800;
+  color: #ffffff;
+  margin-bottom: 2px;
+}
+
+.UserLogin-statBox span {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.UserLogin-brandFoot {
+  position: relative;
+  z-index: 1;
+}
+
+.UserLogin-securePill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* ---------- RIGHT FORM PANEL ---------- */
+.UserLogin-formPanel {
+  padding: 40px 44px 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: #ffffff;
+}
+
+.UserLogin-avatarBadge {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0b2f45 0%, #14839f 100%);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 10px 22px rgba(20, 131, 159, 0.28), 0 0 0 5px #eef7fa;
+}
+
+.UserLogin-formHead {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.UserLogin-formHead h2 {
+  margin: 0 0 6px;
+  font-family: "Times New Roman", Georgia, serif;
+  font-size: 29px;
+  font-weight: 700;
+  color: #0b2f45;
+}
+
+.UserLogin-formHead p {
+  margin: 0;
+  font-size: 13.5px;
+  color: #64748b;
+  line-height: 1.5;
+}
+
+.UserLogin-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  margin-bottom: 18px;
+}
+
+.UserLogin-tabs button {
+  height: 38px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.UserLogin-tabs button.is-active {
+  background: #0b2f45;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(11, 47, 69, 0.2);
+}
+
+.UserLogin-form {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.UserLogin-inputWrap {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  height: 46px;
+  padding: 0 14px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+  background: #f8fafc;
+  color: #64748b;
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.UserLogin-inputWrap:focus-within {
+  border-color: #14839f;
+  background: #ffffff;
+  color: #14839f;
+  box-shadow: 0 0 0 3px rgba(20, 131, 159, 0.14);
+}
+
+.UserLogin-inputWrap input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: 14px;
+  color: #0b2f45;
+}
+
+.UserLogin-eye {
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+
+.UserLogin-eye:hover {
+  color: #0b2f45;
+}
+
+.UserLogin-optionsRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 2px 0;
+}
+
+.UserLogin-remember {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #475569;
+  cursor: pointer;
+}
+
+.UserLogin-remember input {
+  accent-color: #14839f;
+  width: 15px;
+  height: 15px;
+}
+
+.UserLogin-forgotBtn {
+  border: none;
+  background: transparent;
+  color: #14839f;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+}
+
+.UserLogin-forgotBtn:hover {
+  text-decoration: underline;
+}
+
+.UserLogin-success {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #dcfce7;
+  color: #166534;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.UserLogin-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fee2e2;
+  color: #991b1b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.UserLogin-submit {
+  height: 48px;
+  margin-top: 4px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #0b2f45 0%, #14839f 100%);
+  color: #ffffff;
+  font-size: 14.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 12px 24px rgba(20, 131, 159, 0.28);
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.UserLogin-submit:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.UserLogin-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.UserLogin-copyright {
+  margin: 20px 0 0;
+  text-align: center;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+@media (max-width: 860px) {
+  .UserLogin-splitCard {
+    grid-template-columns: 1fr;
+    max-width: 500px;
+  }
+
+  .UserLogin-brandPanel {
+    padding: 28px 24px;
+  }
+
+  .UserLogin-brandBody h2 {
+    font-size: 28px;
+  }
+
+  .UserLogin-formPanel {
+    padding: 32px 24px 26px;
+  }
+}

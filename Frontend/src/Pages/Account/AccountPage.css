@@ -1,0 +1,723 @@
+.AccountPage {
+  padding: 44px 20px 80px;
+  background: radial-gradient(circle at top left, #edf7fa 0%, #fffdf8 48%, #f6efe2 100%);
+  min-height: calc(100vh - 90px);
+}
+
+.AccountPage-container {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 310px 1fr;
+  gap: 26px;
+  align-items: start;
+}
+
+/* ---------- LEFT SIDEBAR ---------- */
+.AccountPage-sidebar {
+  background: #ffffff;
+  border: 1px solid #eedfc1;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 20px 45px rgba(11, 47, 69, 0.09);
+  position: sticky;
+  top: 100px;
+}
+
+.AccountPage-profileHead {
+  padding: 24px 22px;
+  background: linear-gradient(135deg, #072233 0%, #0b2f45 55%, #14839f 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.AccountPage-avatar {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f3cf82 0%, #d9a441 100%);
+  color: #0b2f45;
+  font-size: 20px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+}
+
+.AccountPage-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.AccountPage-profileMeta {
+  min-width: 0;
+}
+
+.AccountPage-profileMeta h3 {
+  margin: 0 0 2px;
+  font-family: "Times New Roman", Georgia, serif;
+  font-size: 20px;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.AccountPage-profileMeta p {
+  margin: 0 0 7px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.84);
+  word-break: break-all;
+}
+
+.AccountPage-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fde68a;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.AccountPage-nav {
+  padding: 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.AccountPage-nav button {
+  width: 100%;
+  height: 46px;
+  padding: 0 15px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: #334155;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.AccountPage-nav button:hover {
+  background: #fff8eb;
+  color: #b97a1c;
+}
+
+.AccountPage-nav button.is-active {
+  background: linear-gradient(135deg, #0b2f45 0%, #14839f 100%);
+  color: #ffffff;
+  box-shadow: 0 8px 18px rgba(11, 47, 69, 0.22);
+}
+
+.AccountPage-sidebarFoot {
+  padding: 14px;
+  border-top: 1px solid #f1e6d2;
+  background: #fffcf5;
+}
+
+.AccountPage-logoutBtn {
+  width: 100%;
+  height: 42px;
+  border-radius: 11px;
+  border: 1px solid #fecaca;
+  background: #fff5f5;
+  color: #dc2626;
+  font-size: 13.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.AccountPage-logoutBtn:hover {
+  background: #dc2626;
+  color: #ffffff;
+  border-color: #dc2626;
+}
+
+/* ---------- RIGHT MAIN CARD ---------- */
+.AccountPage-card {
+  background: #ffffff;
+  border: 1px solid #eedfc1;
+  border-radius: 22px;
+  padding: 30px 32px;
+  box-shadow: 0 20px 45px rgba(11, 47, 69, 0.08);
+}
+
+.AccountPage-cardHead {
+  margin-bottom: 22px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #f1e6d2;
+}
+
+.AccountPage-cardHead h2 {
+  margin: 0 0 4px;
+  font-family: "Times New Roman", Georgia, serif;
+  font-size: 30px;
+  color: #0b2f45;
+}
+
+.AccountPage-cardHead p {
+  margin: 0;
+  font-size: 13.5px;
+  color: #64748b;
+}
+
+/* ---------- PROFILE PHOTO UPLOAD ---------- */
+.AccountPage-photoBanner {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #fffdf8 0%, #fbf3e4 100%);
+  border: 1px solid #eedfc1;
+  margin-bottom: 20px;
+}
+
+.AccountPage-photoCircle {
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0b2f45 0%, #14839f 100%);
+  color: #ffffff;
+  font-size: 28px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 3px solid #ffffff;
+  box-shadow: 0 10px 24px rgba(11, 47, 69, 0.2);
+  flex-shrink: 0;
+}
+
+.AccountPage-photoCircle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.AccountPage-photoText h4 {
+  margin: 0 0 4px;
+  font-size: 17px;
+  color: #0b2f45;
+}
+
+.AccountPage-photoText p {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.AccountPage-uploadBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 15px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #0b2f45 0%, #14839f 100%);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgba(20, 131, 159, 0.25);
+}
+
+.AccountPage-infoGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.AccountPage-infoTile {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #fffcf5;
+  border: 1px solid #f0e2c4;
+}
+
+.AccountPage-infoTile small {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #64748b;
+  margin-bottom: 2px;
+}
+
+.AccountPage-infoTile strong {
+  font-size: 16px;
+  color: #0b2f45;
+}
+
+.AccountPage-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.AccountPage-twoCol {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.AccountPage-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.AccountPage-field span {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #0b2f45;
+}
+
+.AccountPage-inputWrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 13px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 11px;
+  background: #f8fafc;
+  color: #64748b;
+}
+
+.AccountPage-inputWrap:focus-within {
+  border-color: #14839f;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(20, 131, 159, 0.14);
+}
+
+.AccountPage-inputWrap.is-readonly {
+  background: #f1f5f9;
+}
+
+.AccountPage-inputWrap input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: 14px;
+  color: #0b2f45;
+}
+
+.AccountPage-eye {
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+
+.AccountPage-msg {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.AccountPage-msg.is-success {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.AccountPage-msg.is-error {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.AccountPage-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.AccountPage-actions--split {
+  justify-content: space-between;
+  align-items: center;
+}
+
+.AccountPage-otpSteps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.AccountPage-otpSteps span {
+  text-align: center;
+  padding: 9px 10px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  background: #f1f5f9;
+  color: #64748b;
+  border: 1px solid #e2e8f0;
+}
+
+.AccountPage-otpSteps span.is-active {
+  background: linear-gradient(135deg, #0b2f45 0%, #14839f 100%);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+.AccountPage-otpSteps span.is-done {
+  background: #dcfce7;
+  color: #166534;
+  border-color: #bbf7d0;
+}
+
+.AccountPage-primaryBtn {
+  height: 44px;
+  padding: 0 22px;
+  border: none;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #0b2f45 0%, #14839f 100%);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 10px 20px rgba(20, 131, 159, 0.24);
+}
+
+.AccountPage-primaryBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ---------- ONE-ROW BOOKING LIST ---------- */
+.AccountPage-orderList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.AccountPage-orderRow {
+  display: grid;
+  grid-template-columns: 120px 1.8fr 115px 100px auto;
+  align-items: center;
+  gap: 14px;
+  padding: 15px 18px;
+  border-radius: 14px;
+  border: 1px solid #eedfc1;
+  background: #fffdf8;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.AccountPage-orderRow:hover {
+  transform: translateY(-1px);
+  border-color: #14839f;
+  box-shadow: 0 10px 22px rgba(11, 47, 69, 0.08);
+}
+
+.AccountPage-orderCol {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.AccountPage-orderCol small {
+  font-size: 12px;
+  color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.AccountPage-orderCol.is-room strong {
+  font-size: 14.5px;
+  color: #0b2f45;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.AccountPage-orderCol.is-amount strong {
+  font-size: 15px;
+  color: #0b2f45;
+}
+
+.AccountPage-orderCol.is-cta {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.AccountPage-bookingCode {
+  display: inline-flex;
+  width: fit-content;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 7px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+}
+
+.AccountPage-payPill {
+  display: inline-flex;
+  width: fit-content;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.AccountPage-payPill.is-paid { background: #dcfce7; color: #166534; }
+.AccountPage-payPill.is-unpaid,
+.AccountPage-payPill.is-failed { background: #fee2e2; color: #dc2626; }
+.AccountPage-payPill.is-partial { background: #fef3c7; color: #b45309; }
+
+.AccountPage-status {
+  display: inline-flex;
+  width: fit-content;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: capitalize;
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.AccountPage-status.is-confirmed,
+.AccountPage-status.is-checked-in {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.AccountPage-status.is-cancelled {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.AccountPage-payBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 13px;
+  border: none;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #b97a1c 0%, #d9a441 100%);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 6px 14px rgba(185, 122, 28, 0.25);
+}
+
+.AccountPage-payBtn.is-lg {
+  height: 42px;
+  padding: 0 18px;
+  font-size: 13.5px;
+}
+
+.AccountPage-payBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.AccountPage-viewArrow {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #f1f5f9;
+  color: #0b2f45;
+  display: grid;
+  place-items: center;
+}
+
+/* ---------- ORDER DETAILS VIEW ---------- */
+.AccountPage-detailTopBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 16px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid #f1e6d2;
+}
+
+.AccountPage-backBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 9px;
+  border: 1px solid #e2d4b5;
+  background: #fffcf5;
+  color: #0b2f45;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.AccountPage-detailBadges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.AccountPage-detailHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.AccountPage-detailHeader h2 {
+  margin: 0 0 4px;
+  font-family: "Times New Roman", Georgia, serif;
+  font-size: 26px;
+  color: #0b2f45;
+}
+
+.AccountPage-detailHeader p {
+  margin: 0;
+  font-size: 13.5px;
+  color: #64748b;
+}
+
+.AccountPage-detailGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.AccountPage-detailBox {
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: #fffdf8;
+  border: 1px solid #eedfc1;
+}
+
+.AccountPage-detailBox h4 {
+  margin: 0 0 14px;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #0b2f45;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed #e2d4b5;
+}
+
+.AccountPage-detailRows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.AccountPage-detailRows > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13.5px;
+}
+
+.AccountPage-detailRows span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #64748b;
+}
+
+.AccountPage-detailRows strong {
+  color: #0b2f45;
+  text-align: right;
+}
+
+.AccountPage-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+}
+
+.AccountPage-empty {
+  text-align: center;
+  padding: 44px 20px;
+  color: #64748b;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.AccountPage-empty h4 {
+  margin: 4px 0 0;
+  color: #0b2f45;
+}
+
+.AccountPage-empty p {
+  margin: 0 0 10px;
+  font-size: 13.5px;
+}
+
+@media (max-width: 960px) {
+  .AccountPage-container {
+    grid-template-columns: 1fr;
+  }
+
+  .AccountPage-sidebar {
+    position: static;
+  }
+
+  .AccountPage-orderRow {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .AccountPage-orderCol.is-cta {
+    justify-content: flex-start;
+  }
+
+  .AccountPage-detailGrid,
+  .AccountPage-twoCol,
+  .AccountPage-infoGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .AccountPage-photoBanner {
+    flex-direction: column;
+    text-align: center;
+  }
+}

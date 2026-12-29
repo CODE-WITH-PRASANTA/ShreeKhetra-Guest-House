@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import React, { useEffect, useMemo, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { State, City } from "country-state-city";
 import {
   ShieldCheck,
@@ -11,6 +11,9 @@ import {
   BedDouble,
   Search,
   ChevronDown,
+  TicketPercent,
+  Tag,
+  X,
 } from "lucide-react";
 import Breadcrumb from "../../Components/Breadcrumb/Breadcrumb";
 import { API_BASE } from "../../config/api";
@@ -48,6 +51,7 @@ const loadRazorpayScript = () =>
 
 const BookingReview = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const stateData = useMemo(() => {
     if (location.state?.room) {
       sessionStorage.setItem("pendingBooking", JSON.stringify(location.state));
@@ -62,9 +66,6 @@ const BookingReview = () => {
   }, [location.state]);
 
   const room = stateData?.room || null;
-  const fullNameParts = String(stateData?.name || "").trim().split(/\s+/);
-  const initialFirst = fullNameParts[0] || "";
-  const initialLast = fullNameParts.slice(1).join(" ") || "";
 
   const indianStates = useMemo(
     () =>
@@ -74,18 +75,77 @@ const BookingReview = () => {
     []
   );
 
-  const [traveller, setTraveller] = useState({
-    firstName: initialFirst,
-    lastName: initialLast,
-    email: stateData?.email || "",
-    phone: stateData?.phone || "",
-    stateCode: "",
-    state: "",
-    city: "",
-    arrivalDate: stateData?.checkIn || new Date().toISOString().slice(0, 10),
-    arrivalTime: room?.checkIn || "12:00",
-    acceptedTerms: false,
+  const [traveller, setTraveller] = useState(() => {
+    try {
+      const savedUser = JSON.parse(localStorage.getItem("userProfile") || "null");
+      const draft = !location.state?.room
+        ? JSON.parse(sessionStorage.getItem("pendingBookingTraveller") || "null")
+        : null;
+      if (draft) {
+        return {
+          fullName:
+            draft.fullName ||
+            [draft.firstName, draft.lastName].filter(Boolean).join(" ") ||
+            stateData?.name ||
+            savedUser?.name ||
+            "",
+          email: draft.email || stateData?.email || savedUser?.email || "",
+          phone: draft.phone || stateData?.phone || savedUser?.phone || "",
+          stateCode: draft.stateCode || "",
+          state: draft.state || "",
+          city: draft.city || "",
+          arrivalDate:
+            draft.arrivalDate ||
+            stateData?.checkIn ||
+            new Date().toISOString().slice(0, 10),
+          arrivalTime: draft.arrivalTime || room?.checkIn || "12:00",
+          acceptedTerms: Boolean(draft.acceptedTerms),
+        };
+      }
+      return {
+        fullName: stateData?.name || savedUser?.name || "",
+        email: stateData?.email || savedUser?.email || "",
+        phone: stateData?.phone || savedUser?.phone || "",
+        stateCode: "",
+        state: "",
+        city: "",
+        arrivalDate: stateData?.checkIn || new Date().toISOString().slice(0, 10),
+        arrivalTime: room?.checkIn || "12:00",
+        acceptedTerms: false,
+      };
+    } catch {
+      return {
+        fullName: stateData?.name || "",
+        email: stateData?.email || "",
+        phone: stateData?.phone || "",
+        stateCode: "",
+        state: "",
+        city: "",
+        arrivalDate: stateData?.checkIn || new Date().toISOString().slice(0, 10),
+        arrivalTime: room?.checkIn || "12:00",
+        acceptedTerms: false,
+      };
+    }
   });
+
+  useEffect(() => {
+    if (!location.state?.room) return;
+    sessionStorage.removeItem("pendingBookingTraveller");
+    let savedUser = null;
+    try {
+      savedUser = JSON.parse(localStorage.getItem("userProfile") || "null");
+    } catch {
+      savedUser = null;
+    }
+    setTraveller((prev) => ({
+      ...prev,
+      fullName: location.state.name || savedUser?.name || prev.fullName,
+      email: location.state.email || savedUser?.email || prev.email,
+      phone: location.state.phone || savedUser?.phone || prev.phone,
+      arrivalDate: location.state.checkIn || prev.arrivalDate,
+      arrivalTime: location.state.room?.checkIn || prev.arrivalTime,
+    }));
+  }, [location.state]);
 
   const citiesForState = useMemo(() => {
     if (!traveller.stateCode) return [];
@@ -100,6 +160,41 @@ const BookingReview = () => {
   const [confirmedBooking, setConfirmedBooking] = useState(null);
   const [cityOpen, setCityOpen] = useState(false);
   const [cityQuery, setCityQuery] = useState("");
+  const [availableCoupons, setAvailableCoupons] = useState([]);
+  const [couponInput, setCouponInput] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
+  const [couponLoading, setCouponLoading] = useState(false);
+  const [couponFeedback, setCouponFeedback] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    const loadCoupons = async () => {
+      try {
+        const res = await fetch(`${API_BASE}/api/coupons?status=Active`);
+        const data = await res.json();
+        if (active && res.ok && Array.isArray(data.coupons)) {
+          const validList = data.coupons.filter((c) => {
+            if (Number(c.usage || 0) >= Number(c.limit || 0)) return false;
+            if (c.expiry) {
+              const exp = new Date(c.expiry);
+              if (!Number.isNaN(exp.getTime())) {
+                exp.setHours(23, 59, 59, 999);
+                if (exp.getTime() < Date.now()) return false;
+              }
+            }
+            return true;
+          });
+          setAvailableCoupons(validList);
+        }
+      } catch {
+        // ignore if coupons fail to load
+      }
+    };
+    loadCoupons();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const filteredCities = useMemo(() => {
     const q = cityQuery.trim().toLowerCase();
@@ -125,7 +220,56 @@ const BookingReview = () => {
       Math.max(0, Number(room?.price || 0) - Number(room?.discountPrice || 0))
   );
   const subTotal = pricePerNight * nightsCount * roomsCount;
-  const grandTotal = subTotal;
+  const discountAmount = appliedCoupon
+    ? Math.min(subTotal, Number(appliedCoupon.discountAmount) || 0)
+    : 0;
+  const grandTotal = Math.max(0, subTotal - discountAmount);
+
+  const applyCouponCode = async (rawCode) => {
+    const code = String(rawCode ?? couponInput).trim().toUpperCase();
+    if (!code) {
+      setCouponFeedback({ type: "error", text: "Please enter a coupon code." });
+      return;
+    }
+
+    setCouponLoading(true);
+    setCouponFeedback(null);
+    try {
+      const res = await fetch(`${API_BASE}/api/coupons/validate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code, amount: subTotal }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.valid) {
+        throw new Error(data.message || "Could not apply coupon.");
+      }
+
+      setCouponInput(data.coupon.code);
+      setAppliedCoupon({
+        ...data.coupon,
+        discountAmount: data.discountAmount,
+      });
+      setCouponFeedback({
+        type: "success",
+        text: data.message || `Coupon ${data.coupon.code} applied!`,
+      });
+    } catch (err) {
+      setAppliedCoupon(null);
+      setCouponFeedback({
+        type: "error",
+        text: err.message || "Invalid coupon code.",
+      });
+    } finally {
+      setCouponLoading(false);
+    }
+  };
+
+  const removeCoupon = () => {
+    setAppliedCoupon(null);
+    setCouponInput("");
+    setCouponFeedback(null);
+  };
 
   if (!room) {
     return (
@@ -161,9 +305,20 @@ const BookingReview = () => {
     e.preventDefault();
     setError("");
 
+    const userToken = localStorage.getItem("userToken");
+    if (!userToken) {
+      sessionStorage.setItem("pendingBookingTraveller", JSON.stringify(traveller));
+      navigate("/login", {
+        state: {
+          from: "/booking-review",
+          message: "Please login or create an account to confirm your booking.",
+        },
+      });
+      return;
+    }
+
     if (
-      !traveller.firstName.trim() ||
-      !traveller.lastName.trim() ||
+      !traveller.fullName.trim() ||
       !traveller.email.trim() ||
       !traveller.phone.trim() ||
       !traveller.state.trim() ||
@@ -184,13 +339,6 @@ const BookingReview = () => {
       return;
     }
 
-    if (!traveller.acceptedTerms) {
-      setError(
-        "Please accept the Terms and Conditions, User Agreement and Privacy Policy."
-      );
-      return;
-    }
-
     setSubmitting(true);
     try {
       const scriptLoaded = await loadRazorpayScript();
@@ -200,7 +348,7 @@ const BookingReview = () => {
         );
       }
 
-      const fullName = `${traveller.firstName.trim()} ${traveller.lastName.trim()}`;
+      const fullName = traveller.fullName.trim();
       const bookingPayload = {
         name: fullName,
         phone: traveller.phone.trim(),
@@ -213,12 +361,16 @@ const BookingReview = () => {
         adults: guests,
         children: 0,
         amount: grandTotal,
+        couponCode: appliedCoupon?.code || "",
         source: `Booking Review (${traveller.city.trim()}, ${traveller.state}) · Arrival ${formatTime12h(traveller.arrivalTime)}`,
       };
 
       const orderRes = await fetch(`${API_BASE}/api/payments/create-order`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${userToken}`,
+        },
         body: JSON.stringify({
           amount: grandTotal,
           name: fullName,
@@ -229,9 +381,23 @@ const BookingReview = () => {
         }),
       });
       const orderData = await orderRes.json();
+      if (orderRes.status === 401 || orderRes.status === 403) {
+        localStorage.removeItem("userToken");
+        localStorage.removeItem("userProfile");
+        sessionStorage.setItem("pendingBookingTraveller", JSON.stringify(traveller));
+        navigate("/login", {
+          state: {
+            from: "/booking-review",
+            message: orderData.message || "Please login to continue your booking.",
+          },
+        });
+        return;
+      }
       if (!orderRes.ok || !orderData.orderId) {
         throw new Error(orderData.message || "Failed to initialize payment order.");
       }
+
+      let paymentHandled = false;
 
       const rzp = new window.Razorpay({
         key: orderData.keyId,
@@ -251,16 +417,19 @@ const BookingReview = () => {
         modal: {
           ondismiss: () => {
             setSubmitting(false);
-            setError("Payment was cancelled. Please try again to confirm your booking.");
           },
         },
         handler: async (response) => {
+          paymentHandled = true;
           try {
             const verifyRes = await fetch(
               `${API_BASE}/api/payments/verify-and-book`,
               {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: {
+                  "Content-Type": "application/json",
+                  Authorization: `Bearer ${userToken}`,
+                },
                 body: JSON.stringify({
                   razorpay_order_id: response.razorpay_order_id,
                   razorpay_payment_id: response.razorpay_payment_id,
@@ -278,6 +447,7 @@ const BookingReview = () => {
             }
 
             sessionStorage.removeItem("pendingBooking");
+            sessionStorage.removeItem("pendingBookingTraveller");
             setConfirmedBooking(
               verifyData.booking || { code: "CONFIRMED", name: fullName }
             );
@@ -291,12 +461,46 @@ const BookingReview = () => {
         },
       });
 
-      rzp.on("payment.failed", (resp) => {
-        setSubmitting(false);
-        setError(
+      rzp.on("payment.failed", async (resp) => {
+        if (paymentHandled) return;
+        const failureText =
           resp?.error?.description ||
-            "Payment failed. Please try again with another payment method."
-        );
+          "Your payment didn't go through as it was declined by the bank. Try another payment method or contact your bank.";
+        let failedBookingId = "";
+        try {
+          const failRes = await fetch(`${API_BASE}/api/payments/record-failed`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${userToken}`,
+            },
+            body: JSON.stringify({
+              razorpay_order_id:
+                resp?.error?.metadata?.order_id || orderData.orderId,
+              razorpay_payment_id: resp?.error?.metadata?.payment_id || "",
+              failureReason: failureText,
+              bookingData: bookingPayload,
+            }),
+          });
+          const failData = await failRes.json();
+          if (failRes.ok && failData.booking?._id) {
+            failedBookingId = failData.booking._id;
+          }
+        } catch {
+          // ignore if recording failed order errors
+        } finally {
+          setSubmitting(false);
+          sessionStorage.removeItem("pendingBooking");
+          sessionStorage.removeItem("pendingBookingTraveller");
+          navigate("/myprofile", {
+            replace: true,
+            state: {
+              tab: "bookings",
+              failedBookingId,
+              message: failureText,
+            },
+          });
+        }
       });
 
       rzp.open();
@@ -365,7 +569,7 @@ const BookingReview = () => {
                 </div>
               </div>
 
-              <form className="BookingReview-grid" onSubmit={handleBookNow}>
+              <form className="BookingReview-grid" onSubmit={handleBookNow} noValidate>
                 {/* LEFT: TRAVELLER INFORMATION */}
                 <div className="BookingReview-card">
                   <div className="BookingReview-cardHead">
@@ -373,43 +577,23 @@ const BookingReview = () => {
                   </div>
 
                   <div className="BookingReview-cardBody">
-                    <div className="BookingReview-twoCol">
-                      <label className="BookingReview-field">
-                        <span>
-                          First Name <em>*</em>
-                        </span>
-                        <input
-                          type="text"
-                          placeholder="Enter Firstname"
-                          value={traveller.firstName}
-                          onChange={(e) =>
-                            setTraveller((p) => ({
-                              ...p,
-                              firstName: e.target.value,
-                            }))
-                          }
-                          required
-                        />
-                      </label>
-
-                      <label className="BookingReview-field">
-                        <span>
-                          Last Name <em>*</em>
-                        </span>
-                        <input
-                          type="text"
-                          placeholder="Enter Lastname"
-                          value={traveller.lastName}
-                          onChange={(e) =>
-                            setTraveller((p) => ({
-                              ...p,
-                              lastName: e.target.value,
-                            }))
-                          }
-                          required
-                        />
-                      </label>
-                    </div>
+                    <label className="BookingReview-field">
+                      <span>
+                        Full Name <em>*</em>
+                      </span>
+                      <input
+                        type="text"
+                        placeholder="Enter Full Name"
+                        value={traveller.fullName}
+                        onChange={(e) =>
+                          setTraveller((p) => ({
+                            ...p,
+                            fullName: e.target.value,
+                          }))
+                        }
+                        required
+                      />
+                    </label>
 
                     <label className="BookingReview-field">
                       <span>
@@ -653,7 +837,110 @@ const BookingReview = () => {
                         </div>
                       </div>
 
+                      {/* COUPON APPLY SECTION */}
+                      <div className="BookingReview-couponBox">
+                        <div className="BookingReview-couponHead">
+                          <span>
+                            <TicketPercent size={16} /> Have a Coupon Code?
+                          </span>
+                          {appliedCoupon && (
+                            <button
+                              type="button"
+                              className="BookingReview-couponRemove"
+                              onClick={removeCoupon}
+                            >
+                              <X size={13} /> Remove
+                            </button>
+                          )}
+                        </div>
+
+                        <div className="BookingReview-couponInputRow">
+                          <input
+                            type="text"
+                            placeholder="ENTER PROMO CODE"
+                            value={couponInput}
+                            onChange={(e) => {
+                              setCouponInput(e.target.value.toUpperCase());
+                              if (couponFeedback?.type === "error") {
+                                setCouponFeedback(null);
+                              }
+                            }}
+                            disabled={couponLoading || Boolean(appliedCoupon)}
+                          />
+                          <button
+                            type="button"
+                            className="BookingReview-couponApplyBtn"
+                            onClick={() => applyCouponCode(couponInput)}
+                            disabled={
+                              couponLoading ||
+                              Boolean(appliedCoupon) ||
+                              !couponInput.trim()
+                            }
+                          >
+                            {couponLoading
+                              ? "Checking..."
+                              : appliedCoupon
+                              ? "Applied"
+                              : "Apply"}
+                          </button>
+                        </div>
+
+                        {couponFeedback && (
+                          <div
+                            className={`BookingReview-couponMsg is-${couponFeedback.type}`}
+                          >
+                            {couponFeedback.text}
+                          </div>
+                        )}
+
+                        {!appliedCoupon && availableCoupons.length > 0 && (
+                          <div className="BookingReview-couponChipsWrap">
+                            <small>Available offers (click to apply):</small>
+                            <div className="BookingReview-couponChips">
+                              {availableCoupons.slice(0, 4).map((c) => {
+                                const badgeText =
+                                  c.type === "Percentage"
+                                    ? `${String(c.discount).replace(/%/g, "")}% OFF`
+                                    : `₹${String(c.discount).replace(/[^0-9.]/g, "")} OFF`;
+                                return (
+                                  <button
+                                    type="button"
+                                    key={c._id}
+                                    className="BookingReview-couponChip"
+                                    onClick={() => applyCouponCode(c.code)}
+                                    disabled={couponLoading}
+                                    title={c.title}
+                                  >
+                                    <Tag size={12} />
+                                    <strong>{c.code}</strong>
+                                    <span>{badgeText}</span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+
                       <div className="BookingReview-totals">
+                        {appliedCoupon && (
+                          <>
+                            <div>
+                              <span>Sub-Total</span>
+                              <strong>
+                                ₹{subTotal.toLocaleString("en-IN")}.00
+                              </strong>
+                            </div>
+                            <div className="is-discount">
+                              <span>
+                                Coupon Discount ({appliedCoupon.code})
+                              </span>
+                              <strong>
+                                - ₹{discountAmount.toLocaleString("en-IN")}.00
+                              </strong>
+                            </div>
+                          </>
+                        )}
                         <div className="is-grand">
                           <span>Total Payable</span>
                           <strong>
@@ -663,25 +950,6 @@ const BookingReview = () => {
                       </div>
                     </div>
                   </div>
-
-                  <label className="BookingReview-termsRow">
-                    <input
-                      type="checkbox"
-                      checked={traveller.acceptedTerms}
-                      onChange={(e) =>
-                        setTraveller((p) => ({
-                          ...p,
-                          acceptedTerms: e.target.checked,
-                        }))
-                      }
-                    />
-                    <span>
-                      I accept the <strong>Terms and Conditions</strong>,{" "}
-                      <strong>User Agreement</strong> and{" "}
-                      <strong>Privacy Policy</strong>
-                      <em>*</em>
-                    </span>
-                  </label>
 
                   {error && (
                     <div className="BookingReview-error" role="alert">

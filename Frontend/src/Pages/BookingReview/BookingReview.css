@@ -505,3 +505,183 @@
   font-size: 13px;
   color: #64748b;
 }
+
+/* ---------- Coupon Apply Section ---------- */
+.BookingReview-couponBox {
+  margin-top: 6px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1.5px dashed #d9a441;
+  background: linear-gradient(180deg, #fffdf8 0%, #fff8eb 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.BookingReview-couponHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.BookingReview-couponHead span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0b2f45;
+}
+
+.BookingReview-couponHead svg {
+  color: #b97a1c;
+}
+
+.BookingReview-couponRemove {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #fecaca;
+  background: #fff;
+  color: #dc2626;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.BookingReview-couponRemove:hover {
+  background: #fee2e2;
+}
+
+.BookingReview-couponInputRow {
+  display: flex;
+  gap: 8px;
+}
+
+.BookingReview-couponInputRow input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  border: 1.5px solid #e2d4b5;
+  border-radius: 10px;
+  background: #fff;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #0b2f45;
+  outline: none;
+}
+
+.BookingReview-couponInputRow input:focus {
+  border-color: #14839f;
+  box-shadow: 0 0 0 3px rgba(20, 131, 159, 0.14);
+}
+
+.BookingReview-couponInputRow input:disabled {
+  background: #f8fafc;
+  color: #64748b;
+}
+
+.BookingReview-couponApplyBtn {
+  height: 40px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #0b2f45 0%, #14839f 100%);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.BookingReview-couponApplyBtn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.BookingReview-couponApplyBtn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.BookingReview-couponMsg {
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 7px 10px;
+  border-radius: 8px;
+}
+
+.BookingReview-couponMsg.is-success {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.BookingReview-couponMsg.is-error {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.BookingReview-couponChipsWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.BookingReview-couponChipsWrap small {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.BookingReview-couponChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.BookingReview-couponChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid #e5cfa0;
+  background: #fff;
+  color: #0b2f45;
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.BookingReview-couponChip:hover:not(:disabled) {
+  border-color: #14839f;
+  background: #f0f9ff;
+}
+
+.BookingReview-couponChip svg {
+  color: #14839f;
+}
+
+.BookingReview-couponChip strong {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11.5px;
+}
+
+.BookingReview-couponChip span {
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #b45309;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+.BookingReview-totals > div.is-discount {
+  color: #15803d;
+  font-weight: 700;
+}

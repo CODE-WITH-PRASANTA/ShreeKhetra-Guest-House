@@ -130,3 +130,81 @@ export const deleteCoupon = async (req, res) => {
     res.status(500).json({ message: err.message || "Failed to delete coupon." });
   }
 };
+
+const parseMoneyValue = (val) => {
+  if (val === undefined || val === null) return 0;
+  const cleaned = String(val).replace(/[^0-9.]/g, "");
+  const num = Number(cleaned);
+  return Number.isFinite(num) ? num : 0;
+};
+
+export const validateCoupon = async (req, res) => {
+  try {
+    const { code, amount } = req.body || {};
+    const cleanCode = String(code || "").trim().toUpperCase();
+    const numericAmount = Math.max(0, Number(amount) || 0);
+
+    if (!cleanCode) {
+      return res.status(400).json({ message: "Please enter a coupon code." });
+    }
+
+    const coupon = await Coupon.findOne({ code: cleanCode }).lean();
+    if (!coupon) {
+      return res.status(404).json({ message: "Invalid coupon code." });
+    }
+
+    if (coupon.status !== "Active") {
+      return res.status(400).json({ message: "This coupon is currently inactive or expired." });
+    }
+
+    if (coupon.expiry) {
+      const expDate = new Date(coupon.expiry);
+      if (!Number.isNaN(expDate.getTime())) {
+        expDate.setHours(23, 59, 59, 999);
+        if (expDate.getTime() < Date.now()) {
+          return res.status(400).json({ message: "This coupon has expired." });
+        }
+      }
+    }
+
+    if (Number(coupon.usage || 0) >= Number(coupon.limit || 0)) {
+      return res.status(400).json({ message: "This coupon has reached its maximum usage limit." });
+    }
+
+    const minBookingAmount = parseMoneyValue(coupon.minBooking);
+    if (numericAmount < minBookingAmount) {
+      return res.status(400).json({
+        message: `Minimum booking amount of ₹${minBookingAmount.toLocaleString("en-IN")} is required for this coupon.`,
+      });
+    }
+
+    const rawDiscount = parseMoneyValue(coupon.discount);
+    let discountAmount = 0;
+    if (coupon.type === "Percentage") {
+      const pct = Math.min(100, Math.max(0, rawDiscount));
+      discountAmount = Math.round((numericAmount * pct) / 100);
+    } else {
+      discountAmount = Math.min(numericAmount, Math.max(0, rawDiscount));
+    }
+
+    const finalAmount = Math.max(0, numericAmount - discountAmount);
+
+    res.json({
+      valid: true,
+      message: `Coupon ${coupon.code} applied! You saved ₹${discountAmount.toLocaleString("en-IN")}.`,
+      coupon: {
+        _id: coupon._id,
+        code: coupon.code,
+        title: coupon.title,
+        description: coupon.description,
+        type: coupon.type,
+        discount: coupon.discount,
+        minBooking: coupon.minBooking,
+      },
+      discountAmount,
+      finalAmount,
+    });
+  } catch (err) {
+    res.status(500).json({ message: err.message || "Failed to validate coupon." });
+  }
+};

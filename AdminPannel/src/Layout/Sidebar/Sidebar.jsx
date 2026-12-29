@@ -23,6 +23,7 @@ import {
   Tags,
   FolderTree,
   Users,
+  UserCheck,
   Quote,
 } from "lucide-react";
 
@@ -128,6 +129,11 @@ const NAV_ITEMS = [
     label: "Booking Management",
     icon: ClipboardList,
     path: "/admin/booking-management",
+  },
+  {
+    label: "Users",
+    icon: UserCheck,
+    path: "/admin/users",
   },
   {
     label: "Discount Coupon",

@@ -164,14 +164,50 @@ const RoomDetails = () => {
   const [policyModal, setPolicyModal] = useState(null); // "rules" | "cancel" | null
   const [activePolicyTab, setActivePolicyTab] = useState("special");
 
-  const [bookingForm, setBookingForm] = useState({
-    name: "",
-    phone: "",
-    email: "",
-    checkIn: new Date().toISOString().slice(0, 10),
-    checkOut: new Date(Date.now() + 86400000).toISOString().slice(0, 10),
-    guests: 1,
+  const [bookingForm, setBookingForm] = useState(() => {
+    let savedUser = null;
+    try {
+      const token = localStorage.getItem("userToken");
+      const raw = localStorage.getItem("userProfile");
+      savedUser = token && raw ? JSON.parse(raw) : null;
+    } catch {
+      savedUser = null;
+    }
+    return {
+      name: savedUser?.name || "",
+      phone: savedUser?.phone || "",
+      email: savedUser?.email || "",
+      checkIn: new Date().toISOString().slice(0, 10),
+      checkOut: new Date(Date.now() + 86400000).toISOString().slice(0, 10),
+      guests: 1,
+    };
   });
+
+  useEffect(() => {
+    const syncLoggedInUser = () => {
+      try {
+        const token = localStorage.getItem("userToken");
+        const raw = localStorage.getItem("userProfile");
+        const u = token && raw ? JSON.parse(raw) : null;
+        if (u) {
+          setBookingForm((prev) => ({
+            ...prev,
+            name: prev.name || u.name || "",
+            phone: prev.phone || u.phone || "",
+            email: prev.email || u.email || "",
+          }));
+        }
+      } catch {
+        // ignore storage errors
+      }
+    };
+    window.addEventListener("userAuthChanged", syncLoggedInUser);
+    window.addEventListener("storage", syncLoggedInUser);
+    return () => {
+      window.removeEventListener("userAuthChanged", syncLoggedInUser);
+      window.removeEventListener("storage", syncLoggedInUser);
+    };
+  }, []);
   const [submitting, setSubmitting] = useState(false);
   const [bookingStatus, setBookingStatus] = useState({ type: "", message: "" });
 

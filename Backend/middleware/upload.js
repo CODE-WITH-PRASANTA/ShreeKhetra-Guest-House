@@ -158,6 +158,7 @@ const reviewUploader = createUploader("reviews", "review");
 const roomUploader = createUploader("rooms", "room");
 const teamUploader = createUploader("team", "member");
 const testimonialUploader = createUploader("testimonials", "testimonial");
+const userAvatarUploader = createUploader("users", "avatar");
 
 export const uploadBlogImage = blogUploader.singleUpload;
 export const processBlogImage = blogUploader.processImage;
@@ -178,6 +179,9 @@ export const processTeamImage = teamUploader.processImage;
 
 export const uploadTestimonialImage = testimonialUploader.singleUpload;
 export const processTestimonialImage = testimonialUploader.processImage;
+
+export const uploadUserAvatar = userAvatarUploader.singleUpload;
+export const processUserAvatar = userAvatarUploader.processImage;
 
 export const extractR2Key = (fileUrl) => {
   if (!fileUrl || typeof fileUrl !== "string") return "";
