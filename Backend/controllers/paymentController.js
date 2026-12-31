@@ -2,6 +2,9 @@ import crypto from "crypto";
 import Razorpay from "razorpay";
 import Booking from "../models/Booking.js";
 import Coupon from "../models/Coupon.js";
+import Room from "../models/Room.js";
+import { sendOrderConfirmedEmail, sendPaymentFailedEmail } from "../utils/mailer.js";
+import { generateInvoicePdfBuffer } from "../utils/invoicePdf.js";
 
 const getRazorpayClient = () => {
   const key_id = process.env.RAZORPAY_KEY_ID;
@@ -130,6 +133,22 @@ export const verifyRazorpayAndBook = async (req, res) => {
       targetBooking.razorpaySignature = razorpay_signature;
       await targetBooking.save();
 
+      const recipientEmail = targetBooking.email || req.user?.email || "";
+      if (recipientEmail) {
+        const roomDoc = targetBooking.room
+          ? await Room.findOne({ title: targetBooking.room }).lean()
+          : null;
+        generateInvoicePdfBuffer({
+          ...(targetBooking.toObject?.() || targetBooking),
+          email: recipientEmail,
+          roomDetails: roomDoc,
+        })
+          .then((pdfBuffer) =>
+            sendOrderConfirmedEmail({ to: recipientEmail, booking: targetBooking, pdfBuffer })
+          )
+          .catch((err) => console.error("Confirmed email failed:", err.message));
+      }
+
       return res.json({
         message: "Payment completed and booking confirmed!",
         booking: targetBooking,
@@ -170,6 +189,22 @@ export const verifyRazorpayAndBook = async (req, res) => {
 
     if (cleanCoupon) {
       await Coupon.updateOne({ code: cleanCoupon }, { $inc: { usage: 1 } }).catch(() => {});
+    }
+
+    const recipientEmail = booking.email || req.user?.email || "";
+    if (recipientEmail) {
+      const roomDoc = booking.room
+        ? await Room.findOne({ title: booking.room }).lean()
+        : null;
+      generateInvoicePdfBuffer({
+        ...(booking.toObject?.() || booking),
+        email: recipientEmail,
+        roomDetails: roomDoc,
+      })
+        .then((pdfBuffer) =>
+          sendOrderConfirmedEmail({ to: recipientEmail, booking, pdfBuffer })
+        )
+        .catch((err) => console.error("Confirmed email failed:", err.message));
     }
 
     res.status(201).json({
@@ -253,6 +288,15 @@ export const recordFailedPayment = async (req, res) => {
       razorpayPaymentId: razorpay_payment_id,
       source: `${source} · Payment Failed (${String(failureReason).slice(0, 80)})`,
     });
+
+    const recipientEmail = booking.email || req.user?.email || "";
+    if (recipientEmail) {
+      sendPaymentFailedEmail({
+        to: recipientEmail,
+        booking,
+        failureReason,
+      }).catch((err) => console.error("Payment failed email error:", err.message));
+    }
 
     res.status(201).json({
       message: "Failed booking order saved.",

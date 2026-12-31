@@ -2,8 +2,10 @@ import crypto from "crypto";
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
 import Booking from "../models/Booking.js";
+import Room from "../models/Room.js";
 import { removeUploadedFile } from "../middleware/upload.js";
-import { sendOtpEmail } from "../utils/mailer.js";
+import { sendOtpEmail, sendAccountCreatedEmail } from "../utils/mailer.js";
+import { generateInvoicePdfBuffer } from "../utils/invoicePdf.js";
 
 const hashPassword = (password) => {
   const salt = crypto.randomBytes(16).toString("hex");
@@ -90,6 +92,13 @@ export const registerUser = async (req, res) => {
     });
 
     const token = signUserToken(user);
+
+    sendAccountCreatedEmail({
+      to: user.email,
+      name: user.name,
+      phone: user.phone,
+    }).catch((err) => console.error("Account welcome email failed:", err.message));
+
     res.status(201).json({
       message: "Account created and logged in successfully.",
       token,
@@ -198,6 +207,50 @@ export const getMyBookings = async (req, res) => {
     res.json({ bookings });
   } catch (err) {
     res.status(500).json({ message: err.message || "Failed to fetch your bookings." });
+  }
+};
+
+export const getBookingInvoicePdf = async (req, res) => {
+  try {
+    const booking = await Booking.findById(req.params.id).lean();
+    if (!booking) {
+      return res.status(404).json({ message: "Booking not found." });
+    }
+
+    const userEmail = String(req.user.email || "").trim().toLowerCase();
+    const userDigits = String(req.user.phone || "").replace(/\D/g, "").slice(-10);
+    const bookingEmail = String(booking.email || "").trim().toLowerCase();
+    const bookingDigits = String(booking.phone || "").replace(/\D/g, "").slice(-10);
+
+    const isOwner =
+      (userEmail && bookingEmail && userEmail === bookingEmail) ||
+      (userDigits && bookingDigits && userDigits === bookingDigits);
+
+    if (!isOwner) {
+      return res.status(403).json({ message: "You are not authorized to access this invoice." });
+    }
+
+    if (booking.paymentStatus !== "paid") {
+      return res.status(400).json({ message: "Invoice is only available for paid bookings." });
+    }
+
+    const roomDoc = booking.room
+      ? await Room.findOne({ title: booking.room }).lean()
+      : null;
+
+    const pdfBuffer = await generateInvoicePdfBuffer({
+      ...booking,
+      email: booking.email || req.user.email || "",
+      roomDetails: roomDoc,
+    });
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="Invoice-${booking.code || booking._id}.pdf"`
+    );
+    res.send(pdfBuffer);
+  } catch (err) {
+    res.status(500).json({ message: err.message || "Failed to generate invoice PDF." });
   }
 };
 

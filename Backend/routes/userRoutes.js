@@ -5,6 +5,7 @@ import {
   getCurrentUser,
   updateCurrentUser,
   getMyBookings,
+  getBookingInvoicePdf,
   resetUserPassword,
   sendResetOtp,
   verifyResetOtp,
@@ -23,6 +24,7 @@ router.post("/login", loginUser);
 router.get("/me", requireUserAuth, getCurrentUser);
 router.put("/me", requireUserAuth, uploadUserAvatar, processUserAvatar, updateCurrentUser);
 router.get("/my-bookings", requireUserAuth, getMyBookings);
+router.get("/my-bookings/:id/invoice", requireUserAuth, getBookingInvoicePdf);
 router.post("/reset-password", requireUserAuth, resetUserPassword);
 router.post("/send-reset-otp", sendResetOtp);
 router.post("/verify-reset-otp", verifyResetOtp);

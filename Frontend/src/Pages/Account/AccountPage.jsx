@@ -20,6 +20,7 @@ import {
   ChevronRight,
   CreditCard,
   Clock,
+  FileDown,
 } from "lucide-react";
 import { API_BASE, resolveMediaUrl } from "../../config/api";
 import "./AccountPage.css";
@@ -108,6 +109,7 @@ const AccountPage = () => {
   const [bookingsError, setBookingsError] = useState("");
   const [selectedBooking, setSelectedBooking] = useState(null);
   const [payingId, setPayingId] = useState("");
+  const [downloadingId, setDownloadingId] = useState("");
   const [bookingMsg, setBookingMsg] = useState(null);
   const handledFailedIdRef = React.useRef("");
 
@@ -121,7 +123,10 @@ const AccountPage = () => {
           setBookingMsg({ type: "error", text: location.state.message });
         }
         navigate("/myprofile", { replace: true, state: { tab: "bookings" } });
-      } else {
+      } else if (location.state.tab === "bookings" && location.state?.successMessage) {
+        setBookingMsg({ type: "success", text: location.state.successMessage });
+        navigate("/myprofile", { replace: true, state: { tab: "bookings" } });
+      } else if (!location.state?.preserveMsg) {
         setBookingMsg(null);
       }
     }
@@ -395,6 +400,46 @@ const AccountPage = () => {
     } catch (err) {
       setBookingMsg({ type: "error", text: err.message || "Could not start payment." });
       setPayingId("");
+    }
+  };
+
+  const handleDownloadInvoice = async (booking, e) => {
+    if (e) e.stopPropagation();
+    const token = localStorage.getItem("userToken");
+    if (!token) {
+      navigate("/login", { state: { from: "/myprofile" } });
+      return;
+    }
+
+    setDownloadingId(booking._id);
+    try {
+      const res = await fetch(
+        `${API_BASE}/api/users/my-bookings/${booking._id}/invoice`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.message || "Could not download invoice.");
+      }
+
+      const blob = await res.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      a.download = `Invoice-${booking.code || booking._id}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(blobUrl);
+    } catch (err) {
+      setBookingMsg({
+        type: "error",
+        text: err.message || "Failed to download invoice PDF.",
+      });
+    } finally {
+      setDownloadingId("");
     }
   };
 
@@ -773,6 +818,18 @@ const AccountPage = () => {
                         </div>
 
                         <div className="AccountPage-orderCol is-cta">
+                          {b.paymentStatus === "paid" && (
+                            <button
+                              type="button"
+                              className="AccountPage-invoiceBtn"
+                              disabled={downloadingId === b._id}
+                              onClick={(e) => handleDownloadInvoice(b, e)}
+                              title="Download Invoice PDF"
+                            >
+                              <FileDown size={14} />
+                              <span>{downloadingId === b._id ? "..." : "Invoice"}</span>
+                            </button>
+                          )}
                           {unpaid && (
                             <button
                               type="button"
@@ -837,25 +894,42 @@ const AccountPage = () => {
                       : "Nights"}
                   </p>
                 </div>
-                {isBookingUnpaid(selectedBooking) && (
-                  <button
-                    type="button"
-                    className="AccountPage-payBtn is-lg"
-                    disabled={payingId === selectedBooking._id}
-                    onClick={() => handleCompletePayment(selectedBooking)}
-                  >
-                    <CreditCard size={16} />
-                    <span>
-                      {payingId === selectedBooking._id
-                        ? "Processing..."
-                        : `Pay ₹${Math.max(
-                            0,
-                            Number(selectedBooking.amount || 0) -
-                              Number(selectedBooking.paid || 0)
-                          ).toLocaleString("en-IN")} Now`}
-                    </span>
-                  </button>
-                )}
+                <div className="AccountPage-detailActions">
+                  {selectedBooking.paymentStatus === "paid" && (
+                    <button
+                      type="button"
+                      className="AccountPage-invoiceBtn is-lg"
+                      disabled={downloadingId === selectedBooking._id}
+                      onClick={() => handleDownloadInvoice(selectedBooking)}
+                    >
+                      <FileDown size={16} />
+                      <span>
+                        {downloadingId === selectedBooking._id
+                          ? "Preparing PDF..."
+                          : "Download Invoice PDF"}
+                      </span>
+                    </button>
+                  )}
+                  {isBookingUnpaid(selectedBooking) && (
+                    <button
+                      type="button"
+                      className="AccountPage-payBtn is-lg"
+                      disabled={payingId === selectedBooking._id}
+                      onClick={() => handleCompletePayment(selectedBooking)}
+                    >
+                      <CreditCard size={16} />
+                      <span>
+                        {payingId === selectedBooking._id
+                          ? "Processing..."
+                          : `Pay ₹${Math.max(
+                              0,
+                              Number(selectedBooking.amount || 0) -
+                                Number(selectedBooking.paid || 0)
+                            ).toLocaleString("en-IN")} Now`}
+                      </span>
+                    </button>
+                  )}
+                </div>
               </div>
 
               <div className="AccountPage-detailGrid">

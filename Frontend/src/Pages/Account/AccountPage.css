@@ -555,6 +555,46 @@
   cursor: not-allowed;
 }
 
+.AccountPage-detailActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.AccountPage-invoiceBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid #bae6fd;
+  border-radius: 9px;
+  background: #f0f9ff;
+  color: #0b2f45;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.AccountPage-invoiceBtn:hover:not(:disabled) {
+  background: #e0f2fe;
+  border-color: #14839f;
+}
+
+.AccountPage-invoiceBtn.is-lg {
+  height: 42px;
+  padding: 0 16px;
+  font-size: 13.5px;
+}
+
+.AccountPage-invoiceBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .AccountPage-viewArrow {
   width: 30px;
   height: 30px;

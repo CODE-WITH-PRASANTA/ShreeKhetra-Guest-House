@@ -448,9 +448,13 @@ const BookingReview = () => {
 
             sessionStorage.removeItem("pendingBooking");
             sessionStorage.removeItem("pendingBookingTraveller");
-            setConfirmedBooking(
-              verifyData.booking || { code: "CONFIRMED", name: fullName }
-            );
+            navigate("/myprofile", {
+              replace: true,
+              state: {
+                tab: "bookings",
+                successMessage: `Booking ${verifyData.booking?.code || ""} confirmed! Payment successful.`,
+              },
+            });
           } catch (err) {
             setError(
               err.message || "Payment succeeded but booking verification failed."
